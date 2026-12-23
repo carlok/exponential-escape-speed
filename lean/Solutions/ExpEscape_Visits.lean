@@ -132,27 +132,14 @@ theorem not_bounded_deriv {lam z ζ : ℂ} (hcl : IsClosed (range (orb lam)))
   rw [h1]
   exact (mem_ball_iff_norm.1 hu').le.trans (min_le_left _ _)
 
-/-- A forward invariant set of positive measure has full measure, if almost every orbit visits a
-compact set off the singular orbit infinitely often. -/
-theorem full_of_forward_invariant {lam : ℂ} (h : Escaping lam) {B : Set ℂ} (hB : IsCompact B)
-    (hdisj : Disjoint B (range (orb lam)))
-    (hvis : ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ B) {X : Set ℂ}
-    (hX : MeasurableSet X) (hfX : ∀ x ∈ X, expMap lam x ∈ X) (hX0 : volume X ≠ 0) :
-    volume Xᶜ = 0 := by
+/-- If a forward invariant set `X` has a density point whose orbit accumulates at a point off the
+singular orbit, then `X` has full measure. -/
+theorem full_of_density_point {lam : ℂ} (h : Escaping lam) {X : Set ℂ} (hX : MeasurableSet X)
+    (hfX : ∀ x ∈ X, expMap lam x ∈ X) {z ζ : ℂ}
+    (hzd : Tendsto (fun r => volume (Xᶜ ∩ closedBall z r) / volume (closedBall z r)) (𝓝[>] 0) (𝓝 0))
+    (hζ : ζ ∉ range (orb lam)) {m : ℕ → ℕ} (hmm : StrictMono m)
+    (hlim : Tendsto (fun k => (expMap lam)^[m k] z) atTop (𝓝 ζ)) : volume Xᶜ = 0 := by
   have hcl := isClosed_range_orb h
-  have hae := (Besicovitch.ae_tendsto_measure_inter_div_of_measurableSet volume hX.compl).and hvis
-  obtain ⟨z, hzX, hzd, hzv⟩ : ∃ z ∈ X, Tendsto (fun r => volume (Xᶜ ∩ closedBall z r) /
-      volume (closedBall z r)) (𝓝[>] 0) (𝓝 (Xᶜ.indicator 1 z)) ∧
-      ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ B := by
-    by_contra hcon
-    exact hX0 (measure_mono_null (fun z hz h' => hcon ⟨z, hz, h'⟩) (ae_iff.1 hae))
-  rw [indicator_of_notMem (notMem_compl_iff.2 hzX)] at hzd
-  -- a subsequence of returns converges to a point `ζ` of `B`
-  obtain ⟨m₀, hm₀, hm₀B⟩ := extraction_of_frequently_atTop hzv
-  obtain ⟨ζ, hζB, φ, hφ, hlim⟩ := hB.tendsto_subseq hm₀B
-  set m := m₀ ∘ φ with hm
-  have hmm : StrictMono m := hm₀.comp hφ
-  have hζ : ζ ∉ range (orb lam) := Set.disjoint_left.1 hdisj hζB
   have hgrow : Tendsto (fun k => ‖deriv ((expMap lam)^[m k]) z‖) atTop atTop := by
     rw [Filter.tendsto_atTop]
     intro C
@@ -184,6 +171,25 @@ theorem full_of_forward_invariant {lam : ℂ} (h : Escaping lam) {B : Set ℂ} (
   by_cases hw' : w ∈ range (orb lam)
   · exact Or.inr hw'
   · exact Or.inl ⟨hw, hw'⟩
+
+/-- A forward invariant set of positive measure has full measure, if almost every orbit visits a
+compact set off the singular orbit infinitely often. -/
+theorem full_of_forward_invariant {lam : ℂ} (h : Escaping lam) {B : Set ℂ} (hB : IsCompact B)
+    (hdisj : Disjoint B (range (orb lam)))
+    (hvis : ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ B) {X : Set ℂ}
+    (hX : MeasurableSet X) (hfX : ∀ x ∈ X, expMap lam x ∈ X) (hX0 : volume X ≠ 0) :
+    volume Xᶜ = 0 := by
+  have hae := (Besicovitch.ae_tendsto_measure_inter_div_of_measurableSet volume hX.compl).and hvis
+  obtain ⟨z, hzX, hzd, hzv⟩ : ∃ z ∈ X, Tendsto (fun r => volume (Xᶜ ∩ closedBall z r) /
+      volume (closedBall z r)) (𝓝[>] 0) (𝓝 (Xᶜ.indicator 1 z)) ∧
+      ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ B := by
+    by_contra hcon
+    exact hX0 (measure_mono_null (fun z hz h' => hcon ⟨z, hz, h'⟩) (ae_iff.1 hae))
+  rw [indicator_of_notMem (notMem_compl_iff.2 hzX)] at hzd
+  -- a subsequence of returns converges to a point `ζ` of `B`
+  obtain ⟨m₀, hm₀, hm₀B⟩ := extraction_of_frequently_atTop hzv
+  obtain ⟨ζ, hζB, φ, hφ, hlim⟩ := hB.tendsto_subseq hm₀B
+  exact full_of_density_point h hX hfX hzd (Set.disjoint_left.1 hdisj hζB) (hm₀.comp hφ) hlim
 
 /-- Lemma 5.4(ii). -/
 theorem lemma_5_4_ii (lam : ℂ) (h : Escaping lam) (B : Set ℂ) (hB : IsCompact B)

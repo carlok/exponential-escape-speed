@@ -18,6 +18,8 @@ check ExpEscape_Existence ExpEscape_Main   exists_logRegular exists_logRegular
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_2_2         tower_sub_le_exp_sqrt
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_5_4_i       nonrecurrent_of_omegaSet_subset
 check ExpEscape_Visits    ExpEscape_Lemmas lemma_5_4_ii      ergodic_of_compact_visits
+check ExpEscape_Omega     ExpEscape_Lemmas lemma_5_3         postSing_subset_omegaSet
+check ExpEscape_Dichotomy ExpEscape_Lemmas dichotomy         ergodic_or_nonrecurrent
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_11_1        exists_orbit_prescribed
 
 exit $status

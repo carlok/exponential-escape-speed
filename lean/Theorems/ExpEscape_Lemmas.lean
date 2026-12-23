@@ -47,6 +47,16 @@ theorem ergodic_of_compact_visits (lam : ℂ) (h : Escaping lam) (B : Set ℂ) (
       ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ A := by
   sorry
 
+/-- Lemmas 5.3 and 5.4 combined: an escaping map is either ergodic, with almost every orbit visiting
+every set of positive measure infinitely often, or dynamically non-recurrent, with the smallest
+possible `ω`-limit sets for almost every point. -/
+theorem ergodic_or_nonrecurrent (lam : ℂ) (h : Escaping lam) :
+    (IsErgodic (expMap lam) ∧ ∀ A : Set ℂ, MeasurableSet A → 0 < volume A →
+      ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ A) ∨
+    (DynNonrecurrent (expMap lam) ∧ ∀ᵐ z : ℂ, omegaSet (expMap lam) z =
+      ((↑) : ℂ → OnePoint ℂ) '' postSing lam ∪ {OnePoint.infty}) := by
+  sorry
+
 /-- Lemma 11.1: maps whose singular orbit follows `2πi k n` up to a logarithmic correction. -/
 theorem exists_orbit_prescribed (k : ℕ → ℕ) (hk : Tendsto k atTop atTop) (h10 : 10 ≤ k 1)
     (hmin : ∀ n : ℕ, 1 ≤ n → k 1 ≤ k n)

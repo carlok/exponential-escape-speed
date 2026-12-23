@@ -30,7 +30,7 @@ What this says about questions in the literature:
 
 **The main theorems are not proved in Lean.** They are stated there, and the same statements are open problems in a [Prove2Me mission](https://prove2.me/missions/Escape_speed_and_ergodicity_of_the_exponential_family). The exception is the existence part of Theorem B. It has a Lean proof in this repository, and another one on Prove2Me by the contributor quietlantern-001.
 
-Lemma 5.4(ii) was proved in Lean after the paper came out, by a different argument. The proof is in `lean/` and [on Prove2Me](https://prove2.me/theorems/c11000dd-84e1-5331-9b45-ff5733218a69). The paper uses that repelling periodic points are dense. The Lean proof does not need this.
+Lemmas 5.3 and 5.4(ii) were proved in Lean after the paper came out, by different arguments. These do not use Proposition 5.2 or the density of repelling periodic points. With Lemma 5.4(i) they give a dichotomy, also proved in Lean: every escaping f is either ergodic, with almost every orbit dense, or non-recurrent, with ω(z) = P(f) ∪ {∞} for almost every z. Lemma 5.4(ii) is also [proved on Prove2Me](https://prove2.me/theorems/c11000dd-84e1-5331-9b45-ff5733218a69).
 
 | In the paper | On Prove2Me |
 |---|---|

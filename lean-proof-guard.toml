@@ -11,7 +11,7 @@ lake_package_directory = "lean"
 # statement from three unproved ones. A new file in Solutions/ is audited only if a root imports it.
 roots = [
     "Solutions.ExpEscape_Drift", "Solutions.ExpEscape_LogDrift", "Solutions.ExpEscape_Existence",
-    "Solutions.ExpEscape_Slow", "Solutions.ExpEscape_Lemmas", "Solutions.ExpEscape_Visits",
+    "Solutions.ExpEscape_Slow", "Solutions.ExpEscape_Lemmas", "Solutions.ExpEscape_Dichotomy",
 ]
 module_prefixes = ["Definitions", "Solutions"]
 headline_audit_file = "Audit.lean"
