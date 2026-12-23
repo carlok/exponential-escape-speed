@@ -48,7 +48,7 @@ theorem sum_le_last {x : ℕ → ℝ} (hx : ∀ n, 0 < x n) {N : ℕ} (h : ∀ n
       have h5 := hx (n + 1)
       have h6 : max K 2 * (2 * x n) ≤ max K 2 * x (n + 1) := by gcongr
       have h7 : 2 * x (n + 1) ≤ max K 2 * x (n + 1) := by gcongr
-      linarith
+      linarith only [ih, h6, h7]
 
 /-- The sums of `e^{b_j}` are comparable to their last term. -/
 theorem exists_bsum_geometric {lam : ℂ} (h : Escaping lam) :
@@ -57,7 +57,7 @@ theorem exists_bsum_geometric {lam : ℂ} (h : Escaping lam) :
   obtain ⟨N, hN⟩ := eventually_atTop.1 (h.2.eventually_ge_atTop 2)
   refine sum_le_last (N := N) (fun n => Real.exp_pos _) fun n hn => ?_
   have h2 : 2 ≤ ‖orb lam (n + 1)‖ := hN (n + 1) (by omega)
-  rw [bsum_succ, Real.exp_add, Real.exp_log (by linarith), mul_comm]
+  rw [bsum_succ, Real.exp_add, Real.exp_log (by linarith only [h2]), mul_comm]
   have := Real.exp_pos (bsum lam n)
   gcongr
 
@@ -80,7 +80,7 @@ theorem passage_log {lam : ℂ} (hlam : lam ≠ 0) {t : ℝ} (n : ℕ)
   | succ n ih =>
     have hterm : 0 ≤ ‖lam‖ * Real.exp (t + bsum lam n) := by positivity
     rw [Finset.sum_range_succ] at hsmall
-    obtain ⟨T, c, hc, hT, hall⟩ := ih (by linarith)
+    obtain ⟨T, c, hc, hT, hall⟩ := ih (by linarith only [hsmall, hterm])
     set W := ∑ j ∈ Finset.range n, ‖lam‖ * Real.exp (t + bsum lam j) with hW
     have hW0 : 0 ≤ W := Finset.sum_nonneg fun _ _ => by positivity
     set Dn := ‖lam‖ * Real.exp (t + bsum lam n) with hDn
@@ -92,7 +92,7 @@ theorem passage_log {lam : ℂ} (hlam : lam ≠ 0) {t : ℝ} (n : ℕ)
       have h3 : (T z).re ≤ t + bsum lam n + Real.log ‖lam‖ + 1 / 2 := by
         have h4 := (Complex.re_le_norm (T z - (z + c))).trans h2
         rw [Complex.sub_re, Complex.add_re, hc] at h4
-        linarith
+        linarith only [hterm, hsmall, hz, h4]
       calc Real.exp (T z).re ≤ Real.exp (t + bsum lam n + Real.log ‖lam‖ + 1 / 2) := Real.exp_le_exp.2 h3
         _ = Dn * Real.exp (1 / 2) := by
             rw [Real.exp_add, Real.exp_add _ (Real.log ‖lam‖), Real.exp_log (norm_pos_iff.2 hlam)]
@@ -102,10 +102,10 @@ theorem passage_log {lam : ℂ} (hlam : lam ≠ 0) {t : ℝ} (n : ℕ)
             have h5 : Real.exp (1 / 2) ^ 2 ≤ 2 ^ 2 := by
               rw [← Real.exp_nat_mul]
               norm_num
-              linarith [Real.exp_one_lt_three]
+              linarith only [Real.exp_one_lt_three]
             exact le_of_sq_le_sq h5 (by norm_num)
         _ = 2 * Dn := by ring
-    have hd3 : 2 * Dn ≤ 1 / 3 := by linarith
+    have hd3 : 2 * Dn ≤ 1 / 3 := by linarith only [hW0, hsmall]
     -- the quotient `E d = (e^d - 1) / d`
     set E : ℂ → ℂ := fun z => (Complex.exp (Complex.exp (T z)) - 1) / Complex.exp (T z) with hE
     have hE1 : ∀ z : ℂ, z.re < t → ‖E z - 1‖ ≤ 2 * Dn := by
@@ -115,18 +115,18 @@ theorem passage_log {lam : ℂ} (hlam : lam ≠ 0) {t : ℝ} (n : ℕ)
       have h2 : E z - 1 = (Complex.exp (Complex.exp (T z)) - 1 - Complex.exp (T z)) / Complex.exp (T z) := by
         simp only [hE]; field_simp
       rw [h2, norm_div, div_le_iff₀ (norm_pos_iff.2 hne)]
-      have h3 := Complex.norm_exp_sub_one_sub_id_le (x := Complex.exp (T z)) (by linarith)
+      have h3 := Complex.norm_exp_sub_one_sub_id_le (x := Complex.exp (T z)) (by linarith only [hW0, hsmall, h1])
       rw [sq] at h3
       linarith only [h3, mul_le_mul_of_nonneg_right h1 (norm_nonneg (Complex.exp (T z)))]
     have hEslit : ∀ z : ℂ, z.re < t → E z ∈ Complex.slitPlane := by
       intro z hz
       refine Complex.mem_slitPlane_of_norm_lt_one (z := E z - 1) ?_ |> fun h => by simpa using h
-      linarith [hE1 z hz]
+      linarith only [hE1 z hz, hW0, hsmall, hz]
     have hElog : ∀ z : ℂ, z.re < t → ‖Complex.log (E z)‖ ≤ 3 * Dn := by
       intro z hz
-      have h1 := Complex.norm_log_one_add_half_le_self (z := E z - 1) (by linarith [hE1 z hz])
+      have h1 := Complex.norm_log_one_add_half_le_self (z := E z - 1) (by linarith only [hE1 z hz, hW0, hsmall, hz])
       rw [add_sub_cancel] at h1
-      linarith [hE1 z hz]
+      linarith only [hE1 z hz, h1, hz]
     have hs := orb_succ_ne_zero hlam n
     refine ⟨fun z => T z + Complex.log (orb lam (n + 1)) + Complex.log (E z),
       c + Complex.log (orb lam (n + 1)), ?_, ?_, ?_⟩
@@ -152,7 +152,7 @@ theorem passage_log {lam : ℂ} (hlam : lam ≠ 0) {t : ℝ} (n : ℕ)
             - (z + (c + Complex.log (orb lam (n + 1)))) = (T z - (z + c)) + Complex.log (E z) := by ring
         rw [h4]
         refine (norm_add_le _ _).trans ?_
-        linarith [hElog z hz]
+        linarith only [hElog z hz, h2, hz]
       · intro i hi
         rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
         · exact h3 i hi
@@ -187,12 +187,12 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
           gcongr; exact hK m
       _ = 6 * ‖lam‖ * Real.exp 3 * K * Real.exp (a.re + bsum lam m) := by rw [Real.exp_add]; ring
       _ ≤ δ := by rw [hδ]; gcongr; exact le_max_right _ _
-  obtain ⟨T, c, hc, hT, hall⟩ := passage_log h.1 (t := t) (m + 1) (hsum.trans (by linarith))
-  have hbox : ∀ z ∈ pbox a, z.re < a.re + 2 := fun z hz => by linarith [hz.2.1]
+  obtain ⟨T, c, hc, hT, hall⟩ := passage_log h.1 (t := t) (m + 1) (hsum.trans (by linarith only [hsmall, hδ0]))
+  have hbox : ∀ z ∈ pbox a, z.re < a.re + 2 := fun z hz => by linarith only [hz.2.1, hsmall, hδ0]
   -- `T` is a translation up to a function with small derivative
   set e : ℂ → ℂ := fun z => T z - (z + c) with he
   have hopen : IsOpen {z : ℂ | z.re < t} := isOpen_lt Complex.continuous_re continuous_const
-  have heδ : ∀ z : ℂ, z.re < t → ‖e z‖ ≤ δ / 2 := fun z hz => by linarith [(hall z hz).2.1]
+  have heδ : ∀ z : ℂ, z.re < t → ‖e z‖ ≤ δ / 2 := fun z hz => by linarith only [(hall z hz).2.1, hsum, hz]
   have hed : DifferentiableOn ℂ e {z | z.re < t} := hT.sub (by fun_prop)
   have hder : ∀ z : ℂ, z.re < a.re + 2 → ‖deriv e z‖ ≤ δ / 2 := by
     intro z hz
@@ -201,13 +201,13 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
       have h1 := (Complex.re_le_norm (w - z)).trans (mem_closedBall_iff_norm.1 hw)
       rw [Complex.sub_re] at h1
       change w.re < t
-      linarith
+      linarith only [hz, h1]
     have h1 := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le (f := e) (c := z) one_pos
       ((hed.mono (by rwa [closure_ball z one_ne_zero])).diffContOnCl)
       fun w hw => heδ w (hsub (sphere_subset_closedBall hw))
     simpa using h1
   have hdiffAt : ∀ z : ℂ, z.re < a.re + 2 → DifferentiableAt ℂ e z := fun z hz =>
-    hed.differentiableAt (hopen.mem_nhds (by change z.re < t; linarith))
+    hed.differentiableAt (hopen.mem_nhds (by change z.re < t; linarith only [hsmall, hδ0, hz]))
   have hTe : T = fun z => (z + c) + e z := by funext z; simp [he]
   have hTd : ∀ z : ℂ, z.re < a.re + 2 → HasDerivAt T (1 + deriv e z) z := by
     intro z hz
@@ -226,7 +226,7 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
       calc ‖z - w‖ = ‖e z - e w‖ := by rw [h2, norm_neg]
         _ ≤ _ := h1
     have h5 : ‖z - w‖ = 0 := by
-      have := mul_le_mul_of_nonneg_right (by linarith : δ / 2 ≤ 1 / 2) (norm_nonneg (z - w))
+      have := mul_le_mul_of_nonneg_right (by linarith only [hsmall, hδ0] : δ / 2 ≤ 1 / 2) (norm_nonneg (z - w))
       linarith only [h4, this, norm_nonneg (z - w)]
     exact sub_eq_zero.1 (norm_eq_zero.1 h5)
   have hfm : Measurable ((expMap lam)^[m + 2]) := by
@@ -236,11 +236,11 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
   have hSm : MeasurableSet S := (measurableSet_pbox a).inter (hfm hB)
   refine ⟨?_, fun z hz i hi => ?_⟩
   swap
-  · refine ((hall z (by linarith [hbox z hz])).2.2 i (by omega)).trans ?_
+  · refine ((hall z (by linarith only [hbox z hz, hsmall, hδ0])).2.2 i (by omega)).trans ?_
     have h1 := Finset.single_le_sum (f := fun j => ‖lam‖ * Real.exp (t + bsum lam j))
       (fun j _ => by positivity) (Finset.mem_range.2 (Nat.lt_succ_of_le hi))
     have h2 : 0 ≤ ‖lam‖ * Real.exp (t + bsum lam i) := by positivity
-    linarith
+    linarith only [hδ0, hsum, h1]
   -- the image of `S` under `T`
   set a' : ℂ := a + c with ha'
   set Z : Set ℂ := {ζ | orb lam (m + 1) + Complex.exp ζ ∈ B} with hZ
@@ -250,7 +250,7 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
   have hpi2 := Real.pi_lt_d2
   have himage : T '' S ⊆ G ∩ Z := by
     rintro _ ⟨z, ⟨hz, hzB⟩, rfl⟩
-    have h1 := heδ z (by linarith [hbox z hz])
+    have h1 := heδ z (by linarith only [hbox z hz, hsmall, hδ0])
     have h2 := abs_le.1 ((Complex.abs_re_le_norm (e z)).trans h1)
     have h3 := abs_le.1 ((Complex.abs_im_le_norm (e z)).trans h1)
     have h4 : T z = z + c + e z := by rw [hTe]
@@ -260,19 +260,19 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
     · rw [h4, ha']; simp only [Complex.add_im, mem_Icc]
       constructor <;> linarith [hz.2.2.1, hz.2.2.2]
     · change orb lam (m + 1) + Complex.exp (T z) ∈ B
-      rw [← (hall z (by linarith [hbox z hz])).1]
+      rw [← (hall z (by linarith only [hbox z hz, hsmall, hδ0])).1]
       exact hzB
   have hpG : pbox a' ⊆ G := by
     rintro z ⟨h1, h2, h3, h4⟩
-    exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
+    exact ⟨⟨by linarith only [hδ0, h1], by linarith only [hδ0, h2]⟩, by linarith only [hδ0, h3], by linarith only [hδ0, h4]⟩
   have hvolG : volume (G \ pbox a') ≤ ENNReal.ofReal (9 * δ) := by
     rw [measure_sdiff hpG (measurableSet_pbox a').nullMeasurableSet
       (by rw [volume_pbox]; exact ENNReal.ofReal_ne_top), volume_pbox, hG, volume_rect,
-      Real.volume_Icc, Real.volume_Icc, ← ENNReal.ofReal_mul (by linarith),
+      Real.volume_Icc, Real.volume_Icc, ← ENNReal.ofReal_mul (by linarith only [hsmall, hδ0]),
       ← ENNReal.ofReal_sub _ (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     linarith only [mul_le_mul_of_nonneg_left hpi2.le hδ0.le,
-      mul_le_mul_of_nonneg_left (by linarith : δ ≤ 1 / 2) hδ0.le, hδ0]
+      mul_le_mul_of_nonneg_left (by linarith only [hsmall] : δ ≤ 1 / 2) hδ0.le, hδ0]
   have hvolT : volume (T '' S) ≤ ENNReal.ofReal (2 * Real.pi * p + 9 * δ) := by
     calc volume (T '' S) ≤ volume (G ∩ Z) := measure_mono himage
       _ ≤ volume ((pbox a' ∩ Z) ∪ (G \ pbox a')) := by
@@ -297,27 +297,27 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
     have h2 : 1 - δ / 2 ≤ ‖1 + deriv e z‖ := by
       have h3 := norm_sub_norm_le (1 : ℂ) (-deriv e z)
       rw [norm_one, norm_neg, sub_neg_eq_add] at h3
-      linarith
-    nlinarith only [mul_self_le_mul_self (by linarith : 0 ≤ 1 - δ / 2) h2, sq_nonneg δ]
+      linarith only [h1, h3]
+    nlinarith only [mul_self_le_mul_self (by linarith only [hsmall, hδ0] : 0 ≤ 1 - δ / 2) h2, sq_nonneg δ]
   have hSfin : volume S ≠ ∞ := ne_top_of_le_ne_top (by rw [volume_pbox]; exact ENNReal.ofReal_ne_top)
     (measure_mono inter_subset_left : volume S ≤ volume (pbox a))
   have hreal : (1 - δ) * (volume S).toReal ≤ 2 * Real.pi * p + 9 * δ := by
     have h1 := hcv.trans hvolT
-    rw [← ENNReal.ofReal_toReal hSfin, ← ENNReal.ofReal_mul (by linarith)] at h1
+    rw [← ENNReal.ofReal_toReal hSfin, ← ENNReal.ofReal_mul (by linarith only [hsmall, hδ0])] at h1
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
   rw [← ENNReal.ofReal_toReal hSfin]
   refine ENNReal.ofReal_le_ofReal ?_
   have hpi3 := Real.pi_gt_three
   have h1 : 2 * Real.pi * p + 9 * δ ≤ (1 - δ) * (2 * Real.pi * (p + 6 * δ)) := by
     have h2 : 2 * Real.pi * p ≤ 6.3 := by
-      linarith only [hpi2, mul_le_mul_of_nonneg_left (by linarith : p ≤ 1) hpi.le]
-    have h3 : 0 ≤ (1 / 2 - δ) * δ := mul_nonneg (by linarith) hδ0.le
+      linarith only [hpi2, mul_le_mul_of_nonneg_left (by linarith only [hp1] : p ≤ 1) hpi.le]
+    have h3 : 0 ≤ (1 / 2 - δ) * δ := mul_nonneg (by linarith only [hsmall]) hδ0.le
     have h4 : 2 * Real.pi * p * δ ≤ 6.3 * δ := by gcongr
     have h5 : 36 * (δ - δ ^ 2) ≤ 12 * Real.pi * (δ - δ ^ 2) := by
       have : 0 ≤ δ - δ ^ 2 := by linarith only [h3, hδ0]
       linarith only [mul_le_mul_of_nonneg_right hpi3.le this]
     linarith only [h3, h4, h5, hδ0]
-  have h2 : 0 < 1 - δ := by linarith
+  have h2 : 0 < 1 - δ := by linarith only [hsmall, hpi2, hpi3]
   exact le_of_mul_le_mul_left (hreal.trans h1) h2
 
 end ExpEscape

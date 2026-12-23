@@ -6,13 +6,13 @@ lake_package_directory = "lean"
 
 [env_audit]
 # Every declaration of the definitions and of the proofs is audited, the imported Koebe file
-# included. Two parts of the project are left out on purpose, because they contain or use `sorry`:
-# Theorems/, which holds the statements, and Solutions/ExpEscape_Goal.lean, which derives one
-# statement from three unproved ones. A new file in Solutions/ is audited only if a root imports it.
+# included. Theorems/ is left out on purpose: it holds the statements, with `sorry` as their proof.
+# A new file in Solutions/ is audited only if a root imports it.
 roots = [
     "Solutions.ExpEscape_Drift", "Solutions.ExpEscape_LogDrift", "Solutions.ExpEscape_Existence",
     "Solutions.ExpEscape_Slow", "Solutions.ExpEscape_Lemmas", "Solutions.ExpEscape_Dichotomy",
     "Solutions.ExpEscape_Critical", "Solutions.ExpEscape_Recurrent",
+    "Solutions.ExpEscape_Irrational", "Solutions.ExpEscape_Goal",
 ]
 module_prefixes = ["Definitions", "Solutions"]
 headline_audit_file = "Audit.lean"

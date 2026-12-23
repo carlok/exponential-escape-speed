@@ -56,7 +56,7 @@ theorem right_mean {E : Set ℂ} (hE : MeasurableSet E) (l u : ℝ) :
       simp [h4, this]
     · have : Real.log ‖w‖ ≤ 1 + u := by
         rw [Real.log_le_iff_le_exp hw0, Real.exp_add]; exact hw2
-      simp [h4]; linarith
+      simp [h4]; linarith only [this]
     · simpa using h2
     · simpa using h3
     · have h5 := hre ζ
@@ -90,7 +90,7 @@ theorem lintegral_left_half_le {ρ : ℝ} (hρ : 0 < ρ) :
           rintro w ⟨hw1, hw2⟩
           exact ⟨hw1, fun h : 0 < w.re => lt_asymm h (show w.re < 0 from hw2)⟩
       _ ≤ _ := by
-          refine (lintegral_annulus_le 0 hρ (by nlinarith [Real.exp_one_gt_d9])).trans
+          refine (lintegral_annulus_le 0 hρ (by nlinarith only [Real.exp_one_gt_d9, hρ])).trans
             (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
           rw [mul_div_assoc, div_self hρ.ne', mul_one, Real.log_exp, mul_one]
   rw [← two_mul, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat] at h2
@@ -110,15 +110,15 @@ theorem eventually_errors {del : ℝ} (h1 : -1 < del) (h2 : del < 1) (A : ℝ) :
     eventually_slow h1 h2, height_tendsto.eventually_ge_atTop 4,
     height_tendsto.eventually (pow_le_tower 1 0 25)] with u e1 e2 e3 e4 e5 e6
   obtain ⟨hu, -, hlog, -, hsm⟩ := e4
-  have hu0 : 0 < u := by linarith
-  have hh0 : 0 < height u := by linarith
+  have hu0 : 0 < u := by linarith only [hu]
+  have hh0 : 0 < height u := by linarith only [e5]
   have hh2 : 0 < height u ^ 2 := by positivity
   simp only [Nat.cast_one, Nat.cast_zero, sub_zero, pow_zero, mul_one] at e1 e2 e6
   rw [tower_height hu0.le] at e2
   set Y := lift (-del) u with hY
-  have hYT : tower (height u - 1) ≤ Y := tower_mono (by linarith) (by linarith)
+  have hYT : tower (height u - 1) ≤ Y := tower_mono (by linarith only [e5]) (by linarith only [h2])
   have hY25 : 25 ≤ Y := e6.trans hYT
-  have hY0 : 0 < Y := by linarith
+  have hY0 : 0 < Y := by linarith only [e6, hYT]
   have hsY : 0 < Real.sqrt Y := Real.sqrt_pos.2 hY0
   rw [Real.sq_sqrt hu0.le] at e3
   set L := Real.exp (u / 2) with hL
@@ -126,28 +126,28 @@ theorem eventually_errors {del : ℝ} (h1 : -1 < del) (h2 : del < 1) (A : ℝ) :
   have hLL : Real.exp u = L * L := by rw [hL, ← Real.exp_add]; congr 1; ring
   -- `Y` is much smaller than `L`
   have hYle : Y ≤ Real.exp (Real.sqrt u) := by
-    have h3 : Y ≤ lift (-del) (u + 2) := lift_mono hu0.le (by linarith) (by linarith)
+    have h3 : Y ≤ lift (-del) (u + 2) := lift_mono hu0.le (by linarith only [h2, e5]) (by linarith only)
     have h4 : 0 < lift (-del) (u + 2) := hY0.trans_le h3
     refine h3.trans ((Real.log_le_iff_le_exp h4).1 (hlog.trans ?_))
-    have : 0 ≤ Real.log (4 * u) := Real.log_nonneg (by linarith)
-    linarith
+    have : 0 ≤ Real.log (4 * u) := Real.log_nonneg (by linarith only [hu, hh2, e2])
+    linarith only [hsm, this]
   have hYL : 32 * Y * height u ^ 2 ≤ L := by
     have h3 : 1 ≤ Real.exp (Real.sqrt u) := Real.one_le_exp (Real.sqrt_nonneg _)
-    have h4 : height u ^ 2 ≤ u := by linarith
+    have h4 : height u ^ 2 ≤ u := by linarith only [hh2, e2]
     calc 32 * Y * height u ^ 2 ≤ 32 * Real.exp (Real.sqrt u) * u := by gcongr
       _ ≤ 16 * (u + 1) ^ 2 * Real.exp (Real.sqrt u) ^ 2 := by
           have h5 : 2 * u ≤ (u + 1) ^ 2 := by nlinarith only [hu0]
           have h6 : Real.exp (Real.sqrt u) ≤ Real.exp (Real.sqrt u) ^ 2 := by
-            rw [sq]; exact le_mul_of_one_le_right (by linarith) h3
+            rw [sq]; exact le_mul_of_one_le_right (by linarith only [e6, hYT, hYle]) h3
           calc 32 * Real.exp (Real.sqrt u) * u = 16 * (2 * u) * Real.exp (Real.sqrt u) := by ring
             _ ≤ _ := by gcongr
       _ ≤ L := e3.1
   have hL800 : 800 * height u ^ 2 ≤ L := by
     refine le_trans ?_ hYL
     gcongr
-    linarith
+    linarith only [e6, hYT]
   have hL1 : 1 ≤ L := by nlinarith only [hL800, hh2, e5]
-  refine ⟨by linarith, hY0, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨by linarith only [e5], hY0, ?_, ?_, ?_, ?_, ?_⟩
   · rw [div_le_div_iff₀ hsY hh2, one_mul]
     refine Real.le_sqrt_of_sq_le (le_trans (le_of_eq ?_) (e1.trans hYT))
     ring
@@ -185,7 +185,7 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
     with u hreg herr hu hH2 he16 E hE hinv
   obtain ⟨hH1, hY0, er1, er2, er3, er4, er5⟩ := herr
   obtain ⟨hreg1, hreg2⟩ := hreg
-  have hu0 : 0 < u := by linarith
+  have hu0 : 0 < u := by linarith only [hu]
   set l := Real.log ‖lam‖ with hl
   set k := ⌊height u⌋₊ with hk
   set Y := lift (-del) u with hY
@@ -198,13 +198,13 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
   have hL0 : 0 < L := Real.exp_pos _
   have hLL : ρ = L * L := by rw [hLdef, ← Real.exp_add, hρ]; congr 1; ring
   set H := height u with hH
-  have hH0 : 0 < H := by linarith
+  have hH0 : 0 < H := by linarith only [hH2]
   set z := 1 / H ^ 2 with hz
   have hz0 : 0 < z := by positivity
   have hz4 : z ≤ 1 / 4 := by
     rw [hz]
     have : (2 : ℝ) ^ 2 ≤ H ^ 2 := pow_le_pow_left₀ (by norm_num) hH2 2
-    exact one_div_le_one_div_of_le (by norm_num) (by linarith)
+    exact one_div_le_one_div_of_le (by norm_num) (by linarith only [this])
   have hzk : z ≤ 1 / (k : ℝ) ^ 2 := by
     have hk1 : 1 ≤ k := Nat.le_floor (by simpa using hH1)
     have hk0 : (0 : ℝ) < k := by exact_mod_cast hk1
@@ -215,12 +215,12 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
   have hωz : 4 * ω = 8 * |e k| + z := by rw [hω, hz]; field_simp; ring
   have hω0 : 0 ≤ ω := by positivity
   have hω1 : ω ≤ 1 / 2 := by linarith only [hωz, he16, hz4]
-  have hA0 : 0 ≤ 4 * A / Real.sqrt Y := div_nonneg (by linarith) (Real.sqrt_nonneg _)
+  have hA0 : 0 ≤ 4 * A / Real.sqrt Y := div_nonneg (by linarith only [hA1, hz0, hz4]) (Real.sqrt_nonneg _)
   set p := G + (4 * ω + 4 * A / Real.sqrt Y) with hp
   have hp0 : 0 ≤ p := by positivity
   have hp2 : p ≤ 2 := by rw [hp]; linarith only [hωz, he16, hz4, hG1, er1]
   set q := p + 8 * Y * p / L with hq
-  have hq0 : 0 ≤ q := by positivity
+  have hq0 : 0 ≤ q := add_nonneg hp0 (div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hY0.le) hp0) hL0.le)
   have hqle : q ≤ G + 8 * |e k| + 3 * z := by
     have h3 : 8 * Y * p / L ≤ 32 * Y / L := by
       refine div_le_div_of_nonneg_right ?_ hL0.le
@@ -231,9 +231,9 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
       volume (wbox L a ∩ E) ≤ ENNReal.ofReal (2 * Real.pi * L * q) := by
     intro a ha1 ha2
     have ha3 := (abs_le.1 (Complex.abs_re_le_norm a)).1
-    refine (wide_of_strips (Y := 4 * Y) hp0 hN1 hL0.le (by linarith) fun m hm hm1 hm2 => ?_).trans
+    refine (wide_of_strips (Y := 4 * Y) hp0 hN1 hL0.le (by linarith only [hreg1, ha1]) fun m hm hm1 hm2 => ?_).trans
       (ENNReal.ofReal_le_ofReal (le_of_eq ?_))
-    · obtain ⟨g1, g2, g3⟩ := hreg2 m hm (by linarith) (by linarith)
+    · obtain ⟨g1, g2, g3⟩ := hreg2 m hm (by linarith only [ha1, hm1]) (by linarith only [ha2, ha3, hm2])
       refine ⟨g2, ?_⟩
       refine cell_favg h hC hland ⟨hA1, hA⟩ hE hinv hY0 hω1 (hN1 (m + 1) (by omega)) g3
         (g1.trans (mul_le_mul_of_nonneg_right ?_ hY0.le)) a.im
@@ -246,11 +246,11 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
   set Ann : Set ℂ := {w : ℂ | ρ ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ Real.exp 1 * ρ} with hAnn
   have hmR : MeasurableSet {w : ℂ | 0 < w.re} := measurableSet_lt measurable_const Complex.measurable_re
   have hmL : MeasurableSet {w : ℂ | w.re ≤ 0} := measurableSet_le Complex.measurable_re measurable_const
-  have hL1 : 1 ≤ L := Real.one_le_exp (by linarith)
+  have hL1 : 1 ≤ L := Real.one_le_exp (by linarith only [hu, hz0, hz4])
   have hszL : 7 * (L + 7) ≤ ρ := by
     rw [← mul_div_assoc, div_le_iff₀ hρ0] at er4
     nlinarith only [er4, hz4, hρ0]
-  have hsz1 : 7 * ((1 : ℝ) + 7) ≤ ρ := by linarith
+  have hsz1 : 7 * ((1 : ℝ) + 7) ≤ ρ := by linarith only [hL1, hszL]
   have hR := half_average hE hmR one_pos hsz1 (V := fun a => ENNReal.ofReal (frac E (a.re + l)))
     (by fun_prop) (fun a => ENNReal.ofReal_le_one.2 (frac_le_one _ _)) (fun a _ _ => by
       have h3 : wbox 1 a = pbox a := by rw [pbox_eq]; rfl
@@ -259,7 +259,7 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
       have h3 : 0 < w.re := hwR
       rcases lt_or_ge 0 a.re with h4 | h4
       · exact Or.inl h4
-      · exact Or.inr ⟨by linarith [hw.1.2], h4⟩)
+      · exact Or.inr ⟨by linarith only [hw.1.2, h3], h4⟩)
   set V : ℂ → ℝ≥0∞ := fun a => if a.re ≤ -(ρ / u) then ENNReal.ofReal (min 1 q) else 1 with hV
   have hVm : Measurable V :=
     Measurable.ite (measurableSet_le Complex.measurable_re measurable_const) measurable_const measurable_const
@@ -275,7 +275,7 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
       · rw [mul_one, ← volume_wbox hL0.le a]; exact measure_mono inter_subset_left)
     (fun a w hw hwL => Or.inl (show a.re ≤ 0 by
       have h3 : w.re ≤ 0 := hwL
-      linarith [hw.1.1]))
+      linarith only [hw.1.1, h3]))
   have hLV : ∫⁻ a in Ann ∩ {w : ℂ | w.re ≤ 0}, dens2 0 a * V a
       ≤ ENNReal.ofReal (Real.pi * q) + ENNReal.ofReal z := by
     set S₁ : Set ℂ := Ann ∩ {w : ℂ | w.re ≤ -(ρ / u)} with hS₁
@@ -299,7 +299,7 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
             · refine (lintegral_mono_set ?_).trans (lintegral_left_half_le hρ0)
               rintro w ⟨hw1, hw2⟩
               have h3 : w.re ≤ -(ρ / u) := hw2
-              exact ⟨hw1, show w.re < 0 by linarith⟩
+              exact ⟨hw1, show w.re < 0 by linarith only [hρu, h3]⟩
             · exact min_le_right _ _
         _ = _ := (ENNReal.ofReal_mul hpi.le).symm
     · calc ∫⁻ a in S₂, dens2 0 a * V a ≤ ∫⁻ a in S₂, dens2 0 a := by
@@ -307,7 +307,7 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
             simp only [hV]; split_ifs
             · exact ENNReal.ofReal_le_one.2 (min_le_left _ _)
             · exact le_rfl
-        _ ≤ ENNReal.ofReal (32 * (ρ / u / ρ)) := lintegral_strip_le hρ0 (by linarith) measurableSet_Icc hρu.le
+        _ ≤ ENNReal.ofReal (32 * (ρ / u / ρ)) := lintegral_strip_le hρ0 (by linarith only [hz0, hz4, hL1, hszL]) measurableSet_Icc hρu.le
             (by rw [Real.volume_Icc, zero_sub, neg_neg])
         _ ≤ ENNReal.ofReal z := by
             refine ENNReal.ofReal_le_ofReal (le_trans (le_of_eq ?_) er3)
@@ -328,8 +328,11 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
     (hLf.trans (add_le_add hLV le_rfl))).trans ?_)
   rw [add_assoc]
   refine add_le_add le_rfl ?_
-  rw [← ENNReal.ofReal_add (by positivity) hz0.le, ← ENNReal.ofReal_add (by positivity) (by positivity),
-    ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  have t0 : 0 ≤ Real.pi * q := mul_nonneg hpi.le hq0
+  have t1 : 0 ≤ 100 * ((L + 7) / ρ) := mul_nonneg (by norm_num) (div_nonneg (by linarith only [hL0]) hρ0.le)
+  have t2 : 0 ≤ 100 * (((1 : ℝ) + 7) / ρ) := mul_nonneg (by norm_num) (div_nonneg (by norm_num) hρ0.le)
+  rw [← ENNReal.ofReal_add t0 hz0.le, ← ENNReal.ofReal_add (add_nonneg t0 hz0.le) t1,
+    ← ENNReal.ofReal_add t2 (add_nonneg (add_nonneg t0 hz0.le) t1)]
   refine ENNReal.ofReal_le_ofReal ?_
   have h3 : 3 * z ≤ Real.pi * z := mul_le_mul_of_nonneg_right hpi3.le hz0.le
   have h4 := mul_le_mul_of_nonneg_left hqle hpi.le

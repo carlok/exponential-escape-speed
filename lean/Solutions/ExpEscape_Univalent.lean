@@ -85,7 +85,7 @@ theorem koebe_disc {g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
     intro x hx
     rw [mem_ball_zero_iff] at hx
     rw [mem_ball_iff_norm, add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_of_nonneg hR.le]
-    nlinarith
+    nlinarith only [hR, hx]
   have hder : ∀ x ∈ ball (0 : ℂ) 1, HasDerivAt F (deriv g (c + R * x) / deriv g c) x := by
     intro x hx
     have h1 := (hg.differentiableAt (isOpen_ball.mem_nhds (hmem x hx))).hasDerivAt
@@ -112,9 +112,9 @@ theorem koebe_disc {g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
     have hxn : ‖x‖ ≤ 1 / 2 := by
       rw [hx, norm_div, Complex.norm_real, Real.norm_of_nonneg hR.le, div_le_iff₀ hR]
       rw [mem_closedBall_iff_norm] at hu
-      linarith
+      linarith only [hu]
     clear_value x
-    have hx1 : ‖x‖ < 1 := by linarith
+    have hx1 : ‖x‖ < 1 := by linarith only [hxn]
     have hx0 := norm_nonneg x
     obtain ⟨h1, h2⟩ := OAI.StrictInverseFirstPower.derivative_distortion hFd hFi hF1 hx1
     rw [(hder x (mem_ball_zero_iff.2 hx1)).deriv, hxu, norm_div] at h1 h2
@@ -123,7 +123,7 @@ theorem koebe_disc {g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
       have : (1 + ‖x‖) ^ 3 ≤ (3 / 2) ^ 3 := by gcongr; linarith only [hxn]
       linarith only [this, hxn]
     have h4 : (1 + ‖x‖) / (1 - ‖x‖) ^ 3 ≤ 12 := by
-      rw [div_le_iff₀ (by apply pow_pos; linarith)]
+      rw [div_le_iff₀ (by apply pow_pos; linarith only [hx1])]
       have : (1 / 2 : ℝ) ^ 3 ≤ (1 - ‖x‖) ^ 3 := by gcongr; linarith only [hxn]
       linarith only [this, hxn]
     exact ⟨(le_div_iff₀ hd0).1 (h3.trans h1), (div_le_iff₀ hd0).1 (h2.trans h4)⟩
@@ -133,7 +133,7 @@ theorem koebe_disc {g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
       rw [mem_ball_zero_iff, norm_div, norm_mul, Complex.norm_real, Real.norm_of_nonneg hR.le,
         div_lt_iff₀ (by positivity)]
       rw [mem_ball_iff_norm] at hy
-      linarith
+      linarith only [hy]
     obtain ⟨x, hx, hxy⟩ := h1 h2
     refine ⟨c + R * x, hmem x hx, ?_⟩
     exact sub_left_injective ((div_left_inj' (mul_ne_zero hR' hne)).1 hxy)
@@ -146,19 +146,19 @@ theorem small_of_small {a : ℂ} {ε T S M : ℝ} (hε : 0 < ε) (hεT : ε < T)
       ∀ u ∈ closedBall a T, ‖E u‖ ≤ η := by
   set S' := (T + S) / 2 with hS'
   have hT : 0 < T := hε.trans hεT
-  have hTS' : T < S' := by rw [hS']; linarith
-  have hS'S : S' < S := by rw [hS']; linarith
+  have hTS' : T < S' := by rw [hS']; linarith only [hTS]
+  have hS'S : S' < S := by rw [hS']; linarith only [hTS]
   have hS'0 : 0 < S' := hT.trans hTS'
   set l := Real.log ε with hl
   set r := Real.log S' with hr
   have hlr : l < r := Real.log_lt_log hε (hεT.trans hTS')
   set θ := (Real.log T - l) / (r - l) with hθ
   have hθ1 : θ < 1 := by
-    rw [hθ, div_lt_one (by linarith)]
-    linarith [Real.log_lt_log hT hTS']
+    rw [hθ, div_lt_one (by linarith only [hlr])]
+    linarith only [Real.log_lt_log hT hTS', hT, hTS']
   set M' := max M 1 with hM'
   have hM'1 : 1 ≤ M' := le_max_right _ _
-  have hM'0 : 0 < M' := by linarith
+  have hM'0 : 0 < M' := by linarith only [hM'1]
   refine ⟨min (min 1 η) ((η / M') ^ (1 / (1 - θ))), by positivity, fun E hE hM hs u hu => ?_⟩
   set δ := min (min 1 η) ((η / M') ^ (1 / (1 - θ))) with hδ
   have hδ0 : 0 < δ := by positivity
@@ -190,20 +190,20 @@ theorem small_of_small {a : ℂ} {ε T S M : ℝ} (hε : 0 < ε) (hεT : ε < T)
     have htθ : t ≤ θ := by
       rw [ht, hθ]
       have := Real.log_le_log hua hu
-      have h5 : 0 < r - l := by linarith
+      have h5 : 0 < r - l := by linarith only [hlr]
       gcongr
     have ht1 : t < 1 := htθ.trans_lt hθ1
     calc ‖E u‖ ≤ δ ^ (1 - t) * M' ^ t := key
       _ ≤ δ ^ (1 - θ) * M' ^ (1 : ℝ) := by
-          exact mul_le_mul (Real.rpow_le_rpow_of_exponent_ge hδ0 hδ1 (by linarith))
+          exact mul_le_mul (Real.rpow_le_rpow_of_exponent_ge hδ0 hδ1 (by linarith only [htθ]))
             (Real.rpow_le_rpow_of_exponent_le hM'1 ht1.le) (by positivity) (by positivity)
       _ ≤ ((η / M') ^ (1 / (1 - θ))) ^ (1 - θ) * M' := by
           rw [Real.rpow_one]
           have h6 : δ ≤ (η / M') ^ (1 / (1 - θ)) := min_le_right _ _
-          have h7 : 0 ≤ 1 - θ := by linarith
+          have h7 : 0 ≤ 1 - θ := by linarith only [hθ1]
           gcongr
       _ = η := by
-          rw [← Real.rpow_mul (by positivity), one_div, inv_mul_cancel₀ (by linarith),
+          rw [← Real.rpow_mul (by positivity), one_div, inv_mul_cancel₀ (by linarith only [hθ1]),
             Real.rpow_one]
           field_simp
   · refine ⟨fun w hw => (hdiff w ?_).differentiableWithinAt, fun w hw => ?_⟩

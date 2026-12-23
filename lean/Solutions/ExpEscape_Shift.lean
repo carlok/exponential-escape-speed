@@ -26,7 +26,7 @@ theorem volume_exp_preimage_le {B : Set ℂ} (hB : MeasurableSet B) (s a₀ : �
   rw [add_sub_cancel_left, Complex.norm_exp]
   refine ⟨Real.exp_le_exp.2 hζ1.1, ?_⟩
   rw [← Real.exp_add]
-  exact Real.exp_le_exp.2 (by linarith [hζ1.2.1])
+  exact Real.exp_le_exp.2 (by linarith only [hζ1.2.1])
 
 /-- Every nonzero number has a logarithm in a given strip of height `2π`. -/
 theorem exists_exp_eq (y : ℝ) {w : ℂ} (hw : w ≠ 0) :
@@ -37,10 +37,10 @@ theorem exists_exp_eq (y : ℝ) {w : ℂ} (hw : w ≠ 0) :
   · rw [Complex.exp_periodic.int_mul n, Complex.exp_log hw]
   · have := hn.1
     simp at this ⊢
-    linarith
+    linarith only [this]
   · have := hn.2
     simp at this ⊢
-    linarith
+    linarith only [this]
   · simp [Complex.log_re]
 
 /-- From an annulus centred at `0` to a box. -/
@@ -79,7 +79,7 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
   set e := Real.exp 1 with hedef
   set x := ‖s‖ / ρ with hx
   have hx0 : 0 ≤ x := by positivity
-  have hx1 : x ≤ 1 / 8 := by rw [hx, div_le_div_iff₀ hρ0 (by norm_num)]; linarith
+  have hx1 : x ≤ 1 / 8 := by rw [hx, div_le_div_iff₀ hρ0 (by norm_num)]; linarith only [hs]
   have hxρ : x * ρ = ‖s‖ := by rw [hx]; field_simp
   have heρ' : 2.7182818283 * ρ ≤ e * ρ := mul_le_mul_of_nonneg_right he1.le hρ0.le
   set A : Set ℂ := {w | ρ ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ} with hA
@@ -98,9 +98,9 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
       · have h4 : e * ρ < ‖w‖ := by
           by_contra h5
           exact h2 ⟨by rwa [sub_zero], by rw [sub_zero]; exact not_lt.1 h5⟩
-        exact Or.inr ⟨by linarith [h1.2], hw.2⟩
+        exact Or.inr ⟨by linarith only [h1.2, hxρ, h4], hw.2⟩
       · push Not at h3
-        exact Or.inl ⟨hw.1, by linarith [h1.1]⟩
+        exact Or.inl ⟨hw.1, by linarith only [h1.1, hxρ, h3]⟩
   have t1 : ∫⁻ w in A ∩ (A₀ ∩ Z), dens2 s w
       ≤ ENNReal.ofReal (1 + 3 * x) * volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z}) := by
     calc ∫⁻ w in A ∩ (A₀ ∩ Z), dens2 s w
@@ -110,7 +110,7 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
           rw [dens2, dens2, ← ENNReal.ofReal_mul (by positivity)]
           refine ENNReal.ofReal_le_ofReal ?_
           have ht : ρ ≤ ‖w - s‖ := hw.1.1
-          have ht0 : 0 < ‖w - s‖ := by linarith
+          have ht0 : 0 < ‖w - s‖ := by linarith only [hρ0, ht]
           have h0 : 0 < ‖w - 0‖ := hρ0.trans_le hw.2.1.1
           have h1 := abs_le.1 (abs_norm_sub_norm_le w (w - s))
           rw [sub_sub_cancel] at h1
@@ -130,19 +130,19 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
     rw [h1]
     have := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + x)
     gcongr
-    linarith
+    linarith only [this]
   have t3 : ∫⁻ w in A₂, dens2 s w ≤ ENNReal.ofReal (2 * Real.pi * (2 * x)) := by
     refine (lintegral_annulus_le s (by linarith only [hs, hxρ, heρ', hρ0]) (by linarith only [mul_nonneg hx0 hρ0.le])).trans (ENNReal.ofReal_le_ofReal ?_)
-    have h0 : 0 < e - x := by linarith
+    have h0 : 0 < e - x := by linarith only [he1, hx1]
     have h1 : (e * ρ) / (e * ρ - x * ρ) = e / (e - x) := by
       rw [← sub_mul, mul_div_mul_right _ _ hρ0.ne']
     rw [h1]
-    have h2 := Real.log_le_sub_one_of_pos (div_pos (by linarith : 0 < e) h0)
+    have h2 := Real.log_le_sub_one_of_pos (div_pos (by linarith only [he1] : 0 < e) h0)
     have h3 : e / (e - x) ≤ 1 + 2 * x := by
       rw [div_le_iff₀ h0]
       linarith only [mul_nonneg hx0 (by linarith only [he1, hx1] : 0 ≤ 2 * e - 1 - 2 * x)]
     gcongr
-    linarith
+    linarith only [h2, h3]
   have hE := volume_pbox_inter_le a {ζ | Complex.exp ζ ∈ Z}
   calc volume (pbox a ∩ {ζ | s + Complex.exp ζ ∈ Z})
       ≤ ∫⁻ w in A ∩ Z, dens2 s w := volume_exp_preimage_le hZ s a
@@ -163,7 +163,7 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
         rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
           ← ENNReal.ofReal_add (by positivity) (by positivity)]
         gcongr
-        nlinarith [mul_nonneg hpi.le hx0]
+        nlinarith only [mul_nonneg hpi.le hx0, hpi, hx0]
 
 /-- A sum of truncated exponentials is logarithmic in its first term. -/
 theorem sum_min_le (N : ℕ) : ∀ K : ℝ, 0 ≤ K →
@@ -206,7 +206,7 @@ theorem sum_min_le (N : ℕ) : ∀ K : ℝ, 0 ≤ K →
         · rw [min_eq_right h]
           linarith only [mul_nonneg (mul_nonneg h0.le hK) (sub_nonneg.2 h),
             mul_le_mul_of_nonneg_right he1.le hK, hK]
-      linarith
-    linarith
+      linarith only [h6, h7, h8]
+    linarith only [h1, h5]
 
 end ExpEscape

@@ -25,24 +25,24 @@ theorem max_principle {g : ℝ → ℝ} {d J B S : ℝ} (hd1 : -1 < d) (hS : 0 �
       have hq0 : (0 : ℝ) ≤ (1 / 2) ^ n := by positivity
       have hq1 : ((1 : ℝ) / 2) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
       have hq : ((1 : ℝ) / 2) ^ (n + 1) = (1 / 2) ^ n / 2 := by rw [pow_succ]; ring
-      have hnn : 0 ≤ (1 - ((1 : ℝ) / 2) ^ (n + 1)) * S := mul_nonneg (by rw [hq]; linarith) hS
+      have hnn : 0 ≤ (1 - ((1 : ℝ) / 2) ^ (n + 1)) * S := mul_nonneg (by rw [hq]; linarith only [hq1]) hS
       rcases lt_or_ge x J with h3 | h3
       · exact (hlow x h3).trans hnn
       rcases le_or_gt B x with h4 | h4
       · exact (hhigh x h4 h2).trans hnn
-      have h5 := ih (x + 1) (by push_cast at h1; linarith) (by linarith)
-      have h6 := hbd (x - d) (by linarith)
+      have h5 := ih (x + 1) (by push_cast at h1; linarith only [h1]) (by linarith only [h4])
+      have h6 := hbd (x - d) (by linarith only [hd1, h4])
       have h7 := hsub x h3 h4
       rw [hq]
-      nlinarith
+      linarith only [h5, h6, h7]
   obtain ⟨n, hn⟩ := exists_nat_ge (B - J + 1)
   set q : ℝ := 1 - (1 / 2) ^ n with hq
   have hq0 : 0 ≤ q := by
     have : ((1 : ℝ) / 2) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-    rw [hq]; linarith
+    rw [hq]; linarith only [this]
   have hq1 : q < 1 := by
     have : (0 : ℝ) < (1 / 2) ^ n := by positivity
-    rw [hq]; linarith
+    rw [hq]; linarith only [this]
   have hiter : ∀ k : ℕ, ∀ x, x ≤ B + 1 → g x ≤ q ^ k * S := by
     intro k
     induction k with
@@ -52,9 +52,9 @@ theorem max_principle {g : ℝ → ℝ} {d J B S : ℝ} (hd1 : -1 < d) (hS : 0 �
       have hn0 : 0 ≤ q ^ k * S := by positivity
       rcases lt_or_ge x J with h3 | h3
       · exact (hlow x h3).trans (by positivity)
-      · have := round (q ^ k * S) hn0 ih n x (by linarith) hx
+      · have := round (q ^ k * S) hn0 ih n x (by linarith only [hn, h3]) hx
         rw [pow_succ]
-        linarith [this, show q ^ k * q * S = q * (q ^ k * S) by ring]
+        linarith only [this, show q ^ k * q * S = q * (q ^ k * S) by ring]
   intro x hx
   have hlim : Tendsto (fun k : ℕ => q ^ k * S) atTop (𝓝 (0 * S)) :=
     (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const S
@@ -66,28 +66,32 @@ perturbed. -/
 theorem exists_rate {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) : ∃ c k t : ℝ, 0 < c ∧ 0 < k ∧ k < 1 ∧ 0 < t ∧
     t < 1 ∧ (Real.exp (-(c * (1 - t))) + Real.exp (c * (d + t))) / 2 ≤ 1 - k := by
   set t := (1 - d) / 4 with ht
-  have ht0 : 0 < t := by rw [ht]; linarith
-  have ht1 : t < 1 := by rw [ht]; linarith
+  have ht0 : 0 < t := by rw [ht]; linarith only [hd2]
+  have ht1 : t < 1 := by rw [ht]; linarith only [hd1]
   -- `e^x ≤ 1 + x + x^2` for `|x| ≤ 1`
   have hexp : ∀ x : ℝ, |x| ≤ 1 → Real.exp x ≤ 1 + x + x ^ 2 := by
     intro x hx
     have := Real.abs_exp_sub_one_sub_id_le hx
-    linarith [(abs_le.1 this).2]
+    linarith only [(abs_le.1 this).2, this]
   set c := (1 - d) / 40 with hc
-  have hc0 : 0 < c := by rw [hc]; linarith
-  have hc1 : c < 1 / 20 := by rw [hc]; linarith
-  refine ⟨c, c * (1 - d) / 8, t, hc0, by positivity, by nlinarith, ht0, ht1, ?_⟩
-  have h1 := hexp (-(c * (1 - t))) (by rw [abs_neg, abs_of_nonneg (mul_nonneg hc0.le (by linarith))]; nlinarith)
+  have hc0 : 0 < c := by rw [hc]; linarith only [hd2]
+  have hc1 : c < 1 / 20 := by rw [hc]; linarith only [hd1]
+  refine ⟨c, c * (1 - d) / 8, t, hc0, by positivity,
+    by linarith only [mul_le_mul_of_nonneg_left (by linarith only [hd1] : 1 - d ≤ 2) hc0.le, hc1], ht0, ht1, ?_⟩
+  have h1 := hexp (-(c * (1 - t))) (by
+    rw [abs_neg, abs_of_nonneg (mul_nonneg hc0.le (by linarith only [ht, hc, hc0, hc1]))]
+    linarith only [hc1, mul_nonneg hc0.le ht0.le])
   have h2 := hexp (c * (d + t)) (by
     rw [abs_mul, abs_of_pos hc0]
-    have : |d + t| ≤ 2 := abs_le.2 ⟨by linarith, by linarith⟩
-    nlinarith [abs_nonneg (d + t)])
-  have h3 : (1 - t) ^ 2 + (d + t) ^ 2 ≤ 5 := by nlinarith
+    have : |d + t| ≤ 2 := abs_le.2 ⟨by linarith only [ht, hc, hc0, hc1], by linarith only [hd2, ht, hc0, hc1]⟩
+    linarith only [mul_le_mul_of_nonneg_left this hc0.le, hc1])
+  have hd3 : d ^ 2 ≤ 1 := by nlinarith only [hd1, hd2]
+  have h3 : (1 - t) ^ 2 + (d + t) ^ 2 ≤ 5 := by rw [ht]; linarith only [hd3, hd2]
   have h4 : c ^ 2 * ((1 - t) ^ 2 + (d + t) ^ 2) ≤ c * ((1 - d) / 8) := by
     calc _ ≤ c ^ 2 * 5 := by gcongr
       _ = c * ((1 - d) / 8) := by rw [hc]; ring
-  have h5 : 1 - t - (d + t) = (1 - d) / 2 := by rw [ht]; ring
-  nlinarith
+  have h5 : c * (1 - t - (d + t)) = c * ((1 - d) / 2) := by rw [ht]; ring
+  linarith only [h1, h2, h4, h5, mul_nonneg hc0.le (sub_nonneg.2 hd2.le)]
 
 /-- The basic superharmonic function. -/
 noncomputable def wpot (c j x : ℝ) : ℝ := min 1 (Real.exp (-(c * (x - j))))
@@ -100,12 +104,12 @@ theorem wpot_antitone {c : ℝ} (hc : 0 ≤ c) (j : ℝ) : Antitone (wpot c j) :
   intro x y hxy
   refine min_le_min le_rfl (Real.exp_le_exp.2 ?_)
   have := mul_le_mul_of_nonneg_left hxy hc
-  linarith
+  linarith only [this]
 
 theorem wpot_eq_one {c j x : ℝ} (hc : 0 ≤ c) (h : x ≤ j) : wpot c j x = 1 := by
   refine min_eq_left (Real.one_le_exp_iff.2 ?_)
   have := mul_nonneg hc (sub_nonneg.2 h)
-  linarith
+  linarith only [this]
 
 /-- The mean of `wpot` after one step. -/
 theorem wpot_step {c k t d : ℝ} (hc : 0 ≤ c)
@@ -125,22 +129,22 @@ theorem wpot_step {c k t d : ℝ} (hc : 0 ≤ c)
     have h4 := mul_le_mul_of_nonneg_right hrate (Real.exp_pos (-(c * (x - j)))).le
     unfold wpot
     rw [e1, e2]
-    linarith
+    linarith only [h2, h3, h4]
   have h5 := wpot_le_one c j (x + 1 - t)
   have h6 := wpot_le_one c j (x - d - t)
   have h7 := Real.exp_pos (-(c * (x - j)))
   constructor
   · have : (wpot c j (x + 1 - t) + wpot c j (x - d - t)) / 2 ≤ wpot c j x :=
-      le_min (by linarith) (by nlinarith)
-    linarith
+      le_min (by linarith only [h5, h6]) (by nlinarith only [h1, hk, h7])
+    linarith only [this]
   · intro hjx
     have h8 : Real.exp (-(c * (x - j))) ≤ 1 := by
       rw [← Real.exp_zero]
       refine Real.exp_le_exp.2 ?_
       have := mul_nonneg hc (sub_nonneg.2 hjx)
-      linarith
+      linarith only [this]
     rw [show wpot c j x = Real.exp (-(c * (x - j))) from min_eq_right h8]
-    linarith
+    linarith only [h1]
 
 /-- **A superharmonic function that absorbs summable errors.** -/
 theorem exists_potential {c k t d : ℝ} (hc : 0 < c) (hk : 0 < k)
@@ -164,17 +168,17 @@ theorem exists_potential {c k t d : ℝ} (hc : 0 < c) (hk : 0 < k)
       (hsum y).tsum_le_tsum (fun i => mul_le_mul_of_nonneg_left (wpot_antitone hc.le _ hxy) (he0 _)) (hsum x)
     have h3 := mul_le_mul_of_nonneg_left h2 hK0.le
     change 2 * wpot c J y + _ ≤ 2 * wpot c J x + _
-    linarith
+    linarith only [h1, h3]
   · intro x
     have h1 := wpot_nonneg c J x
     have h2 := mul_nonneg hK0.le (hnn x)
     change 0 ≤ 2 * wpot c J x + _
-    linarith
+    linarith only [h1, h2]
   · intro x hx
     have h2 := mul_nonneg hK0.le (hnn x)
     change 2 ≤ 2 * wpot c J x + _
     rw [wpot_eq_one hc.le hx]
-    linarith
+    linarith only [h2]
   · intro x hx
     have hx0 : 0 ≤ x := (Nat.cast_nonneg J).trans hx
     have hJf : J ≤ ⌊x⌋₊ := Nat.le_floor hx
@@ -190,7 +194,7 @@ theorem exists_potential {c k t d : ℝ} (hc : 0 < c) (hk : 0 < k)
       intro i
       have h1 := mul_le_mul_of_nonneg_left (wpot_step hc.le hrate hk.le (i + J : ℕ) x).1 (he0 (i + J))
       simp only [hF]
-      linarith
+      linarith only [h1]
     have h1 := le_hasSum hFs i₀ fun i _ => hF0 i
     have h2 : 2 * (k * (e ⌊x⌋₊ * Real.exp (-c))) ≤ F i₀ := by
       simp only [hF]
@@ -200,25 +204,25 @@ theorem exists_potential {c k t d : ℝ} (hc : 0 < c) (hk : 0 < k)
       have h5 := (wpot_step hc.le hrate hk.le (⌊x⌋₊ : ℝ) x).2 h3
       have h6 : Real.exp (-c) ≤ wpot c ⌊x⌋₊ x := by
         refine le_min ?_ (Real.exp_le_exp.2 ?_)
-        · rw [← Real.exp_zero]; exact Real.exp_le_exp.2 (by linarith)
-        · nlinarith
+        · rw [← Real.exp_zero]; exact Real.exp_le_exp.2 (by linarith only [hc])
+        · linarith only [mul_le_mul_of_nonneg_left (by linarith only [h4] : x - (⌊x⌋₊ : ℝ) ≤ 1) hc.le]
       have h7 := mul_le_mul_of_nonneg_left h5 (he0 ⌊x⌋₊)
       have h8 : k * (e ⌊x⌋₊ * Real.exp (-c)) ≤ k * (e ⌊x⌋₊ * wpot c ⌊x⌋₊ x) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h6 (he0 _)) hk.le
-      linarith
+      linarith only [h7, h8]
     have h3 := mul_le_mul_of_nonneg_left (h2.trans h1) hK0.le
     have h4 : K * (2 * (k * (e ⌊x⌋₊ * Real.exp (-c)))) = 2 * e ⌊x⌋₊ := by
       rw [hK, Real.exp_neg]; field_simp
     rw [h4] at h3
     have h5 := (wpot_step hc.le hrate hk.le (J : ℝ) x).1
     simp only
-    linarith
+    linarith only [h3, h5]
   · intro x
     have h2 : ∑' i : ℕ, e (i + J) * wpot c (i + J : ℕ) x ≤ ∑' i : ℕ, e (i + J) :=
       (hsum x).tsum_le_tsum (fun i => mul_le_of_le_one_right (he0 _) (wpot_le_one _ _ _)) hes'
     have h3 := mul_le_mul_of_nonneg_left h2 hK0.le
     simp only
-    linarith
+    linarith only [h3]
 
 /-- A subharmonic function that is at most `v` on a window is at most `v`, up to the potential, below
 the window. -/
@@ -229,14 +233,14 @@ theorem le_add_potential {m W : ℝ → ℝ} {d t v B : ℝ} {J : ℕ} {e : ℕ 
     (hW : ∀ x, (J : ℝ) ≤ x → (W (x + 1 - t) + W (x - d - t)) / 2 + e ⌊x⌋₊ ≤ W x)
     (hB : ∀ x, B ≤ x → x ≤ B + 1 → m x ≤ v) : ∀ x, x ≤ B + 1 → m x ≤ v + W x := by
   have h := max_principle (g := fun x => m x - v - W x) (d := d) (J := J) (B := B) (S := 1) hd1
-    zero_le_one (fun x _ => by linarith [h1 x, hW0 x]) (fun x hx => by linarith [h1 x, hW2 x hx.le])
+    zero_le_one (fun x _ => by linarith only [h1 x, hW0 x, hv]) (fun x hx => by linarith only [h1 x, hW2 x hx.le, hv, hx])
     (fun x hx hx2 => by linarith [hB x hx hx2, hW0 x])
     (fun x hx _ => by
       have h2 := hle x hx
       have h3 := hW x hx
-      have h4 := hWa (by linarith : x + 1 - t ≤ x + 1)
-      have h5 := hWa (by linarith : x - d - t ≤ x - d)
-      linarith)
+      have h4 := hWa (by linarith only [ht] : x + 1 - t ≤ x + 1)
+      have h5 := hWa (by linarith only [ht] : x - d - t ≤ x - d)
+      linarith only [h2, h3, h4, h5])
   intro x hx
   linarith [h x hx]
 
@@ -276,7 +280,7 @@ theorem exists_net {d : ℝ} (hirr : Irrational d) {r : ℝ} (hr : 0 < r) :
   have hqN : q ∈ Finset.range (N + 1) := by
     rw [Finset.mem_range, Nat.lt_succ_iff]
     refine Nat.floor_le_of_le ?_
-    nlinarith [hy.2]
+    linarith only [mul_le_mul_of_nonneg_right hy.2 hN0.le]
   refine ⟨_, Finset.mem_image_of_mem _ hqN, ?_⟩
   have h1 : (a (q / N)).natAbs ≤ A := Finset.single_le_sum
     (f := fun q : ℕ => (a (q / N)).natAbs) (fun _ _ => Nat.zero_le _) hqN
@@ -292,13 +296,13 @@ theorem exists_net {d : ℝ} (hirr : Irrational d) {r : ℝ} (hr : 0 < r) :
   have h5 := hab (q / N)
   have h6 : |y - q / N| ≤ r / 2 := by
     have h7 : y - q / N = (y * N - q) / N := by field_simp
-    rw [h7, abs_of_nonneg (div_nonneg (by linarith) hN0.le), div_le_iff₀ hN0]
+    rw [h7, abs_of_nonneg (div_nonneg (by linarith only [hq1]) hN0.le), div_le_iff₀ hN0]
     have h8 : 2 < N * r := by rwa [div_lt_iff₀ hr] at hN
-    linarith
+    linarith only [h8, hq2]
   calc |A - B * d + y - (A + a (q / N) - (B + b (q / N)) * d)|
       = |(y - q / N) + (q / N - (a (q / N) - b (q / N) * d))| := by congr 1; ring
     _ ≤ |y - q / N| + |q / N - (a (q / N) - b (q / N) * d)| := abs_add_le _ _
-    _ ≤ r := by linarith
+    _ ≤ r := by linarith only [h5, h6]
 
 /-- **The limit.** A bounded Lipschitz function on a half-line that is harmonic up to summable errors
 for the walk with steps `+1` and `-d` has a limit, if `d` is irrational. -/
@@ -313,9 +317,9 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
   have hbdd : IsBoundedUnder (· ≥ ·) atTop m := isBoundedUnder_of ⟨0, h0⟩
   have hbdd' : IsBoundedUnder (· ≤ ·) atTop m := isBoundedUnder_of ⟨1, h1⟩
   have hev : ∀ ε : ℝ, 0 < ε → ∀ᶠ x in atTop, ℓ - ε < m x := fun ε hε =>
-    eventually_lt_of_lt_liminf (by linarith) hbdd
+    eventually_lt_of_lt_liminf (by linarith only [hε]) hbdd
   have hfr : ∀ ε : ℝ, 0 < ε → ∃ᶠ x in atTop, m x < ℓ + ε := fun ε hε =>
-    frequently_lt_of_liminf_lt hbdd'.isCoboundedUnder_ge (by linarith)
+    frequently_lt_of_liminf_lt hbdd'.isCoboundedUnder_ge (by linarith only [hε])
   have hℓ0 : 0 ≤ ℓ := le_liminf_of_le hbdd'.isCoboundedUnder_ge (Eventually.of_forall h0)
   have hefl : Tendsto (fun x : ℝ => e ⌊x⌋₊) atTop (𝓝 0) :=
     hes.tendsto_atTop_zero.comp tendsto_nat_floor_atTop
@@ -339,14 +343,14 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
           (hshift s).eventually (hefl.eventually (gt_mem_nhds (by positivity : 0 < ε / 8)))] with n h2 h3 h4 h5
         have h6 := hge _ h4
         rw [add_assoc, add_sub_assoc] at h6
-        linarith
+        linarith only [hε, h2, h3, h5, h6]
       · intro ε hε
         filter_upwards [hs (ε / 8) (by positivity), (hshift (s + 1)).eventually (hev (ε / 8) (by positivity)),
           (hshift s).eventually_ge_atTop X,
           (hshift s).eventually (hefl.eventually (gt_mem_nhds (by positivity : 0 < ε / 8)))] with n h2 h3 h4 h5
         have h6 := hge _ h4
         rw [add_assoc, add_sub_assoc] at h6
-        linarith
+        linarith only [hε, h2, h3, h5, h6]
     intro i
     induction i with
     | zero =>
@@ -357,7 +361,7 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
         filter_upwards [tendsto_one_div_add_atTop_nhds_zero_nat.eventually (gt_mem_nhds hε)] with n hn
         have := hxs2 n
         simp only [CharP.cast_eq_zero, zero_mul, sub_zero, add_zero]
-        linarith
+        linarith only [hn, this]
       | succ j ih =>
         have := (hstep _ ih).2
         intro ε hε
@@ -380,14 +384,14 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
       exact (good p.1 p.2 _ (by positivity)).and ((hshift _).eventually_ge_atTop X)
     obtain ⟨n, h3, h4⟩ := (h2.and ((hshift σ).eventually_ge_atTop (max X Y))).exists
     refine ⟨xs n + σ, (le_max_right _ _).trans h4, fun x hx1 hx2 => ?_⟩
-    obtain ⟨p, hp, hp2⟩ := hF (x - xs n - σ) ⟨by linarith, by linarith⟩
+    obtain ⟨p, hp, hp2⟩ := hF (x - xs n - σ) ⟨by linarith only [hx1], by linarith only [hx2]⟩
     have h5 := hlip x (xs n + ((p.1 : ℝ) - p.2 * d)) (((le_max_left _ _).trans h4).trans hx1) (h3 p hp).2
     have h6 : |x - (xs n + ((p.1 : ℝ) - p.2 * d))| ≤ ε / (2 * A) := by
       convert hp2 using 2; ring
     have h7 : A * |x - (xs n + ((p.1 : ℝ) - p.2 * d))| ≤ ε / 2 := by
       calc _ ≤ A * (ε / (2 * A)) := by gcongr
         _ = ε / 2 := by field_simp
-    linarith [(h3 p hp).1]
+    linarith only [(h3 p hp).1, h5, h7]
   -- the upper limit is not larger
   have hup : ∀ ε : ℝ, 0 < ε → ∀ᶠ x in atTop, m x < ℓ + ε := by
     intro ε hε
@@ -401,10 +405,10 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
     have h2 := (tendsto_wpot hc (J : ℝ)).eventually (gt_mem_nhds (by positivity : 0 < ε / 8))
     filter_upwards [h2] with x hx
     obtain ⟨B, hB1, hB2⟩ := hwin (ε / 4) (by positivity) x
-    have h3 := le_add_potential hd1 ht0.le h1 (by linarith) (fun x hx => hle x (hJ2.trans hx)) hWa hW0 hW2 hW
-      hB2 x (by linarith)
+    have h3 := le_add_potential hd1 ht0.le h1 (by linarith only [hℓ0, hε]) (fun x hx => hle x (hJ2.trans hx)) hWa hW0 hW2 hW
+      hB2 x (by linarith only [hB1])
     have h4 := hWle x
-    linarith
+    linarith only [hε, hJ1, hx, h3, h4]
   refine ⟨ℓ, hℓ0, ?_, ?_⟩
   · exact liminf_le_of_le hbdd fun b hb => by
       obtain ⟨x, hx⟩ := hb.exists

@@ -2,7 +2,7 @@
 
 Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
 
-**Most of the main theorems of the paper are stated here, not proved.** `Theorems/ExpEscape_Main.lean` has nine statements, each with `sorry` as its proof. Three of them are proved in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A, and `exists_logRegular`, the last claim of Theorem B. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
+**Five of the nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `ergodic_of_irrational`, Theorem B(ii); `exists_logRegular`, the last claim of Theorem B; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. Theorem B(i), Theorem C, Corollary 1.2 and Theorem D are stated but not proved. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
@@ -38,7 +38,17 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Potential.lean` | the potential β log log h + 1/2 − 1/h and the inequalities for large heights | none |
 | `Solutions/ExpEscape_Below.lean` | the main estimate for Theorem A(i): a set of orbits that avoid a suitable compact set fills at most half of the image of any box in the right half-plane | none |
 | `Solutions/ExpEscape_Recurrent.lean` | Theorem A(i), by an argument that differs from the paper's at the end: a density point and Lemma 5.4(ii), no Proposition 5.2 | none |
-| `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang follows from three of the nine statements | through `Theorems/` |
+| `Solutions/ExpEscape_HeightDeriv.lean` | H is continuously differentiable, with a positive, decreasing and slowly varying derivative; the maps that add a constant to the height | none |
+| `Solutions/ExpEscape_Walk.lean` | a bounded Lipschitz function that is harmonic up to summable errors, for steps +1 and −δ with δ irrational, has a limit; the potentials used later | none |
+| `Solutions/ExpEscape_Frac.lean` | the fraction of a box that eᶻ maps into an invariant set; it depends only on the real part of the box and is 1-Lipschitz | none |
+| `Solutions/ExpEscape_Halves.lean` | one averaging step over an annulus, as an integral over its right half plus a bound for its left half | none |
+| `Solutions/ExpEscape_Strips.lean` | in a strip of the left half-plane of length about Y, the fraction is close to a mean over an interval of length Y | none |
+| `Solutions/ExpEscape_Regular.lean` | under regular escape, the strips near −eᵘ all have about the same length | none |
+| `Solutions/ExpEscape_OneStep.lean` | one step of f: the fraction at u is at most the mean of the fractions one step to the right and one step to the left, with a summable error | none |
+| `Solutions/ExpEscape_Step.lean` | the same inequality for averages over windows, in the height variable | none |
+| `Solutions/ExpEscape_Climb.lean` | averages over windows of any length converge to one limit L; from this, the fraction itself is at most L + o(1) | none |
+| `Solutions/ExpEscape_Irrational.lean` | Theorem B(ii), by an argument that differs from the paper's: no random walk, no functions of bounded variation, no Proposition 5.2 | none |
+| `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang: an ergodic, non-recurrent map exists | none |
 
 ## Checking the files
 
@@ -50,4 +60,4 @@ lake env lean Audit.lean
 
 `lake build` reports a `sorry` warning for each statement in `Theorems/`. `Audit.lean` prints the axioms of the main proved results.
 
-On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms, except in `ExpEscape_Goal.lean`, which rests on unproved statements. `check-statements.sh` then compares the nine proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
+On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms. `check-statements.sh` then compares the eleven proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.

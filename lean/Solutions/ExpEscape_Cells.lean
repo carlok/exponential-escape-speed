@@ -23,17 +23,17 @@ theorem strip_le (A : Set ℂ) (α β t : ℝ) {N : ℕ} (hN : 1 ≤ N) (hw : β
     volume (strip α β t ∩ A) ≤ ∑ j ∈ Finset.range N, volume (pbox (⟨α + j, t⟩ : ℂ) ∩ A) := by
   refine (measure_mono ?_).trans (measure_biUnion_finset_le _ _)
   rintro z ⟨⟨⟨h1, h2⟩, h3, h4⟩, hzA⟩
-  have h0 : 0 ≤ z.re - α := by linarith
+  have h0 : 0 ≤ z.re - α := by linarith only [h1]
   have h5 := Nat.floor_le h0
   have h6 := Nat.lt_floor_add_one (z.re - α)
   simp only [mem_iUnion, Finset.mem_range, exists_prop]
   by_cases h7 : ⌊z.re - α⌋₊ < N
-  · exact ⟨_, h7, ⟨by change α + _ ≤ _; linarith, by change _ ≤ α + _ + 1; linarith, h3, h4⟩, hzA⟩
+  · exact ⟨_, h7, ⟨by change α + _ ≤ _; linarith only [h5], by change _ ≤ α + _ + 1; linarith only [h6], h3, h4⟩, hzA⟩
   · refine ⟨N - 1, by omega, ⟨?_, ?_, h3, h4⟩, hzA⟩
     · have h8 : ((N - 1 : ℕ) : ℝ) ≤ (⌊z.re - α⌋₊ : ℝ) := by exact_mod_cast (by omega)
-      change α + _ ≤ _; linarith
+      change α + _ ≤ _; linarith only [h5, h8]
     · have h8 : ((N - 1 : ℕ) : ℝ) + 1 = N := by rw [Nat.cast_sub hN]; simp
-      change _ ≤ α + _ + 1; linarith
+      change _ ≤ α + _ + 1; linarith only [hw, h2, h8]
 
 /-- The conclusion of `landing_box`, as a property of the constant `C`. -/
 def Lands (lam : ℂ) (C : ℝ) : Prop :=
@@ -78,13 +78,13 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
     (volume_pbox_inter_le a Z).trans (ENNReal.ofReal_le_ofReal
       (le_mul_of_one_le_right (by positivity) h1))
   by_cases hc1 : 1 ≤ q₁
-  · exact trivial_bound (by rw [min_eq_left hc1]; linarith)
+  · exact trivial_bound (by rw [min_eq_left hc1]; linarith only [hp, hmin2])
   by_cases hc2 : 1 ≤ q₂
-  · exact trivial_bound (by rw [min_eq_left hc2]; linarith)
+  · exact trivial_bound (by rw [min_eq_left hc2]; linarith only [hp, hmin1])
   push Not at hc1 hc2
   rw [min_eq_right hc1.le, min_eq_right hc2.le] at trivial_bound ⊢
   by_cases hc3 : 1 ≤ p + q₁
-  · exact trivial_bound (by linarith)
+  · exact trivial_bound (by linarith only [hq₂0, hc3])
   push Not at hc3
   -- the consequences of `q₁ < 1` and `q₂ < 1`
   have hej : 0 < Real.exp (j : ℝ) := Real.exp_pos _
@@ -97,11 +97,11 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   have h2 : 6 * (C * Real.exp (a.re + bsum lam m)) ≤ q₂ := by
     rw [hey, hq₂, ← mul_assoc]
     gcongr
-    linarith
+    linarith only [hlam0]
   have h3 : ‖lam‖ * Real.exp (j : ℝ) ≤ ‖s‖ := by
     have h4 : ‖lam‖ * Real.exp (j - ylen lam m) ≤ 1 := by
       refine le_trans ?_ hc2.le
-      rw [hq₂]; gcongr; linarith
+      rw [hq₂]; gcongr; linarith only [hC]
     rw [Real.exp_sub, ylen, Real.exp_log hs0, ← mul_div_assoc, div_le_one hs0] at h4
     exact h4
   -- move `s` into the strip `0 < im ≤ 2π`
@@ -112,7 +112,7 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   have hs'n : ‖s'‖ ≤ |s.re| + 7 := by
     refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
     rw [hs're, hs'im, abs_of_pos hk.1]
-    linarith [hk.2]
+    linarith only [hk.2, hpi2]
   have hsets : {ζ : ℂ | s + Complex.exp ζ ∈ Z} = {ζ : ℂ | s' + Complex.exp ζ ∈ Z} := by
     ext ζ
     refine hper _ _ ?_
@@ -121,16 +121,16 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
     rw [h5, expMap, expMap, Complex.exp_periodic.int_mul k]
   have hsub : volume (pbox a ∩ Z) ≤ volume (pbox a ∩ {z | (expMap lam)^[m + 2] z ∈ Z}) :=
     measure_mono (inter_subset_inter_right _ fun z hz => iterate_mem hfZ (m + 2) z hz)
-  refine hsub.trans (((hland m a Z (p + q₁) hZ (by linarith) hc3.le (by linarith) fun a' ha' => ?_).1).trans
+  refine hsub.trans (((hland m a Z (p + q₁) hZ (by linarith only [hp, hq₁0]) hc3.le (by linarith only [hc2, h2]) fun a' ha' => ?_).1).trans
     (ENNReal.ofReal_le_ofReal (by gcongr)))
   have ha're : a'.re = j + Real.log ‖lam‖ := by rw [ha', hare]; ring
   have hea' : Real.exp a'.re = ‖lam‖ * Real.exp (j : ℝ) := by
     rw [ha're, Real.exp_add, Real.exp_log hlam0, mul_comm]
   have habs := abs_nonneg s.re
   have h6 : 0 ≤ a'.re := by
-    rw [← Real.one_le_exp_iff, hea']; linarith
+    rw [← Real.one_le_exp_iff, hea']; linarith only [h1, habs]
   rw [hsets]
-  refine (shift_box hZ (by rw [hea']; linarith)).trans ?_
+  refine (shift_box hZ (by rw [hea']; linarith only [h1, hs'n])).trans ?_
   refine (add_le_add_left (hE a' h6 (by rw [hea']; exact h3)) _).trans ?_
   rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
@@ -138,7 +138,7 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   gcongr
   rw [hea', hq₁, Real.exp_neg, ← div_eq_mul_inv, div_div, ← mul_div_assoc]
   gcongr
-  linarith
+  linarith only [hs'n]
 
 /-- A whole strip. -/
 theorem cell_le {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland : Lands lam C) {Z : Set ℂ}
@@ -155,15 +155,15 @@ theorem cell_le {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland :
   have hlam0 : 0 < ‖lam‖ := norm_pos_iff.2 h.1
   set y := ylen lam m with hydef
   set N := ⌈y⌉₊ with hN
-  have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 (by linarith)).ne'
+  have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 (by linarith only [hy])).ne'
   have hNy : y ≤ N := Nat.le_ceil y
-  have hNy' : (N : ℝ) < y + 1 := Nat.ceil_lt_add_one (by linarith)
+  have hNy' : (N : ℝ) < y + 1 := Nat.ceil_lt_add_one (by linarith only [hy])
   have hb : bsum lam (m + 1) = bsum lam m + y := bsum_succ lam m
   set K₁ := (1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖ with hK₁
   set K₂ := 6 * C + ‖lam‖ with hK₂
   have hK₁0 : 0 ≤ K₁ := by positivity
   have hK₂0 : 0 ≤ K₂ := by positivity
-  refine (strip_le Z (-bsum lam (m + 1)) (-bsum lam m) t hN1 (by linarith)).trans ?_
+  refine (strip_le Z (-bsum lam (m + 1)) (-bsum lam m) t hN1 (by linarith only [hNy, hb])).trans ?_
   refine (Finset.sum_le_sum fun j _ => unit_left h hC hland hZ hfZ hper hp hE j t).trans ?_
   have hterm : ∀ j : ℕ, 0 ≤ 2 * Real.pi * (p + min 1 (K₁ * Real.exp (-(j : ℝ)))
       + min 1 (K₂ * Real.exp (j - y))) := fun j => by
@@ -185,9 +185,9 @@ theorem cell_le {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland :
       rw [Nat.cast_sub (by omega), Nat.cast_sub hN1]; simp
     rw [h4]
     gcongr
-    linarith
+    linarith only [hNy']
   have h3 : N * p ≤ (y + 1) * p := by gcongr
-  exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  exact mul_le_mul_of_nonneg_left (by linarith only [h1, h2, h3]) (by positivity)
 
 /-- The loss in a strip is at most a multiple of the square root of the length of the next strip. -/
 theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) : ∃ A : ℝ, 1 ≤ A ∧
@@ -203,7 +203,7 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
   have hl2 : 0 ≤ Real.log (1 + Real.exp 1 * (6 * C + ‖lam‖)) :=
     Real.log_nonneg (le_add_of_nonneg_right (by positivity))
   refine ⟨9 + 3 * Real.log (1 + Real.exp 1 * c) + 3 * Real.log (1 + Real.exp 1 * (6 * C + ‖lam‖)),
-    by linarith, fun m p hp hy => ?_⟩
+    by linarith only [hl1, hl2], fun m p hp hy => ?_⟩
   set y := ylen lam (m + 1) with hydef
   have hre : (orb lam (m + 1)).re = y - Real.log ‖lam‖ := by
     rw [hydef, ylen, orb_succ lam (m + 1), norm_mul, Complex.norm_exp, Real.log_mul hlam0.ne' (Real.exp_ne_zero _),
@@ -214,7 +214,7 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
     gcongr
     have h2 : |(orb lam (m + 1)).re| ≤ y + |Real.log ‖lam‖| := by
       rw [hre]; refine (abs_sub _ _).trans ?_
-      rw [abs_of_nonneg (by linarith : 0 ≤ y)]
+      rw [abs_of_nonneg (by linarith only [hy] : 0 ≤ y)]
     linarith only [h2, hy, mul_le_mul_of_nonneg_left hy (abs_nonneg (Real.log ‖lam‖))]
   have h3 : Real.log (1 + Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖))
       ≤ Real.log (1 + Real.exp 1 * c) + 2 * Real.sqrt y := by
@@ -223,13 +223,13 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
           have : Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖) ≤ Real.exp 1 * (c * y) := by
             gcongr
           linarith only [this, hy]
-      _ = Real.log (1 + Real.exp 1 * c) + Real.log y := Real.log_mul (by positivity) (by linarith)
+      _ = Real.log (1 + Real.exp 1 * c) + Real.log y := Real.log_mul (by positivity) (by linarith only [hy])
       _ ≤ _ := by
           gcongr
           have h4 : Real.log y = 2 * Real.log (Real.sqrt y) := by
-            rw [Real.log_sqrt (by linarith)]; ring
-          have h5 := Real.log_le_sub_one_of_pos (by linarith : 0 < Real.sqrt y)
-          linarith
+            rw [Real.log_sqrt (by linarith only [hy])]; ring
+          have h5 := Real.log_le_sub_one_of_pos (by linarith only [hsy] : 0 < Real.sqrt y)
+          linarith only [h4, h5]
   linarith only [h3, hp, hsy, mul_nonneg hl1 (sub_nonneg.2 hsy), mul_nonneg hl2 (sub_nonneg.2 hsy)]
 
 /-- Several consecutive strips. The loss in one strip is paid for by the next one. -/
@@ -255,7 +255,7 @@ theorem strips_le {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hla
     | succ k ih =>
       have := bsum_succ lam (n + k)
       have h1 : 1 ≤ Real.log ‖orb lam (n + k + 1)‖ := hy (n + k) (by omega)
-      rw [← add_assoc]; linarith
+      rw [← add_assoc]; linarith only [ih, this, h1]
   induction k with
   | zero =>
     intro _
@@ -284,11 +284,11 @@ theorem strips_le {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hla
     have hl2 : 0 ≤ Real.log (1 + Real.exp 1 * (6 * C + ‖lam‖)) :=
       Real.log_nonneg (le_add_of_nonneg_right (by positivity))
     have hy1 := hy (n + k) (by omega)
-    have h9 : 0 ≤ (bsum lam (n + k) - bsum lam n) * pL := mul_nonneg (by linarith) hpL
+    have h9 : 0 ≤ (bsum lam (n + k) - bsum lam n) * pL := mul_nonneg (by linarith only [h8]) hpL
     rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← mul_add]
     refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ (by positivity))
     rw [h7]
-    linarith
+    linarith only [h3, h6]
 
 /-- **A wide box in the left half-plane.** -/
 theorem wide_left {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hland : Lands lam C)
@@ -313,15 +313,15 @@ theorem wide_left {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hla
     have h1 : bsum lam (N + j + 1) = bsum lam (N + j) + ylen lam (N + j) := bsum_succ lam _
     have h2 := hy (N + j) (by omega)
     simp only [hβ, ← add_assoc]
-    linarith
+    linarith only [h1, h2]
   have hmono := strictMono_of_steps hstep
   obtain ⟨i, hi1, hi2⟩ := exists_piece hstep (x := -a.re - L) (by simpa [hβ] using ha)
-  obtain ⟨q, hq1, hq2⟩ := exists_piece hstep (x := -a.re) (by simp only [hβ, add_zero]; linarith)
+  obtain ⟨q, hq1, hq2⟩ := exists_piece hstep (x := -a.re) (by simp only [hβ, add_zero]; linarith only [hL, ha])
   have hiq : i < q + 1 := hmono.lt_iff_lt.1 (by linarith)
   have hle : ∀ m, m ≤ q → β m ≤ -a.re := fun m hm => (hmono.monotone hm).trans hq1
   have hsub : wbox L a ⊆ strip (-β (q + 1)) (-β i) a.im := by
     rintro z ⟨⟨h1, h2⟩, h3⟩
-    exact ⟨⟨by linarith, by linarith⟩, h3⟩
+    exact ⟨⟨by linarith only [hq2, h1], by linarith only [hi1, h2]⟩, h3⟩
   have h1 := strips_le h hC hland hA hA0 hZ hfZ hper (P := P) hpL a.im (n := N + i)
     (fun m hm => hy m (by omega)) (q + 1 - i) fun m hm1 hm2 => by
       have h2 := hP m (by omega) (by
@@ -338,11 +338,11 @@ theorem wide_left {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hla
   have hbi : β (i + 1) = β i + ylen lam (N + i) := bsum_succ lam _
   have h5 : bsum lam (N + (q + 1)) - bsum lam (N + i) ≤ L + 2 * Y := by
     change β (q + 1) - β i ≤ _
-    linarith [hq.1, hi.1]
+    linarith only [hq.1, hi.1, hi2, hq1, hbq, hbi]
   have h6 : (bsum lam (N + (q + 1)) - bsum lam (N + i)) * pL ≤ (L + 2 * Y) * pL := by gcongr
   have h7 : A * Real.sqrt (ylen lam (N + (q + 1))) ≤ A * Real.sqrt Y := by
     gcongr
     exact hq.2
-  exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  exact mul_le_mul_of_nonneg_left (by linarith only [h6, h7]) (by positivity)
 
 end ExpEscape

@@ -15,11 +15,11 @@ theorem exists_iter_log_le_one (x : ℝ) : ∃ n : ℕ, Real.log^[n] x ≤ 1 := 
       rw [Function.iterate_succ_apply']
       have h1 := Real.log_le_sub_one_of_pos (lt_trans one_pos (hcon n))
       push_cast
-      linarith
+      linarith only [ih, h1]
   have h1 := key ⌈x⌉₊
   have h2 := hcon ⌈x⌉₊
   have h3 := Nat.le_ceil x
-  linarith
+  linarith only [h1, h2, h3]
 
 theorem height_of_le_one {x : ℝ} (hx : x ≤ 1) : height x = x := by
   have h0 : sInf {n : ℕ | Real.log^[n] x ≤ 1} = 0 := by
@@ -34,7 +34,7 @@ theorem height_log {x : ℝ} (hx : 1 < x) : height x = height (Real.log x) + 1 :
     intro h
     rcases Nat.sInf_eq_zero.1 h with h | h
     · simp only [mem_ofPred_eq, Function.iterate_zero, id_eq] at h
-      linarith
+      linarith only [hx, h]
     · obtain ⟨n, hn⟩ := exists_iter_log_le_one x
       have : n ∈ ({n : ℕ | Real.log^[n] x ≤ 1} : Set ℕ) := hn
       rw [h] at this
@@ -88,7 +88,7 @@ theorem le_tower : ∀ h : ℝ, 0 ≤ h → h ≤ tower h := by
   · intro h h0 h1; rw [tower_of_lt_one h0 h1]
   · intro h h0 ih
     rw [tower_add_one h0]
-    linarith [Real.add_one_le_exp (tower h)]
+    linarith only [Real.add_one_le_exp (tower h), ih]
 
 theorem tower_nonneg {h : ℝ} (h0 : 0 ≤ h) : 0 ≤ tower h := h0.trans (le_tower h h0)
 
@@ -97,7 +97,7 @@ theorem sub_le_tower_sub : ∀ b : ℝ, 0 ≤ b → ∀ a, b ≤ a → a - b ≤
   apply unit_induction
   · intro b h0 h1 a hab
     rw [tower_of_lt_one h0 h1]
-    linarith [le_tower a (h0.trans hab)]
+    linarith only [le_tower a (h0.trans hab), h0, hab]
   · intro b h0 ih a hab
     have h1 := ih (a - 1) (by linarith)
     have h2 : tower a = Real.exp (tower (a - 1)) := by
@@ -112,7 +112,7 @@ theorem sub_le_tower_sub : ∀ b : ℝ, 0 ≤ b → ∀ a, b ≤ a → a - b ≤
     have h4 := Real.add_one_le_exp (A - B)
     have h5 : 1 ≤ Real.exp B := Real.one_le_exp hB
     have h6 : 0 ≤ A - B := by linarith
-    nlinarith [Real.exp_pos (A - B)]
+    nlinarith only [Real.exp_pos (A - B), h1, h3, h4, hab, h5]
 
 theorem tower_strictMonoOn : StrictMonoOn tower (Ici 0) := by
   intro b hb a _ hab
@@ -145,7 +145,7 @@ theorem exists_tower_eq (x : ℝ) (hx : 0 ≤ x) : ∃ h, 0 ≤ h ∧ tower h = 
       · push Not at hc
         obtain ⟨h, h0, hh⟩ := ih (Real.log x) (Real.log_nonneg hc)
           (by rwa [Function.iterate_succ_apply] at hn)
-        exact ⟨h + 1, by linarith, by rw [tower_add_one h0, hh, Real.exp_log (by linarith)]⟩
+        exact ⟨h + 1, by linarith only [h0], by rw [tower_add_one h0, hh, Real.exp_log (by linarith)]⟩
   obtain ⟨n, hn⟩ := exists_iter_log_le_one x
   exact key n x hx hn
 
@@ -182,19 +182,19 @@ theorem tower_sub_le_half {g : ℝ} (hg : 0 < g) :
     ∀ᶠ h in atTop, tower (h - g) ≤ tower h / 2 := by
   wlog hg1 : g ≤ 1 generalizing g
   · filter_upwards [this one_pos le_rfl, eventually_ge_atTop g] with h hh hgh
-    exact (tower_strictMonoOn.monotoneOn (mem_Ici.2 (by linarith))
-      (mem_Ici.2 (by linarith)) (by linarith)).trans hh
+    exact (tower_strictMonoOn.monotoneOn (mem_Ici.2 (by linarith only [hgh]))
+      (mem_Ici.2 (by linarith only [hg1, hgh])) (by linarith only [hg1])).trans hh
   obtain ⟨N, hN⟩ : ∃ N : ℕ, 1 ≤ g * 2 ^ N := by
     obtain ⟨N, hN⟩ := pow_unbounded_of_one_lt (1 / g) (by norm_num : (1 : ℝ) < 2)
     refine ⟨N, ?_⟩
     rw [div_lt_iff₀ hg] at hN
-    linarith
+    linarith only [hN]
   have key : ∀ n : ℕ, ∀ h : ℝ, 2 ≤ h → g * 2 ^ n ≤ tower (h + n) - tower (h + n - g) := by
     intro n
     induction n with
     | zero =>
       intro h hh
-      have := sub_le_tower_sub (h - g) (by linarith) h (by linarith)
+      have := sub_le_tower_sub (h - g) (by linarith only [hg1, hh]) h (by linarith)
       simpa using this
     | succ n ih =>
       intro h hh
@@ -203,36 +203,36 @@ theorem tower_sub_le_half {g : ℝ} (hg : 0 < g) :
         rw [← tower_add_one (by positivity)]; congr 1; push_cast; ring
       have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
       have e2 : tower (h + (n + 1 : ℕ) - g) = Real.exp (tower (h + n - g)) := by
-        rw [← tower_add_one (by linarith)]; congr 1; push_cast; ring
+        rw [← tower_add_one (by linarith only [hg1, hh])]; congr 1; push_cast; ring
       rw [e1, e2]
       set A := tower (h + n)
       set B := tower (h + n - g)
-      have hB : 1 ≤ B := le_trans (by linarith) (le_tower (h + n - g) (by linarith))
+      have hB : 1 ≤ B := le_trans (by linarith only [hg1, hh]) (le_tower (h + n - g) (by linarith only [hg1, hh]))
       have h3 : Real.exp A = Real.exp B * Real.exp (A - B) := by
         rw [← Real.exp_add]; congr 1; ring
       have h4 := Real.add_one_le_exp (A - B)
-      have h5 : 2 ≤ Real.exp B := by linarith [Real.add_one_le_exp B]
+      have h5 : 2 ≤ Real.exp B := by linarith only [Real.add_one_le_exp B, hB]
       have h6 : 0 ≤ A - B := le_trans (by positivity) h1
       rw [pow_succ]
-      nlinarith [Real.exp_pos (A - B)]
+      nlinarith only [Real.exp_pos (A - B), h1, h3, h4, h5, h6]
   filter_upwards [eventually_ge_atTop ((N : ℝ) + 3)] with h hh
   have h1 := key N (h - 1 - N) (by linarith)
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have a1 : h - 1 - N + N = h - 1 := by ring
   rw [a1] at h1
   have e1 : tower h = Real.exp (tower (h - 1)) := by
-    rw [← tower_add_one (by linarith)]; congr 1; ring
+    rw [← tower_add_one (by linarith only [hh])]; congr 1; ring
   have e2 : tower (h - g) = Real.exp (tower (h - 1 - g)) := by
-    rw [← tower_add_one (by linarith)]; congr 1; ring
+    rw [← tower_add_one (by linarith only [hg1, hh])]; congr 1; ring
   rw [e1, e2]
-  have h2 : tower (h - 1 - g) ≤ tower (h - 1) - 1 := by linarith
+  have h2 : tower (h - 1 - g) ≤ tower (h - 1) - 1 := by linarith only [hN, h1]
   have h3 : Real.exp (tower (h - 1)) = Real.exp (tower (h - 1) - 1) * Real.exp 1 := by
     rw [← Real.exp_add]; congr 1; ring
-  have h4 : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have h4 : (2 : ℝ) ≤ Real.exp 1 := by linarith only [Real.add_one_le_exp (1 : ℝ)]
   have h5 := Real.exp_le_exp.2 h2
   have h6 := Real.exp_pos (tower (h - 1) - 1)
   rw [h3]
-  nlinarith
+  linarith only [h5, mul_le_mul_of_nonneg_left h4 h6.le]
 
 /-- Lemma 2.2: lowering the height by any fixed amount beats every power. -/
 theorem tower_sub_le {g : ℝ} (hg : 0 < g) :
@@ -242,11 +242,11 @@ theorem tower_sub_le {g : ℝ} (hg : 0 < g) :
   filter_upwards [h1, eventually_ge_atTop (g + 3)] with h hh h3
   simp only [id_eq] at hh
   have e0 : tower h = Real.exp (tower (h - 1)) := by
-    rw [← tower_add_one (by linarith)]; congr 1; ring
+    rw [← tower_add_one (by linarith only [hg, h3])]; congr 1; ring
   have e1 : tower (h - 1) = Real.exp (tower (h + -2)) := by
-    rw [← tower_add_one (by linarith)]; congr 1; ring
+    rw [← tower_add_one (by linarith only [hg, h3])]; congr 1; ring
   have e2 : tower (h - g) = Real.exp (Real.exp (tower (h + -2 - g))) := by
-    rw [← tower_add_one (by linarith), ← tower_add_one (by linarith)]; congr 1; ring
+    rw [← tower_add_one (by linarith only [h3]), ← tower_add_one (by linarith only [h3])]; congr 1; ring
   rw [e2, e0, Real.log_exp, e1]
   apply Real.exp_le_exp.2
   rw [← Real.exp_half]

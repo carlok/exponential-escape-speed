@@ -64,7 +64,7 @@ theorem frac_compl {E : Set ℂ} (hE : MeasurableSet E) (u : ℝ) : frac Eᶜ u 
   have h4 : frac E u + frac Eᶜ u = 1 := by
     have h5 : 2 * Real.pi * (frac E u + frac Eᶜ u) = 2 * Real.pi * 1 := by rw [h3, mul_one]
     exact mul_left_cancel₀ (by positivity) h5
-  linarith
+  linarith only [h4]
 
 /-- `frac E` is `1`-Lipschitz. -/
 theorem frac_sub_le {E : Set ℂ} (hE : MeasurableSet E) (u v : ℝ) : frac E u ≤ frac E v + |u - v| := by
@@ -73,9 +73,9 @@ theorem frac_sub_le {E : Set ℂ} (hE : MeasurableSet E) (u v : ℝ) : frac E u 
   obtain ⟨α, hα⟩ : ∃ α : ℝ, ∀ x ∈ Icc u (u + 1), x ∉ Icc v (v + 1) → x ∈ Icc α (α + |u - v|) := by
     rcases le_total u v with h | h
     · refine ⟨u, fun x hx hx2 => ⟨hx.1, ?_⟩⟩
-      rw [abs_of_nonpos (by linarith)]
+      rw [abs_of_nonpos (by linarith only [h])]
       by_contra hcon
-      exact hx2 ⟨by linarith, by linarith [hx.2]⟩
+      exact hx2 ⟨by linarith only [hcon], by linarith [hx.2]⟩
     · refine ⟨v + 1, fun x hx hx2 => ⟨?_, ?_⟩⟩
       · by_contra hcon
         exact hx2 ⟨by linarith [hx.1], by linarith⟩
@@ -94,7 +94,7 @@ theorem frac_sub_le {E : Set ℂ} (hE : MeasurableSet E) (u v : ℝ) : frac E u 
   refine (measure_mono hsub).trans ((measure_union_le _ _).trans ?_)
   rw [volume_eq_frac hE, volume_rect, Real.volume_Icc, Real.volume_Ioc,
     ← ENNReal.ofReal_mul (by simp), ← ENNReal.ofReal_add (mul_nonneg (by positivity) (frac_nonneg _ _))
-      (mul_nonneg (by simp) (by linarith))]
+      (mul_nonneg (by simp) (by linarith only [hpi]))]
   refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
   ring
 

@@ -14,7 +14,7 @@ theorem continuous_tower : Continuous tower := by
   rcases lt_or_ge 0 h with hh | hh
   · exact continuousAt_tower hh
   · refine (continuousAt_id (x := h)).congr ?_
-    filter_upwards [Iio_mem_nhds (show h < 1 by linarith)] with y hy
+    filter_upwards [Iio_mem_nhds (show h < 1 by linarith only [hh])] with y hy
     have : ⌊y⌋₊ = 0 := Nat.floor_eq_zero.2 hy
     simp [tower, this]
 
@@ -33,18 +33,18 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       |hder (tower (s + k) * v + l) * ((hder (tower (s + k)))⁻¹ * v) - 1| ≤ 1 / (100 * x ^ 2) := by
   filter_upwards [eventually_ge_atTop 4, pow_le_tower 2 4 4000, pow_le_tower 1 4 (1000 * (|l| + 1))]
     with x hx e1 e2 s hs v hv1 hv2
-  have hx0 : 0 < x := by linarith
+  have hx0 : 0 < x := by linarith only [hx]
   have hx2 : 0 < x ^ 2 := by positivity
   have hx16 : 16 ≤ x ^ 2 := by nlinarith only [hx]
   have hx4 : x ^ 4 = x ^ 2 * x ^ 2 := by ring
   push_cast at e1 e2
   set σ := tower (s + k - 1) with hσ
-  have hσ1 : 4000 * x ^ 4 ≤ σ := e1.trans (tower_mono (by linarith) (by linarith))
-  have hT1 : 1000 * (|l| + 1) * x ^ 4 ≤ tower (s + k) := e2.trans (tower_mono (by linarith) (by linarith))
+  have hσ1 : 4000 * x ^ 4 ≤ σ := e1.trans (tower_mono (by linarith only [hx]) (by linarith only [hk1, hs]))
+  have hT1 : 1000 * (|l| + 1) * x ^ 4 ≤ tower (s + k) := e2.trans (tower_mono (by linarith only [hx]) (by linarith only [hk1, hs]))
   have hTσ : tower (s + k) = Real.exp σ := by
-    have := tower_add_one (h := s + k - 1) (by linarith)
+    have := tower_add_one (h := s + k - 1) (by linarith only [hk1, hx, hs])
     rwa [sub_add_cancel] at this
-  have hTh : height (tower (s + k)) = s + k := height_tower _ (by linarith)
+  have hTh : height (tower (s + k)) = s + k := height_tower _ (by linarith only [hk1, hx, hs])
   set T := tower (s + k) with hT
   have hT0 : 0 < T := by rw [hTσ]; exact Real.exp_pos _
   set w := T * v + l with hw
@@ -58,7 +58,7 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
     rw [div_eq_mul_one_div]; exact mul_le_mul_of_nonneg_left hv1 hT0.le
   have hTz : 1000 * (|l| + 1) * z ≤ T / z := by
     rw [le_div_iff₀ hx2]; linarith only [hT1]
-  have hlz : |l| ≤ |l| * z := le_mul_of_one_le_right hl0 (by linarith)
+  have hlz : |l| ≤ |l| * z := le_mul_of_one_le_right hl0 (by linarith only [hx16])
   have hw1 : T / z / 2 ≤ w := by
     have : |l| * z ≤ T / z / 2 := by nlinarith only [hTz, hl0, hx2]
     linarith only [hw, hTv, this, hlz, hl1]
@@ -70,7 +70,7 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       have : 1000 * (|l| + 1) * 1 ≤ 1000 * (|l| + 1) * (z * z) := by gcongr; nlinarith only [hx16]
       linarith only [this, hT1, hl0]
     linarith only [hw, h1, h2, hl2]
-  have hwone : 1 ≤ w := by linarith
+  have hwone : 1 ≤ w := by linarith only [hl0, hl1, hx16, hTv, hTz, hlz]
   have hσ0 : 0 < σ := lt_of_lt_of_le (by positivity) hσ1
   -- logarithms
   have hlogT : Real.log T = σ := by rw [hTσ, Real.log_exp]
@@ -91,35 +91,35 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
   set t := 1 / (2000 * z) with ht
   have ht0 : 0 < t := by positivity
   have ht1 : t ≤ 1 / 1000 := by
-    rw [ht]; exact one_div_le_one_div_of_le (by norm_num) (by linarith)
+    rw [ht]; exact one_div_le_one_div_of_le (by norm_num) (by linarith only [hx16])
   have hσt : σ / (2000 * z) = σ * t := by rw [ht]; ring
   rw [hσt] at hσz
   have hσbig : 100 ≤ σ := by nlinarith only [hσ1, hx16]
   have hqone : 1 ≤ q := by nlinarith only [hq2, hσz, ht1, hσbig]
-  have hq0 : 0 < q := by linarith
+  have hq0 : 0 < q := by linarith only [ht0, ht1, hqone]
   have hgoal : 1 / (100 * z) = 20 * t := by rw [ht]; field_simp; norm_num
   rw [hgoal]
   refine ⟨hwone, ?_, ?_⟩
   · have h1 : height w = height q + 1 := height_log' hwone
     have h2 : s + k = height σ + 1 := by
-      rw [← hTh, height_log' (by linarith [hTσ, Real.add_one_le_exp σ]), hlogT]
+      rw [← hTh, height_log' (by linarith only [hTσ, Real.add_one_le_exp σ, hl0, hl1, hx16, hTv, hTz, hlz, hw2, ht0, ht1]), hlogT]
     rw [h1, h2, add_sub_add_right_eq_sub, abs_le]
     have hbd : ∀ a b : ℝ, σ / 2 ≤ b → b ≤ a → a - b ≤ 2 * z → height a - height b ≤ 20 * t := by
       intro a b hb hba hab
-      refine (height_sub_le_div (by linarith) hba).trans ?_
-      rw [div_le_iff₀ (by linarith)]
+      refine (height_sub_le_div (by linarith only [ht0, ht1, hσbig, hb]) hba).trans ?_
+      rw [div_le_iff₀ (by linarith only [ht0, ht1, hσbig, hb])]
       nlinarith only [hab, hσz, mul_le_mul_of_nonneg_left hb ht0.le, mul_pos hσ0 ht0]
     have hσ2 : σ / 2 ≤ q := by nlinarith only [hq2, hσz, ht1, hσ0]
     rcases le_total q σ with h | h
     · have h3 := hbd σ q hσ2 h hq2
       have h4 := height_mono hq0.le h
       constructor <;> linarith
-    · have h3 := hbd q σ (by linarith) h hq1
+    · have h3 := hbd q σ (by linarith only [ht0, ht1, hσbig]) h hq1
       have h4 := height_mono hσ0.le h
       constructor <;> linarith
   · have h1 : hder w = hder q / w := hder_log hwone
     have h2 : hder T = hder σ / T := by
-      rw [hder_log (by linarith [hTσ, Real.add_one_le_exp σ]), hlogT]
+      rw [hder_log (by linarith only [hTσ, Real.add_one_le_exp σ, hl0, hl1, hx16, hTv, hTz, hlz, hw2, ht0, ht1]), hlogT]
     have hdq := hder_pos q
     have hdσ := hder_pos σ
     have h3 : hder w * ((hder T)⁻¹ * v) = (T * v / w) * (hder q / hder σ) := by
@@ -145,16 +145,16 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
           rw [div_le_iff₀ hq0]
           nlinarith only [hq2, hσz, ht1, ht0, hσ0, mul_pos hσ0 ht0, mul_le_mul_of_nonneg_left ht1 (mul_pos hσ0 ht0).le]
         have h7 : (σ / q) ^ 2 ≤ (1 + 1.2 * t) ^ 2 := by gcongr
-        rw [abs_of_nonneg (by linarith)]
+        rw [abs_of_nonneg (by linarith only [h4])]
         nlinarith only [h5, h7, ht0, ht1]
       · have h4 : B ≤ 1 := by rw [hB, div_le_one hdσ]; exact hder_antitone h
         have h5 : 1 ≤ (q / σ) ^ 2 * B := by
-          rw [hB, ← mul_div_assoc, one_le_div hdσ]; exact hder_ratio (by linarith) h
+          rw [hB, ← mul_div_assoc, one_le_div hdσ]; exact hder_ratio (by linarith only [ht0, ht1, hσbig]) h
         have h6 : q / σ ≤ 1 + t := by
           rw [div_le_iff₀ hσ0]; nlinarith only [hq1, hσz]
         have h7 : (q / σ) ^ 2 ≤ (1 + t) ^ 2 := by gcongr
         have hB0 : 0 < B := div_pos hdq hdσ
-        rw [abs_of_nonpos (by linarith)]
+        rw [abs_of_nonpos (by linarith only [h4])]
         have h8 := mul_le_mul_of_nonneg_right h7 hB0.le
         have h10 := mul_le_mul_of_nonneg_left h4 (by positivity : 0 ≤ 2 * t + t ^ 2)
         have h11 := mul_le_mul_of_nonneg_left ht1 ht0.le
@@ -162,12 +162,12 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
     have h9 : A * B - 1 = (A - 1) * B + (B - 1) := by ring
     rw [h9]
     have hB0 : 0 < B := div_pos hdq hdσ
-    have hB2 : B ≤ 2 := by linarith [(abs_le.1 hB1).2]
+    have hB2 : B ≤ 2 := by linarith only [(abs_le.1 hB1).2, ht0, ht1, hB1]
     calc |(A - 1) * B + (B - 1)| ≤ |(A - 1) * B| + |B - 1| := abs_add_le _ _
       _ ≤ 4 * t * 2 + 3 * t := by
           rw [abs_mul, abs_of_pos hB0]
           gcongr
-      _ ≤ 20 * t := by linarith
+      _ ≤ 20 * t := by linarith only [ht0]
 
 /-- Averages of the fraction over a window of heights. -/
 theorem window_nonneg (E : Set ℂ) {a b : ℝ} (hab : a ≤ b) : 0 ≤ ∫ s in a..b, gh E s :=
@@ -187,7 +187,7 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       ∀ v, 1 / x ^ 2 ≤ v → v ≤ 3 →
         ∫ s in x..x + c, frac E (tower (s + k) * v + l) ≤ (β + 1 / x ^ 2) * c := by
   filter_upwards [shift_map l hk1, eventually_ge_atTop 4] with x hx hx4 E hE c β hc hβ hwin v hv1 hv2
-  have hx0 : 0 < x := by linarith
+  have hx0 : 0 < x := by linarith only [hx4]
   set ε := 1 / (100 * x ^ 2) with hε
   have hε0 : 0 < ε := by positivity
   have hε1 : ε ≤ 1 / 100 := by
@@ -199,21 +199,21 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
   have hyd : ∀ s, x ≤ s → HasDerivAt y (y' s) s := by
     intro s hs
     have h1 : HasDerivAt (fun s : ℝ => tower (s + k)) (hder (tower (s + k)))⁻¹ s :=
-      (hasDerivAt_tower (by linarith)).comp_add_const s k
+      (hasDerivAt_tower (by linarith only [hk1, hx4, hε0, hε1, hs])).comp_add_const s k
     exact (hasDerivAt_height _).comp s ((h1.mul_const v).add_const l)
   have hyc : Continuous y' := by
     have h1 := continuous_tower
     have h2 := continuous_hder
     have h3 : Continuous fun s : ℝ => (hder (tower (s + k)))⁻¹ :=
       Continuous.inv₀ (by fun_prop) fun s => (hder_pos _).ne'
-    simp only [hy']
-    fun_prop
-  have hcle : x ≤ x + c := by linarith
+    exact (h2.comp (((h1.comp (continuous_id.add continuous_const)).mul continuous_const).add
+      continuous_const)).mul (h3.mul continuous_const)
+  have hcle : x ≤ x + c := by linarith only [hc]
   have huI : uIcc x (x + c) = Icc x (x + c) := uIcc_of_le hcle
   have hy1 : ∀ s ∈ Icc x (x + c), 1 - ε ≤ y' s ∧ y' s ≤ 1 + ε := by
     intro s hs
     have := abs_le.1 (hx s hs.1 v hv1 hv2).2.2
-    constructor <;> [linarith [this.1]; linarith [this.2]]
+    constructor <;> [linarith only [this.1]; linarith only [this.2]]
   -- the image window
   have hlen : ∫ s in x..x + c, y' s = y (x + c) - y x :=
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s hs => hyd s (by rw [huI] at hs; exact hs.1))
@@ -224,25 +224,25 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       intervalIntegral.integral_mono_on hcle (continuous_const.intervalIntegrable _ _)
         (hyc.intervalIntegrable _ _) fun s hs => (hy1 s hs).1
     rw [intervalIntegral.integral_const, add_sub_cancel_left, smul_eq_mul] at this
-    linarith
+    linarith only [this]
   have hlen2 : y (x + c) - y x ≤ (1 + ε) * c := by
     rw [← hlen]
     have : ∫ s in x..x + c, y' s ≤ ∫ _ in x..x + c, (1 + ε) :=
       intervalIntegral.integral_mono_on hcle (hyc.intervalIntegrable _ _)
         (continuous_const.intervalIntegrable _ _) fun s hs => (hy1 s hs).2
     rw [intervalIntegral.integral_const, add_sub_cancel_left, smul_eq_mul] at this
-    linarith
+    linarith only [this]
   set c' := y (x + c) - y x with hc'
   have hεc : 0 < ε * c := by positivity
   have hεc1 : ε * c ≤ 1 / 100 * c := mul_le_mul_of_nonneg_right hε1 hc.le
   have hc'0 : 0 < c' := by linarith only [hlen1, hεc1, hc]
   have hw1 : ∫ s in y x..y x + c', gh E s ≤ β * c' := by
     refine hwin (y x) c' ?_ ?_ hc'0
-    · exact (hx x le_rfl v hv1 hv2).2.1.trans (by linarith)
+    · exact (hx x le_rfl v hv1 hv2).2.1.trans (by linarith only [hε0])
     · rw [abs_le]; constructor <;> linarith only [hlen1, hlen2, hεc]
   have hw2 : ∫ s in y x..y x + c', gh E s ≤ c' := by
-    have := window_le hE (show y x ≤ y x + c' by linarith)
-    linarith
+    have := window_le hE (show y x ≤ y x + c' by linarith only [hlen1, hεc, hεc1])
+    linarith only [this]
   -- change of variables
   have hcv : ∫ s in x..x + c, gh E (y s) * y' s = ∫ s in y x..y x + c', gh E s := by
     have h1 := intervalIntegral.integral_comp_mul_deriv (a := x) (b := x + c) (f := y) (f' := y') (g := gh E)
@@ -253,7 +253,7 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
     intro s hs
     have := (hx s hs.1 v hv1 hv2).1
     simp only [gh, hy]
-    rw [tower_height (by linarith)]
+    rw [tower_height (by linarith only [hε0, hε1, this])]
   set I := ∫ s in x..x + c, frac E (tower (s + k) * v + l) with hI
   have hfc : Continuous fun s : ℝ => frac E (tower (s + k) * v + l) := by
     have h1 := continuous_tower
@@ -307,12 +307,12 @@ theorem window_mean (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop
         + {ω | v ω < 1 / x ^ 2}.indicator (fun _ => ENNReal.ofReal c) ω) ∂μ := by
         refine lintegral_mono fun ω => ?_
         have hcω : Continuous fun s : ℝ => frac E (tower (s + k) * v ω + l) := by fun_prop
-        rw [lintegral_Icc_ofReal hcω (fun _ => frac_nonneg _ _) (by linarith)]
+        rw [lintegral_Icc_ofReal hcω (fun _ => frac_nonneg _ _) (by linarith only [hc])]
         rcases lt_or_ge (v ω) (1 / x ^ 2) with h | h
         · rw [indicator_of_mem (show ω ∈ {ω | v ω < 1 / x ^ 2} from h)]
           refine le_trans (ENNReal.ofReal_le_ofReal ?_) (self_le_add_left _ _)
           have h1 : ∫ s in x..x + c, frac E (tower (s + k) * v ω + l) ≤ ∫ _ in x..x + c, (1 : ℝ) :=
-            intervalIntegral.integral_mono_on (by linarith) (hcω.intervalIntegrable _ _)
+            intervalIntegral.integral_mono_on (by linarith only [hc]) (hcω.intervalIntegrable _ _)
               (continuous_const.intervalIntegrable _ _) fun _ _ => frac_le_one _ _
           simpa using h1
         · rw [indicator_of_notMem (by simpa using h), add_zero]
@@ -380,14 +380,14 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
   filter_upwards [window_mean l (k := 1) (by norm_num), window_mean l (k := -del) (by linarith),
     eventually_ge_atTop 4, eventually_ge_atTop (height (max U 0))]
     with x hxR hxL hx4 hxU E hE hinv c βR βL hc hc1 hβR hβL hwR hwL
-  have hx0 : 0 < x := by linarith
+  have hx0 : 0 < x := by linarith only [hx4]
   set k := ⌊x⌋₊ with hk
   set z := 1 / x ^ 2 with hz
   have hz0 : 0 < z := by positivity
   have hz1 : z ≤ 1 := by
     rw [hz]; exact (one_div_le_one_div_of_le one_pos (by nlinarith only [hx4])).trans (by norm_num)
   have hzk : z ≤ 1 / (k : ℝ) ^ 2 := by
-    have hk1 : 1 ≤ k := Nat.le_floor (by simpa using (by linarith : (1 : ℝ) ≤ x))
+    have hk1 : 1 ≤ k := Nat.le_floor (by simpa using (by linarith only [hx4] : (1 : ℝ) ≤ x))
     have hk0 : (0 : ℝ) < k := by exact_mod_cast hk1
     have : (k : ℝ) ≤ x := Nat.floor_le hx0.le
     rw [hz]; gcongr
@@ -414,7 +414,7 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
     rintro ζ ⟨hζ1, hζ2⟩
     refine ⟨hζ2, ?_⟩
     rcases min_lt_iff.1 (show min 3 (Complex.exp ζ).re < z from hζ1) with h3 | h3
-    · linarith
+    · linarith only [hz1, h3]
     · exact h3
   have hL1 : (volume.restrict (Icc (0 : ℝ) 1)) univ ≤ ENNReal.ofReal 1 := by
     rw [Measure.restrict_apply_univ, Real.volume_Icc, sub_zero]
@@ -424,7 +424,7 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
     rintro v ⟨hv1, hv2⟩
     refine ⟨hv2.1, ?_⟩
     rcases min_lt_iff.1 (show min 3 v < z from hv1) with h3 | h3
-    · linarith
+    · linarith only [hz1, h3]
     · exact h3.le
   set R : ℝ → ℝ≥0∞ := fun s => ∫⁻ ζ in rbox, ENNReal.ofReal (frac E (tower (s + 1) * vR ζ + l)) with hRdef
   set Lf : ℝ → ℝ≥0∞ := fun s => ∫⁻ v in Icc (0 : ℝ) 1, ENNReal.ofReal (frac E (tower (s + -del) * vL v + l)) with hLdef
@@ -447,20 +447,20 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
     have h5 : ∫⁻ ζ in rbox, ENNReal.ofReal (frac E (tower (s + 1) * (Complex.exp ζ).re + l)) = R s := by
       refine setLIntegral_congr_fun measurableSet_rbox fun ζ hζ => ?_
       have h6 : (Complex.exp ζ).re ≤ 3 :=
-        (Complex.re_le_norm _).trans ((rbox_norm hζ).2.trans (by linarith [Real.exp_one_lt_three]))
+        (Complex.re_le_norm _).trans ((rbox_norm hζ).2.trans (by linarith only [Real.exp_one_lt_three]))
       simp only [hvR, min_eq_right h6]
     have h6 : ENNReal.ofReal (favg E l (tower (s + -del))) = Lf s := by
       unfold favg
       have hcY : Continuous fun v : ℝ => frac E (v * tower (s + -del) + l) := by fun_prop
       rw [← lintegral_Icc_ofReal hcY (fun _ => frac_nonneg _ _) zero_le_one]
       refine setLIntegral_congr_fun measurableSet_Icc fun v hv => ?_
-      have h7 : v ≤ 3 := by linarith [hv.2]
+      have h7 : v ≤ 3 := by linarith only [hv.2]
       simp only [hvL, min_eq_right h7, mul_comm]
     have h7 : err ⌊s⌋₊ ≤ η := by
       have h8 : k ≤ ⌊s⌋₊ := Nat.floor_mono hs.1
       have h9 : ⌊s⌋₊ ≤ k + 1 := by
         rw [hk, ← Nat.floor_add_one hx0.le]
-        exact Nat.floor_mono (by linarith [hs.2])
+        exact Nat.floor_mono (by linarith only [hs.2, hc1])
       have h10 := herr0 k
       have h11 := herr0 (k + 1)
       rcases (by omega : ⌊s⌋₊ = k ∨ ⌊s⌋₊ = k + 1) with h12 | h12 <;> rw [h12, hη] <;> linarith
@@ -472,12 +472,12 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
     linarith only [mul_le_mul_of_nonneg_left h7 hpi.le]
   have hcg := continuous_gh hE
   set F := ∫ s in x..x + c, gh E s with hF
-  have hF0 : 0 ≤ F := window_nonneg E (by linarith)
+  have hF0 : 0 ≤ F := window_nonneg E (by linarith only [hc])
   have hmain : ENNReal.ofReal (2 * Real.pi * F) ≤ ENNReal.ofReal
       ((βR + z) * c * Real.pi + c * (32 * z) + (Real.pi * ((βL + z) * c * 1 + c * z) + Real.pi * η * c)) := by
     calc ENNReal.ofReal (2 * Real.pi * F) = ∫⁻ s in Icc x (x + c), ENNReal.ofReal (2 * Real.pi * gh E s) := by
           rw [lintegral_Icc_ofReal (by fun_prop) (fun s => mul_nonneg (by positivity) (gh_nonneg _ _))
-            (by linarith), intervalIntegral.integral_const_mul]
+            (by linarith only [hc]), intervalIntegral.integral_const_mul]
       _ ≤ ∫⁻ s in Icc x (x + c), (R s + (ENNReal.ofReal Real.pi * Lf s + ENNReal.ofReal (Real.pi * η))) :=
           setLIntegral_mono' measurableSet_Icc hpt
       _ = (∫⁻ s in Icc x (x + c), R s) + (ENNReal.ofReal Real.pi * (∫⁻ s in Icc x (x + c), Lf s)
