@@ -17,6 +17,8 @@ check() { # proof file, statement file, proof name, statement name
 check ExpEscape_Existence ExpEscape_Main   exists_logRegular exists_logRegular
 check ExpEscape_Recurrent ExpEscape_Main   theorem_A_i       recurrent_below
 check ExpEscape_Critical  ExpEscape_Main   theorem_A_ii      nonrecurrent_above
+check ExpEscape_Irrational ExpEscape_Main  theorem_B_ii      ergodic_of_irrational
+check ExpEscape_Goal      ExpEscape_Main   question_2        ergodic_nonrecurrent_exists
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_2_2         tower_sub_le_exp_sqrt
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_5_4_i       nonrecurrent_of_omegaSet_subset
 check ExpEscape_Visits    ExpEscape_Lemmas lemma_5_4_ii      ergodic_of_compact_visits

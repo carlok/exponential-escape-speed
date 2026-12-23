@@ -47,28 +47,33 @@ theorem tendsto_orb_re {lam : ℂ} (h : Escaping lam) : Tendsto (fun n => (orb l
 set_option maxHeartbeats 1000000 in
 /-- Near every point far to the left there is a unit box that is not filled by `Z`. -/
 theorem exists_unfilled_box {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : MeasurableSet Z)
-    (hfZ : ∀ z ∈ Z, expMap lam z ∈ Z)
-    (hE : ∀ a : ℂ, 0 ≤ a.re →
-      volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * (1 / 2))) :
-    ∃ R X : ℝ, 0 < R ∧ ∀ w : ℂ, w.re < -X → ∃ a : ℂ, pbox a ⊆ closedBall w R ∧
-      volume (pbox a ∩ Z) ≤ ENNReal.ofReal (2 * Real.pi * (9 / 10)) := by
+    (hfZ : ∀ z ∈ Z, expMap lam z ∈ Z) {U θ : ℝ} (hU : 0 ≤ U) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
+    (hE : ∀ a : ℂ, U ≤ a.re →
+      volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * θ)) :
+    ∃ R X q : ℝ, 0 < R ∧ 0 ≤ q ∧ q < 1 ∧ ∀ w : ℂ, w.re < -X → ∃ a : ℂ, pbox a ⊆ closedBall w R ∧
+      volume (pbox a ∩ Z) ≤ ENNReal.ofReal (2 * Real.pi * q) := by
   have hpi := Real.pi_pos
   have hpi3 := Real.pi_gt_three
   obtain ⟨C, hC1, hland⟩ := landing_box h
   set l := |Real.log ‖lam‖| with hl
   have hl0 : 0 ≤ l := abs_nonneg _
   have hl1 := neg_abs_le (Real.log ‖lam‖)
-  set K := 4000 * (1 + l) with hK
-  have hK1 : 4000 ≤ K := by linarith
+  set δ := (1 - θ) / 2 with hδ
+  have hδ0 : 0 < δ := by linarith
+  have hδ1 : δ ≤ 1 / 2 := by linarith
+  set K := 4000 * (1 + (l + U)) / δ with hK
+  have hK1 : 4000 ≤ K := by
+    rw [hK, le_div_iff₀ hδ0]
+    linarith
   -- boxes about a point of the singular orbit in the right half-plane
   have hs : ∀ s : ℂ, 0 ≤ s.re → ∀ a : ℂ, K ≤ Real.exp a.re →
-      volume (pbox a ∩ {ζ | s + Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * (4 / 5)) := by
+      volume (pbox a ∩ {ζ | s + Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * (1 - δ / 2)) := by
     intro s hs a ha
-    refine (box_average hZ hs (by linarith) (S := Icc 0 l) measurableSet_Icc (m := l) (pR := 1 / 2)
-      (pL := 1) hl0 (by rw [Real.volume_Icc, sub_zero]) (by norm_num) (by norm_num) le_rfl ?_ ?_).trans
+    refine (box_average hZ hs (by linarith) (S := Icc 0 (l + U)) measurableSet_Icc (m := l + U) (pR := θ)
+      (pL := 1) (by linarith) (by rw [Real.volume_Icc, sub_zero]) hθ0 hθ1.le le_rfl ?_ ?_).trans
       (ENNReal.ofReal_le_ofReal ?_)
     · intro a' h1 h2
-      have h3 : l < a'.re := by
+      have h3 : l + U < a'.re := by
         by_contra hcon
         exact h1 ⟨h2, not_lt.1 hcon⟩
       refine (right_unit h.1 hfZ a').trans (hE _ ?_)
@@ -77,17 +82,23 @@ theorem exists_unfilled_box {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : M
     · intro a' _ _ _
       rw [mul_one]
       exact volume_pbox_inter_le a' Z
-    · have h1 : 1000 * (1 + l) / Real.exp a.re ≤ 1 / 4 := by
-        rw [div_le_div_iff₀ (Real.exp_pos _) (by norm_num)]; linarith
+    · have h1 : 1000 * (1 + (l + U)) / Real.exp a.re ≤ δ / 4 := by
+        rw [hK, div_le_iff₀ hδ0] at ha
+        rw [div_le_iff₀ (Real.exp_pos _)]
+        linarith
+      have h2 : 3 * δ ≤ Real.pi * δ := mul_le_mul_of_nonneg_right hpi3.le hδ0.le
+      have h3 : θ = 1 - 2 * δ := by rw [hδ]; ring
+      rw [h3]
       linarith
-  set l₀ := Real.log K + Real.log (60 * C) + l with hl₀
+  set l₀ := Real.log K + Real.log (24 * C / δ) + l with hl₀
   have hlK : 0 ≤ Real.log K := Real.log_nonneg (by linarith)
-  have hlC : 0 ≤ Real.log (60 * C) := Real.log_nonneg (by linarith)
+  have hCδ : 1 ≤ 24 * C / δ := by rw [le_div_iff₀ hδ0]; linarith
+  have hlC : 0 ≤ Real.log (24 * C / δ) := Real.log_nonneg hCδ
   have hl₀0 : 0 ≤ l₀ := by positivity
   obtain ⟨N, hN⟩ := eventually_atTop.1 (((tendsto_ylen h).eventually_ge_atTop (max 1 (2 * l₀))).and
     ((tendsto_orb_re h).eventually_ge_atTop 0))
   have hy : ∀ m ≥ N, 1 ≤ ylen lam m := fun m hm => (le_max_left _ _).trans (hN m hm).1
-  refine ⟨l₀ + 8, |bsum lam N|, by linarith, fun w hw => ?_⟩
+  refine ⟨l₀ + 8, |bsum lam N|, 1 - δ / 4, by linarith, by linarith, by linarith, fun w hw => ?_⟩
   set β : ℕ → ℝ := fun j => bsum lam (N + j) with hβ
   have hbs : ∀ j, β (j + 1) = β j + ylen lam (N + j) := fun j => bsum_succ lam _
   obtain ⟨j, hj1, hj2⟩ := exists_piece (β := β) (fun j => by linarith [hbs j, hy (N + j) (by omega)])
@@ -115,31 +126,30 @@ theorem exists_unfilled_box {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : M
       exact abs_le.2 ⟨by linarith, by linarith⟩
     have h3 := norm_sub_le_norm_sub_add_norm_sub z (⟨-x, w.im⟩ : ℂ) w
     linarith
-  · have h1 : C * Real.exp (-x + bsum lam m) ≤ 1 / 60 := by
-      have h2 : Real.exp (-x + bsum lam m) ≤ 1 / (60 * C) := by
-        rw [one_div, ← Real.exp_log (by positivity : 0 < 60 * C), ← Real.exp_neg]
+  · have h1 : C * Real.exp (-x + bsum lam m) ≤ δ / 24 := by
+      have h2 : Real.exp (-x + bsum lam m) ≤ 1 / (24 * C / δ) := by
+        rw [one_div, ← Real.exp_log (by positivity : 0 < 24 * C / δ), ← Real.exp_neg]
         exact Real.exp_le_exp.2 (by linarith)
-      calc C * Real.exp (-x + bsum lam m) ≤ C * (1 / (60 * C)) := by gcongr
-        _ = 1 / 60 := by field_simp
+      calc C * Real.exp (-x + bsum lam m) ≤ C * (1 / (24 * C / δ)) := by gcongr
+        _ = δ / 24 := by field_simp
     have hsub : volume (pbox (⟨-x, w.im⟩ : ℂ) ∩ Z)
         ≤ volume (pbox (⟨-x, w.im⟩ : ℂ) ∩ {z | (expMap lam)^[m + 2] z ∈ Z}) :=
       measure_mono (inter_subset_inter_right _ fun z hz => iterate_mem hfZ (m + 2) z hz)
-    refine hsub.trans (((hland m (⟨-x, w.im⟩ : ℂ) Z (4 / 5) hZ (by norm_num) (by norm_num)
-      (h1.trans (by norm_num)) fun a' ha' => hs _ (hN (m + 1) (by omega)).2 a' ?_).1).trans
+    refine hsub.trans (((hland m (⟨-x, w.im⟩ : ℂ) Z (1 - δ / 2) hZ (by linarith) (by linarith)
+      (h1.trans (by linarith)) fun a' ha' => hs _ (hN (m + 1) (by omega)).2 a' ?_).1).trans
       (ENNReal.ofReal_le_ofReal ?_))
     · rw [← Real.log_le_iff_le_exp (by linarith), ha', hb2]
       change _ ≤ -x + _
       linarith
-    · have h2 : 6 * (C * Real.exp (-x + bsum lam m)) ≤ 1 / 10 := by linarith
-      have h3 : (4 : ℝ) / 5 + 6 * (C * Real.exp (-x + bsum lam m)) ≤ 9 / 10 := by linarith
+    · have h3 : 1 - δ / 2 + 6 * (C * Real.exp (-x + bsum lam m)) ≤ 1 - δ / 4 := by linarith
       exact mul_le_mul_of_nonneg_left h3 (by positivity)
 
 set_option maxHeartbeats 1000000 in
 /-- A forward invariant set that satisfies the bound is a null set. -/
 theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : MeasurableSet Z)
-    (hfZ : ∀ z ∈ Z, expMap lam z ∈ Z)
-    (hE : ∀ a : ℂ, 0 ≤ a.re →
-      volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * (1 / 2))) :
+    (hfZ : ∀ z ∈ Z, expMap lam z ∈ Z) {U θ : ℝ} (hU : 0 ≤ U) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
+    (hE : ∀ a : ℂ, U ≤ a.re →
+      volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * θ)) :
     volume Z = 0 := by
   have hpi := Real.pi_pos
   by_contra hZ0
@@ -151,7 +161,7 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
     by_contra hcon
     exact hZ0 (measure_mono_null (fun z hz h' => hcon ⟨z, hz, h'⟩) (ae_iff.1 hae))
   rw [indicator_of_notMem (notMem_compl_iff.2 hzZ)] at hzd
-  obtain ⟨R, X, hR, hbox⟩ := exists_unfilled_box h hZ hfZ hE
+  obtain ⟨R, X, q, hR, hq0, hq1, hbox⟩ := exists_unfilled_box h hZ hfZ hU hθ0 hθ1 hE
   have hchoose : ∀ k : ℕ, ∃ n : ℕ, 1 ≤ n ∧ ((expMap lam)^[n] z).re < -(k : ℝ) := by
     intro k
     obtain ⟨n, hn, hn2⟩ := (frequently_atTop.1 (hzfar k)) 1
@@ -184,8 +194,8 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
   have hlim := tendsto_volume_compl hZ hfZ hzd hR (m := m)
     ((tendsto_natCast_atTop_atTop.eventually_ge_atTop (2 * R - c₁)).mono fun k hk =>
       havoid (2 * R) k hk) hderiv
-  have hsmall : (0 : ℝ≥0∞) < ENNReal.ofReal (2 * Real.pi * (1 / 10)) :=
-    ENNReal.ofReal_pos.2 (by positivity)
+  have hsmall : (0 : ℝ≥0∞) < ENNReal.ofReal (2 * Real.pi * (1 - q)) :=
+    ENNReal.ofReal_pos.2 (mul_pos (by positivity) (by linarith))
   obtain ⟨k, hk1, hk2⟩ := ((hlim.eventually (gt_mem_nhds hsmall)).and
     (tendsto_natCast_atTop_atTop.eventually_ge_atTop X)).exists
   obtain ⟨a, ha1, ha2⟩ := hbox ((expMap lam)^[m k] z) (by linarith [hm2 k])
@@ -194,11 +204,11 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
     by_cases huZ : u ∈ Z
     · exact Or.inl ⟨hu, huZ⟩
     · exact Or.inr ⟨huZ, ha1 hu⟩
-  have h2 : volume (pbox a) < ENNReal.ofReal (2 * Real.pi * (9 / 10))
-      + ENNReal.ofReal (2 * Real.pi * (1 / 10)) :=
+  have h2 : volume (pbox a) < ENNReal.ofReal (2 * Real.pi * q)
+      + ENNReal.ofReal (2 * Real.pi * (1 - q)) :=
     h1.trans_lt (ENNReal.add_lt_add_of_le_of_lt
       (ne_top_of_le_ne_top ENNReal.ofReal_ne_top ha2) ha2 hk1)
-  rw [volume_pbox, ← ENNReal.ofReal_add (by positivity) (by positivity)] at h2
+  rw [volume_pbox, ← ENNReal.ofReal_add (by positivity) (mul_nonneg (by positivity) (by linarith))] at h2
   refine absurd h2 (not_lt.2 (ENNReal.ofReal_le_ofReal (by linarith)))
 
 /-- Below the critical speed the singular orbit is tame from some index on. -/
@@ -269,7 +279,7 @@ theorem visits_of_below {lam : ℂ} (h : Escaping lam) {b : ℝ} (hb0 : 0 ≤ b)
         linarith [Real.add_one_le_exp a.re]
       refine (measure_mono (inter_subset_inter_right _ fun ζ hζ => ?_)).trans (hB a ha h1)
       exact hζ 0
-  have hnull := null_of_bound h hZ hfZ hbound
+  have hnull := null_of_bound h hZ hfZ le_rfl (by norm_num) (by norm_num) hbound
   have hvis : ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ B := by
     have h1 : ∀ᵐ z : ℂ, ∀ k : ℕ, (expMap lam)^[k] z ∉ Z := by
       rw [ae_all_iff]

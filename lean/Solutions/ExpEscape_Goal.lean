@@ -1,8 +1,11 @@
-import Solutions.ExpEscape_Height
-import Theorems.ExpEscape_Main
+import Solutions.ExpEscape_Existence
+import Solutions.ExpEscape_Critical
+import Solutions.ExpEscape_Irrational
 
-/-! The goal follows from three of the main statements. This file uses the stated theorems of
-`Theorems.ExpEscape_Main`, so its last theorem still depends on `sorry`. -/
+/-! Question 2 of Cui, Huang and Wang: is there an escaping `f` that is ergodic and dynamically
+non-recurrent? Yes. Take the golden shift `δ = (√5 - 1)/2`. A map with this shift exists, it lies above
+the critical speed, so Theorem A(ii) makes it non-recurrent, and `δ` is irrational, so Theorem B(ii)
+makes it ergodic. -/
 
 open Filter Topology Set
 
@@ -70,8 +73,8 @@ theorem above_critical_of_logRegular {lam : ℂ} {del : ℝ} (h2 : del < 1) (hL 
   have b4 : h - del - g = h - 1 + g := by rw [hg]; ring
   rw [b4]; linarith
 
-/-- The goal, from the existence statement, Theorem A (ii) and Theorem B (ii). -/
-theorem goal_reduction :
+/-- **Question 2 of Cui, Huang and Wang** has a positive answer. -/
+theorem question_2 :
     ∃ lam : ℂ, Escaping lam ∧ IsErgodic (expMap lam) ∧ DynNonrecurrent (expMap lam) := by
   have s1 : (2 : ℝ) < Real.sqrt 5 := by
     rw [Real.lt_sqrt (by norm_num)]; norm_num
@@ -79,8 +82,8 @@ theorem goal_reduction :
     rw [Real.sqrt_lt' (by norm_num)]; norm_num
   obtain ⟨lam, hesc, hL⟩ := exists_logRegular ((Real.sqrt 5 - 1) / 2) (by linarith)
   exact ⟨lam, hesc,
-    ergodic_of_irrational lam _ hesc (by linarith) (by linarith) irrational_golden hL,
-    (nonrecurrent_above lam 2 hesc (by norm_num)
+    theorem_B_ii lam _ hesc (by linarith) (by linarith) irrational_golden hL,
+    (theorem_A_ii lam 2 hesc (by norm_num)
       (above_critical_of_logRegular (by linarith) hL)).1⟩
 
 end ExpEscape
