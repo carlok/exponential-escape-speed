@@ -41,7 +41,7 @@ theorem le_deriv_of_disc {lam z : ℂ} {m : ℕ} (hm : 1 ≤ m) {R : ℝ} (hR : 
     have h7 : (2 * Real.pi * Complex.I : ℂ) = 0 := by linear_combination -hu2
     exact Complex.two_pi_I_ne_zero h7
   have h8 : R * ‖deriv g c‖ ≤ 8 * Real.pi * (‖deriv ((expMap lam)^[m]) z‖ * ‖deriv g c‖) := by
-    rw [h2]; linarith
+    rw [h2]; linarith only [h4]
   rw [← mul_assoc] at h8
   exact le_of_mul_le_mul_right h8 hg0
 
@@ -60,7 +60,7 @@ theorem tendsto_volume_compl {lam z : ℂ} {X : Set ℂ} (hX : MeasurableSet X)
     | zero => simp
     | succ n ih => intro x hx; rw [Function.iterate_succ_apply]; exact ih _ (hfX x hx)
   set C' := 12 * R with hC'
-  have hC'0 : 0 < C' := by positivity
+  have hC'0 : 0 < C' := mul_pos Nat.ofNat_pos hR
   set d : ℕ → ℝ := fun k => ‖deriv ((expMap lam)^[m k]) z‖ with hddef
   have hρ : Tendsto (fun k => C' / d k) atTop (𝓝[>] 0) := by
     rw [tendsto_nhdsWithin_iff]
@@ -84,14 +84,14 @@ theorem tendsto_volume_compl {lam z : ℂ} {X : Set ℂ} (hX : MeasurableSet X)
     (isClosed_le hcont continuous_const).measurableSet
   have hsub : Xᶜ ∩ closedBall (F z) R ⊆ F '' T := by
     rintro u ⟨huX, hu⟩
-    obtain ⟨y, hy, h3, h4, h5⟩ := branch_step (R := 2 * R) (by positivity) hk (b := u)
+    obtain ⟨y, hy, h3, h4, h5⟩ := branch_step (R := 2 * R) (mul_pos Nat.ofNat_pos hR) hk (b := u)
       (by rwa [mul_div_cancel_left₀ _ (two_ne_zero)]) (v := z) rfl
     refine ⟨y, ⟨⟨fun hyX => huX (hy ▸ hit (m k) y hyX), ?_⟩, ?_⟩, hy⟩
     · rw [mem_closedBall_iff_norm, hρdef, le_div_iff₀ hdk]
       calc ‖y - z‖ * d k ≤ 6 * (2 * R) := h3
         _ = C' := by rw [hC']; ring
     · change ‖deriv F y‖ ≤ 27 / 4 * d k
-      linarith
+      linarith only [h5]
   have hvol : volume (closedBall z ρ) = ENNReal.ofReal (ρ ^ 2) * NNReal.pi := by
     rw [Complex.volume_closedBall, ENNReal.ofReal_pow hρ0.le]
   have hv0 : volume (closedBall z ρ) ≠ 0 := (measure_closedBall_pos volume z hρ0).ne'
@@ -151,14 +151,14 @@ theorem exists_catching_set {lam : ℂ} (h : Escaping lam) (U : ℝ) {ε : ℝ} 
   · rw [Set.disjoint_left]
     rintro w ⟨_, hw⟩ hwP
     have h1 : infDist w P = 0 := (mem_closure_iff_infDist_zero hPne).1 hwP
-    have h2 : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    have h2 : (0 : ℝ) < 1 / ((n : ℝ) + 1) := div_pos one_pos (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) one_pos)
     have h3 : 1 / ((n : ℝ) + 1) ≤ infDist w P := hw
-    linarith
+    linarith only [h1, h2, h3]
   · have hsub : pbox a ∩ {ζ | expMap lam (Complex.exp ζ) ∉ closedBall 0 (‖lam‖ * Real.exp (Real.exp (U + 1)))
         ∩ {w | 1 / ((n : ℝ) + 1) ≤ infDist w P}} ⊆ pbox a ∩ {ζ | 0 + Complex.exp ζ ∈ W n} := by
       rintro ζ ⟨hζ, hζB⟩
       have h1 : ‖Complex.exp ζ‖ ≤ Real.exp (U + 1) := by
-        rw [Complex.norm_exp]; exact Real.exp_le_exp.2 (by linarith [hζ.2.1])
+        rw [Complex.norm_exp]; exact Real.exp_le_exp.2 (by linarith only [hζ.2.1, haU])
       refine ⟨hζ, ?_⟩
       change 0 + Complex.exp ζ ∈ W n
       rw [zero_add]

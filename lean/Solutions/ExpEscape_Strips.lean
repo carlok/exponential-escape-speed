@@ -25,7 +25,7 @@ theorem strip_average (E : Set ℂ) (α t : ℝ) (y : ℝ) :
       simp only [hP, pbox, mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_Icc, mem_Ioc]
       constructor
       · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨by linarith only [h1], by linarith only [h2]⟩, h3, h4⟩
-      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨by linarith, by linarith only [h2], h3, h4⟩
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨by linarith only [h1], by linarith only [h2], h3, h4⟩
     rw [h1]
     exact ((by fun_prop : Measurable fun p : ℝ × ℂ => p.2.re - p.1) measurableSet_Icc).inter
       ((by fun_prop : Measurable fun p : ℝ × ℂ => p.2.im) measurableSet_Ioc)
@@ -54,7 +54,7 @@ theorem strip_average (E : Set ℂ) (α t : ℝ) (y : ℝ) :
           calc (1 : ℝ≥0∞) = ∫⁻ j in Icc (z.re - α - 1) (z.re - α), P.indicator (fun _ => 1) (j, z) := by
                 rw [setLIntegral_congr_fun measurableSet_Icc h3, setLIntegral_const, Real.volume_Icc]
                 simp
-            _ ≤ _ := lintegral_mono_set (Icc_subset_Icc (by linarith only [hz.1.1]) (by linarith [hz.1.2]))
+            _ ≤ _ := lintegral_mono_set (Icc_subset_Icc (by linarith only [hz.1.1]) (by linarith only [hz.1.2]))
         · rw [indicator_of_notMem hz]; exact bot_le
 
 /-- One unit box in a strip, for a completely invariant set. -/
@@ -94,7 +94,7 @@ theorem unit_left_frac {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (
   push Not at hc3
   have hej : 0 < Real.exp j := Real.exp_pos _
   have h1 : 1 + 8 * (|s.re| + 7) ≤ ‖lam‖ * Real.exp j := by
-    rw [hq₁, Real.exp_neg, ← div_eq_mul_inv, div_div, div_lt_one (by positivity)] at hc1
+    rw [hq₁, Real.exp_neg, ← div_eq_mul_inv, div_div, div_lt_one (mul_pos hlam0 hej)] at hc1
     exact hc1.le
   have hare : a.re = -bsum lam (m + 1) + j := rfl
   have hy : bsum lam (m + 1) = bsum lam m + ylen lam m := bsum_succ lam m
@@ -121,7 +121,7 @@ theorem unit_left_frac {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (
     rw [h5, expMap, expMap, Complex.exp_periodic.int_mul k]
   have hsub : volume (pbox a ∩ E) ≤ volume (pbox a ∩ {z | (expMap lam)^[m + 2] z ∈ E}) :=
     measure_mono (inter_subset_inter_right _ fun z hz => iterate_mem hfE (m + 2) z hz)
-  refine hsub.trans (((hland m a E (p + q₁) hE (by linarith only [hp, hq₁0]) hc3.le (by linarith only [hc2, h2]) fun a' ha' => ?_).1).trans
+  refine hsub.trans (((hland m a E (p + q₁) hE (add_nonneg hp hq₁0) hc3.le (by linarith only [hc2, h2]) fun a' ha' => ?_).1).trans
     (ENNReal.ofReal_le_ofReal (by gcongr)))
   have ha're : a'.re = j + Real.log ‖lam‖ := by rw [ha', hare]; ring
   have hea' : Real.exp a'.re = ‖lam‖ * Real.exp j := by
@@ -129,7 +129,7 @@ theorem unit_left_frac {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (
   have habs := abs_nonneg s.re
   rw [hsets]
   refine (shift_box hE (by rw [hea']; linarith only [h1, hs'n])).trans ?_
-  rw [volume_eq_frac hE, ha're, ← hpdef, ← ENNReal.ofReal_add (by positivity) (by positivity)]
+  rw [volume_eq_frac hE, ha're, ← hpdef, ← ENNReal.ofReal_add (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hp) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (mul_nonneg Nat.ofNat_pos.le (div_nonneg (norm_nonneg _) (Real.exp_pos _).le)))]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [← mul_add]
   gcongr
@@ -162,8 +162,8 @@ theorem integral_min_le {A : ℝ} (hA : 0 ≤ A) (y : ℝ) :
       (continuous_const.mul ((by fun_prop : Continuous fun j => A * Real.exp (-j)).div (by fun_prop)
       fun j => (hpos j).ne')) _ _)]
     have h2 : 0 ≤ Real.log (1 + A * Real.exp (-y)) := Real.log_nonneg (by
-      have : 0 ≤ A * Real.exp (-y) := by positivity
-      linarith)
+      have : 0 ≤ A * Real.exp (-y) := mul_nonneg hA (Real.exp_pos _).le
+      exact le_add_of_nonneg_right this)
     simp only [neg_zero, Real.exp_zero, mul_one]
     linarith only [h2]
 
@@ -215,8 +215,8 @@ theorem cell_frac {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   have hA₂0 : 0 ≤ A₂ := by positivity
   obtain ⟨φ₁, hφ₁c, hφ₁, hφ₁i⟩ := integral_min_le hA₁0 y
   obtain ⟨φ₂, hφ₂c, hφ₂, hφ₂i⟩ := integral_min_le hA₂0 y
-  have hφ₁0 : ∀ j, 0 ≤ φ₁ j := fun j => (le_min zero_le_one (by positivity)).trans (hφ₁ j)
-  have hφ₂0 : ∀ j, 0 ≤ φ₂ j := fun j => (le_min zero_le_one (by positivity)).trans (hφ₂ j)
+  have hφ₁0 : ∀ j, 0 ≤ φ₁ j := fun j => (le_min zero_le_one (mul_nonneg hA₁0 (Real.exp_pos _).le)).trans (hφ₁ j)
+  have hφ₂0 : ∀ j, 0 ≤ φ₂ j := fun j => (le_min zero_le_one (mul_nonneg hA₂0 (Real.exp_pos _).le)).trans (hφ₂ j)
   have hby : -bsum lam m = -bsum lam (m + 1) + y := by
     have : bsum lam (m + 1) = bsum lam m + y := bsum_succ lam m
     rw [this]; ring
@@ -291,22 +291,22 @@ theorem cell_favg {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hla
     intro B hB
     have h6 : Real.log (1 + B) ≤ Real.log (1 + Real.exp 1 * B) :=
       Real.log_le_log (by linarith only [hB]) (by linarith only [mul_le_mul_of_nonneg_right he hB, he, hB])
-    have h7 := Real.log_nonneg (by linarith only [hB] : 1 ≤ 1 + B)
+    have h7 := Real.log_nonneg (by exact le_add_of_nonneg_right hB : 1 ≤ 1 + B)
     linarith only [h6, h7]
   have h6 := h5 ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖) (by positivity)
   have h7 := h5 (6 * C + ‖lam‖) (by positivity)
   have hs0 : 0 < Real.sqrt Y := Real.sqrt_pos.2 hY
   have h8 : A * Real.sqrt (ylen lam (m + 1)) ≤ A * (2 * Real.sqrt Y) := by
-    refine mul_le_mul_of_nonneg_left ?_ (by linarith only [hA.1])
+    refine mul_le_mul_of_nonneg_left ?_ (zero_le_one.trans hA.1)
     refine Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩
     rw [mul_pow, Real.sq_sqrt hY.le]
     linarith only [hy2]
   -- the main term
   have h9 : (Y - ω * Y) * G ≤ y * G := mul_le_mul_of_nonneg_right (by linarith only [h1]) hG0
-  have h10 : ω * Y * G ≤ ω * Y := mul_le_of_le_one_right (by positivity) hG1
+  have h10 : ω * Y * G ≤ ω * Y := mul_le_of_le_one_right (mul_nonneg hω0 hY.le) hG1
   have hτ0 : 0 ≤ 4 * ω + 4 * A / Real.sqrt Y := by
     have := hA.1
-    positivity
+    exact (add_pos_of_nonneg_of_pos (mul_nonneg Nat.ofNat_pos.le hω0) (div_pos (mul_pos Nat.ofNat_pos (one_pos.trans_le this)) hs0)).le
   have h11 : Y / 2 * (4 * ω + 4 * A / Real.sqrt Y) ≤ y * (4 * ω + 4 * A / Real.sqrt Y) :=
     mul_le_mul_of_nonneg_right (by linarith only [hωY, h1]) hτ0
   have h12 : Y / 2 * (4 * ω + 4 * A / Real.sqrt Y) = 2 * (ω * Y) + A * (2 * Real.sqrt Y) := by
@@ -362,7 +362,7 @@ theorem wide_of_strips {lam : ℂ} {E : Set ℂ} {p Y L : ℝ} (hp : 0 ≤ p) {N
         · exact Or.inl ⟨⟨⟨h9, h12⟩, h11⟩, hzZ⟩
         · exact Or.inr ⟨⟨⟨h12, h10⟩, h11⟩, hzZ⟩
       refine (measure_mono hcov).trans ((measure_union_le _ _).trans ((add_le_add h2 h1).trans ?_))
-      rw [← ENNReal.ofReal_add (by positivity) (by positivity), hβs]
+      rw [← ENNReal.ofReal_add (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (mul_nonneg (one_pos.trans_le h4).le hp)) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (mul_nonneg h3 hp)), hβs]
       refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
       ring
   have h1 := hind (q + 1 - i) (by omega)

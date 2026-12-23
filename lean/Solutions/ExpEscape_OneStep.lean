@@ -28,8 +28,8 @@ theorem lintegral_exp_image_mul {y : ℝ} {T : Set ℂ} (hT : MeasurableSet T)
       (Complex.exp ζ)).restrictScalars ℝ).det| * dens2 0 (0 + Complex.exp ζ) = 1 := by
     intro ζ
     have h2 : 0 < ‖Complex.exp ζ‖ := norm_pos_iff.2 (Complex.exp_ne_zero ζ)
-    rw [det_deriv, dens2, add_sub_cancel_left, abs_of_nonneg (by positivity),
-      ← ENNReal.ofReal_mul (by positivity), mul_inv_cancel₀ (by positivity), ENNReal.ofReal_one]
+    rw [det_deriv, dens2, add_sub_cancel_left, abs_of_nonneg ((pow_pos h2 _).le),
+      ← ENNReal.ofReal_mul ((pow_pos h2 _).le), mul_inv_cancel₀ ((pow_pos h2 _).ne'), ENNReal.ofReal_one]
   simp_rw [← mul_assoc, h1, one_mul]
 
 /-- The right half of the annulus in exponential coordinates. -/
@@ -112,7 +112,7 @@ theorem eventually_errors {del : ℝ} (h1 : -1 < del) (h2 : del < 1) (A : ℝ) :
   obtain ⟨hu, -, hlog, -, hsm⟩ := e4
   have hu0 : 0 < u := by linarith only [hu]
   have hh0 : 0 < height u := by linarith only [e5]
-  have hh2 : 0 < height u ^ 2 := by positivity
+  have hh2 : 0 < height u ^ 2 := pow_pos hh0 _
   simp only [Nat.cast_one, Nat.cast_zero, sub_zero, pow_zero, mul_one] at e1 e2 e6
   rw [tower_height hu0.le] at e2
   set Y := lift (-del) u with hY
@@ -198,9 +198,9 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
   have hL0 : 0 < L := Real.exp_pos _
   have hLL : ρ = L * L := by rw [hLdef, ← Real.exp_add, hρ]; congr 1; ring
   set H := height u with hH
-  have hH0 : 0 < H := by linarith only [hH2]
+  have hH0 : 0 < H := zero_lt_two.trans_le hH2
   set z := 1 / H ^ 2 with hz
-  have hz0 : 0 < z := by positivity
+  have hz0 : 0 < z := div_pos one_pos (pow_pos hH0 _)
   have hz4 : z ≤ 1 / 4 := by
     rw [hz]
     have : (2 : ℝ) ^ 2 ≤ H ^ 2 := pow_le_pow_left₀ (by norm_num) hH2 2
@@ -217,7 +217,7 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
   have hω1 : ω ≤ 1 / 2 := by linarith only [hωz, he16, hz4]
   have hA0 : 0 ≤ 4 * A / Real.sqrt Y := div_nonneg (by linarith only [hA1, hz0, hz4]) (Real.sqrt_nonneg _)
   set p := G + (4 * ω + 4 * A / Real.sqrt Y) with hp
-  have hp0 : 0 ≤ p := by positivity
+  have hp0 : 0 ≤ p := add_nonneg hG0 (add_nonneg (mul_nonneg Nat.ofNat_pos.le hω0) hA0)
   have hp2 : p ≤ 2 := by rw [hp]; linarith only [hωz, he16, hz4, hG1, er1]
   set q := p + 8 * Y * p / L with hq
   have hq0 : 0 ≤ q := add_nonneg hp0 (div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hY0.le) hp0) hL0.le)
@@ -275,12 +275,12 @@ theorem one_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 
       · rw [mul_one, ← volume_wbox hL0.le a]; exact measure_mono inter_subset_left)
     (fun a w hw hwL => Or.inl (show a.re ≤ 0 by
       have h3 : w.re ≤ 0 := hwL
-      linarith only [hw.1.1, h3]))
+      exact hw.1.1.trans h3))
   have hLV : ∫⁻ a in Ann ∩ {w : ℂ | w.re ≤ 0}, dens2 0 a * V a
       ≤ ENNReal.ofReal (Real.pi * q) + ENNReal.ofReal z := by
     set S₁ : Set ℂ := Ann ∩ {w : ℂ | w.re ≤ -(ρ / u)} with hS₁
     set S₂ : Set ℂ := {w : ℂ | (ρ - 0 ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ Real.exp 1 * ρ + 0) ∧ w.re ∈ Icc (-(ρ / u)) 0} with hS₂
-    have hρu : 0 < ρ / u := by positivity
+    have hρu : 0 < ρ / u := div_pos hρ0 hu0
     have hcov : Ann ∩ {w : ℂ | w.re ≤ 0} ⊆ S₁ ∪ S₂ := by
       rintro w ⟨hw1, hw2⟩
       rcases le_or_gt w.re (-(ρ / u)) with h3 | h3

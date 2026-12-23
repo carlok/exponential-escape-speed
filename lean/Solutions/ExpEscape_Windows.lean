@@ -26,7 +26,7 @@ theorem norm_sub_le_of_mem_wbox {L : ℝ} {a w : ℂ} (h : w ∈ wbox L a) : ‖
   obtain ⟨⟨h1, h2⟩, h3, h4⟩ := h
   have hpi := Real.pi_lt_d2
   refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-  rw [Complex.sub_re, Complex.sub_im, abs_of_nonneg (by linarith only [h1]), abs_of_nonneg (by linarith only [h3])]
+  rw [Complex.sub_re, Complex.sub_im, abs_of_nonneg (by linarith only [h1]), abs_of_nonneg (sub_nonneg.2 h3.le)]
   linarith only [h2, h4, hpi]
 
 /-- An integral is an average of integrals over wide boxes. -/
@@ -38,8 +38,8 @@ theorem lintegral_wbox_average {g : ℂ → ℝ≥0∞} (hg : Measurable g) {L :
       ext p
       simp only [wbox, mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_Icc, mem_Ioc]
       constructor
-      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨by linarith only [h1], by linarith only [h2]⟩, by linarith, by linarith only [h4]⟩
-      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨by linarith, by linarith only [h2]⟩, by linarith, by linarith⟩
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨by linarith only [h1], by linarith only [h2]⟩, by linarith only [h3], by linarith only [h4]⟩
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨by linarith only [h1], by linarith only [h2]⟩, by linarith only [h3], by linarith only [h4]⟩
     rw [h0]
     exact ((by fun_prop : Measurable fun p : ℂ × ℂ => p.2.re - p.1.re) measurableSet_Icc).inter
       ((by fun_prop : Measurable fun p : ℂ × ℂ => p.2.im - p.1.im) measurableSet_Ioc)
@@ -62,7 +62,7 @@ theorem lintegral_wbox_average {g : ℂ → ℝ≥0∞} (hg : Measurable g) {L :
       simp only [wbox, mem_ofPred_eq, mem_Icc, mem_Ico, mem_Ioc]
       constructor
       · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨by linarith only [h2], h1⟩, by linarith only [h4], h3⟩
-      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨h2, by linarith⟩, h4, by linarith⟩
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨⟨h2, by linarith only [h1]⟩, h4, by linarith only [h3]⟩
     by_cases h : (a, w) ∈ {p : ℂ × ℂ | p.2 ∈ wbox L p.1}
     · rw [indicator_of_mem h, indicator_of_mem (this.1 h)]
     · rw [indicator_of_notMem h, indicator_of_notMem (fun h' => h (this.2 h'))]
@@ -92,7 +92,7 @@ theorem average_arith' {x y pR pL n t : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 7)
   have hpi2 := Real.pi_lt_d2
   have h3 : pR * n + pL * n ≤ (pR + pL) * (Real.pi * (1 + 2 * x)) := by
     rw [← add_mul]; gcongr
-  have h4 : 0 ≤ (pR + pL) * Real.pi := by positivity
+  have h4 : 0 ≤ (pR + pL) * Real.pi := mul_nonneg (add_nonneg h1 h0) hpi.le
   have h5 : (pR + pL) * Real.pi ≤ 26 := by
     linarith only [hpi2, mul_le_mul_of_nonneg_right h2 hpi.le]
   calc (1 + 3 * x) * (pR * n + pL * n + t)
@@ -129,7 +129,7 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
   set D := L + 7 with hD
   have hD0 : 7 < D := by linarith only [hL]
   set x := D / ρ with hx
-  have hx0 : 0 < x := by positivity
+  have hx0 : 0 < x := div_pos (Nat.ofNat_pos.trans hD0) hρ0
   have hx1 : x ≤ 1 / 7 := by rw [hx, div_le_div_iff₀ hρ0 (by norm_num)]; linarith only [hu]
   have hxρ : x * ρ = D := by rw [hx]; field_simp
   have heρ : e * ρ ≤ 2.7182818286 * ρ := mul_le_mul_of_nonneg_right he2.le hρ0.le
@@ -198,7 +198,7 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
           have h3 := (abs_le.1 (hball a w hw)).1
           have ht : ρ ≤ ‖w - 0‖ := hwAB.1.1
           have ht0 : 0 < ‖w - 0‖ := by linarith only [hL, hu, hx0, hx1, ht]
-          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (pow_pos ht0 _) (pow_pos hr0 _), one_mul]
           have h4 : ‖a - 0‖ ≤ (1 + x) * ‖w - 0‖ := by
             linarith only [h3, hxρ, mul_le_mul_of_nonneg_left ht hx0.le]
           calc ‖a - 0‖ ^ 2 ≤ ((1 + x) * ‖w - 0‖) ^ 2 := by gcongr
@@ -210,7 +210,7 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
             setLIntegral_mono' (measurableSet_wbox L a) hpt
         _ = ENNReal.ofReal (1 + 3 * x) * dens2 0 a * volume (wbox L a ∩ Z) := by
             rw [lintegral_indicator hZ, setLIntegral_const, Measure.restrict_apply hZ, inter_comm]
-        _ ≤ ENNReal.ofReal (1 + 3 * x) * dens2 0 a * (c * V a) := by gcongr
+        _ ≤ ENNReal.ofReal (1 + 3 * x) * dens2 0 a * (c * V a) := mul_le_mul' le_rfl hVa
         _ = _ := by rw [mul_assoc]
     · rw [indicator_of_notMem ha, nonpos_iff_eq_zero]
       rw [setLIntegral_congr_fun (measurableSet_wbox L a) (g := fun _ => 0), lintegral_zero]
@@ -285,7 +285,7 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
           refine setLIntegral_mono' hmT fun w hw => ENNReal.ofReal_le_ofReal ?_
           have h5 : ρ / 2 ≤ ‖w - 0‖ := by linarith only [hw.1.1, hL, hu, hx0, hx1]
           rw [inv_eq_one_div, div_le_div_iff₀ (by have : 0 < ‖w - 0‖ := by linarith only [hL, hu, hx0, hx1, h5]
-                                                  positivity) (by positivity)]
+                                                  exact pow_pos this _) (by positivity)]
           nlinarith only [h5, hρ0]
       _ ≤ ENNReal.ofReal (4 / ρ ^ 2) * volume Q := by
           rw [setLIntegral_const]; gcongr
@@ -305,11 +305,11 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
     linarith only [h3]
   have ht : νS.toReal ≤ 32 * (m / ρ) := by
     have h3 := ENNReal.toReal_mono ENNReal.ofReal_ne_top hνSle
-    rwa [ENNReal.toReal_ofReal (by positivity)] at h3
+    rwa [ENNReal.toReal_ofReal (mul_nonneg Nat.ofNat_pos.le (div_nonneg hm0 hρ0.le))] at h3
   have hfin : c * volume (pbox a₀ ∩ {ζ | Complex.exp ζ ∈ Z})
       ≤ c * (ENNReal.ofReal (1 + 3 * x) * (ENNReal.ofReal pR * νR + ENNReal.ofReal pL * νL + 1 * νS)) := by
     calc c * volume (pbox a₀ ∩ {ζ | Complex.exp ζ ∈ Z})
-        ≤ c * ∫⁻ w, (A ∩ Z).indicator (dens2 0) w := by gcongr
+        ≤ c * ∫⁻ w, (A ∩ Z).indicator (dens2 0) w := mul_le_mul' le_rfl step1
       _ = ∫⁻ a : ℂ, ∫⁻ w in wbox L a, (A ∩ Z).indicator (dens2 0) w :=
           lintegral_wbox_average ((measurable_dens2 0).indicator (hmA.inter hZ)) hL.le
       _ ≤ ∫⁻ a : ℂ, A'.indicator (fun a => ENNReal.ofReal (1 + 3 * x) * (dens2 0 a * (c * V a))) a :=
@@ -327,6 +327,6 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
     ← ENNReal.ofReal_mul h1, ← ENNReal.ofReal_mul h0, ← ENNReal.ofReal_add (by positivity) (by positivity),
     ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   exact ENNReal.ofReal_le_ofReal
-    (average_arith' hx0.le hx1 (by positivity) h0 h1 h2 hn ht)
+    (average_arith' hx0.le hx1 (div_nonneg hm0 hρ0.le) h0 h1 h2 hn ht)
 
 end ExpEscape

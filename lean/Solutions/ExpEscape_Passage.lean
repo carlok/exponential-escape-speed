@@ -57,7 +57,7 @@ theorem exists_bsum_geometric {lam : ℂ} (h : Escaping lam) :
   obtain ⟨N, hN⟩ := eventually_atTop.1 (h.2.eventually_ge_atTop 2)
   refine sum_le_last (N := N) (fun n => Real.exp_pos _) fun n hn => ?_
   have h2 : 2 ≤ ‖orb lam (n + 1)‖ := hN (n + 1) (by omega)
-  rw [bsum_succ, Real.exp_add, Real.exp_log (by linarith only [h2]), mul_comm]
+  rw [bsum_succ, Real.exp_add, Real.exp_log (zero_lt_two.trans_le h2), mul_comm]
   have := Real.exp_pos (bsum lam n)
   gcongr
 
@@ -78,11 +78,11 @@ theorem passage_log {lam : ℂ} (hlam : lam ≠ 0) {t : ℝ} (n : ℕ)
     rw [Complex.exp_add, Complex.exp_log hlam]
     simp [expMap, orb, mul_comm]
   | succ n ih =>
-    have hterm : 0 ≤ ‖lam‖ * Real.exp (t + bsum lam n) := by positivity
+    have hterm : 0 ≤ ‖lam‖ * Real.exp (t + bsum lam n) := mul_nonneg (norm_nonneg _) (Real.exp_pos _).le
     rw [Finset.sum_range_succ] at hsmall
     obtain ⟨T, c, hc, hT, hall⟩ := ih (by linarith only [hsmall, hterm])
     set W := ∑ j ∈ Finset.range n, ‖lam‖ * Real.exp (t + bsum lam j) with hW
-    have hW0 : 0 ≤ W := Finset.sum_nonneg fun _ _ => by positivity
+    have hW0 : 0 ≤ W := Finset.sum_nonneg fun _ _ => by exact mul_nonneg (norm_nonneg _) (Real.exp_pos _).le
     set Dn := ‖lam‖ * Real.exp (t + bsum lam n) with hDn
     -- the difference `d = f^(n+1)(z) - s_n = exp (T z)`
     have hd : ∀ z : ℂ, z.re < t → ‖Complex.exp (T z)‖ ≤ 2 * Dn := by
@@ -239,7 +239,7 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
   · refine ((hall z (by linarith only [hbox z hz, hsmall, hδ0])).2.2 i (by omega)).trans ?_
     have h1 := Finset.single_le_sum (f := fun j => ‖lam‖ * Real.exp (t + bsum lam j))
       (fun j _ => by positivity) (Finset.mem_range.2 (Nat.lt_succ_of_le hi))
-    have h2 : 0 ≤ ‖lam‖ * Real.exp (t + bsum lam i) := by positivity
+    have h2 : 0 ≤ ‖lam‖ * Real.exp (t + bsum lam i) := (mul_pos hlam0 (Real.exp_pos _)).le
     linarith only [hδ0, hsum, h1]
   -- the image of `S` under `T`
   set a' : ℂ := a + c with ha'
@@ -272,7 +272,7 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
       ← ENNReal.ofReal_sub _ (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
     linarith only [mul_le_mul_of_nonneg_left hpi2.le hδ0.le,
-      mul_le_mul_of_nonneg_left (by linarith only [hsmall] : δ ≤ 1 / 2) hδ0.le, hδ0]
+      mul_le_mul_of_nonneg_left (by exact hsmall : δ ≤ 1 / 2) hδ0.le, hδ0]
   have hvolT : volume (T '' S) ≤ ENNReal.ofReal (2 * Real.pi * p + 9 * δ) := by
     calc volume (T '' S) ≤ volume (G ∩ Z) := measure_mono himage
       _ ≤ volume ((pbox a' ∩ Z) ∪ (G \ pbox a')) := by
@@ -284,7 +284,7 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
       _ ≤ volume (pbox a' ∩ Z) + volume (G \ pbox a') := measure_union_le _ _
       _ ≤ ENNReal.ofReal (2 * Real.pi * p) + ENNReal.ofReal (9 * δ) :=
           add_le_add (hland a' (by rw [ha', Complex.add_re, hc])) hvolG
-      _ = _ := (ENNReal.ofReal_add (by positivity) (by positivity)).symm
+      _ = _ := (ENNReal.ofReal_add (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hp0) (by positivity)).symm
   -- change of variables
   have hcv : ENNReal.ofReal (1 - δ) * volume S ≤ volume (T '' S) := by
     rw [← lintegral_abs_det_fderiv_eq_addHaar_image volume hSm
@@ -292,7 +292,7 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
       (fun z hz => ((hTd z (hbox z hz.1)).hasFDerivAt.restrictScalars ℝ).hasFDerivWithinAt)
       (hinj.mono inter_subset_left), ← setLIntegral_const]
     refine setLIntegral_mono' hSm fun z hz => ENNReal.ofReal_le_ofReal ?_
-    rw [det_deriv, abs_of_nonneg (by positivity)]
+    rw [det_deriv, abs_of_nonneg (pow_nonneg (norm_nonneg _) _)]
     have h1 := hder z (hbox z hz.1)
     have h2 : 1 - δ / 2 ≤ ‖1 + deriv e z‖ := by
       have h3 := norm_sub_norm_le (1 : ℂ) (-deriv e z)
@@ -304,14 +304,14 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
   have hreal : (1 - δ) * (volume S).toReal ≤ 2 * Real.pi * p + 9 * δ := by
     have h1 := hcv.trans hvolT
     rw [← ENNReal.ofReal_toReal hSfin, ← ENNReal.ofReal_mul (by linarith only [hsmall, hδ0])] at h1
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
+    exact (ENNReal.ofReal_le_ofReal_iff ((add_pos_of_nonneg_of_pos (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hp0) (mul_pos Nat.ofNat_pos hδ0)).le)).1 h1
   rw [← ENNReal.ofReal_toReal hSfin]
   refine ENNReal.ofReal_le_ofReal ?_
   have hpi3 := Real.pi_gt_three
   have h1 : 2 * Real.pi * p + 9 * δ ≤ (1 - δ) * (2 * Real.pi * (p + 6 * δ)) := by
     have h2 : 2 * Real.pi * p ≤ 6.3 := by
-      linarith only [hpi2, mul_le_mul_of_nonneg_left (by linarith only [hp1] : p ≤ 1) hpi.le]
-    have h3 : 0 ≤ (1 / 2 - δ) * δ := mul_nonneg (by linarith only [hsmall]) hδ0.le
+      linarith only [hpi2, mul_le_mul_of_nonneg_left (by exact hp1 : p ≤ 1) hpi.le]
+    have h3 : 0 ≤ (1 / 2 - δ) * δ := mul_nonneg (sub_nonneg.2 hsmall) hδ0.le
     have h4 : 2 * Real.pi * p * δ ≤ 6.3 * δ := by gcongr
     have h5 : 36 * (δ - δ ^ 2) ≤ 12 * Real.pi * (δ - δ ^ 2) := by
       have : 0 ≤ δ - δ ^ 2 := by linarith only [h3, hδ0]

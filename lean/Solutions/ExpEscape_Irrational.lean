@@ -38,6 +38,6 @@ theorem theorem_B_ii (lam : ℂ) (del : ℝ) (h : Escaping lam) (h1 : -1 < del) 
     (θ := 3 / 4) (by norm_num) (by norm_num)).and_eventually hev).exists
   obtain ⟨v, hv1, -, hv2⟩ := ((frequently_full h hE.compl (fun z hz hz' => hz ((hinv z).1 hz')) hE1
     (θ := 3 / 4) (by norm_num) (by norm_num)).and_eventually hev).exists
-  linarith
+  linarith only [hu1, hu2, hv1, hv2]
 
 end ExpEscape

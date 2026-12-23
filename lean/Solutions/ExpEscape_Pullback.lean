@@ -56,7 +56,7 @@ theorem nearId_step {lam : ℂ} {p : ℕ → ℕ} {a b : ℂ} {R : ℝ} (hR : 0 
     (hb : b ∈ ball a (R / 32)) : NearId (fun j => (expMap lam)^[p j]) b := by
   obtain ⟨ε, hε, hF⟩ := ha
   rw [mem_ball_iff_norm] at hb
-  refine ⟨R / 4000, by positivity, fun η hη => ?_⟩
+  refine ⟨R / 4000, by exact div_pos hR Nat.ofNat_pos, fun η hη => ?_⟩
   set ε₁ := min (ε / 2) (R / 64) with hε₁
   have hε₁0 : 0 < ε₁ := by positivity
   have hε₁ε : ε₁ ≤ ε / 2 := min_le_left _ _
@@ -64,14 +64,14 @@ theorem nearId_step {lam : ℂ} {p : ℕ → ℕ} {a b : ℂ} {R : ℝ} (hR : 0 
   set η₂ := min η (R / 4000) with hη₂
   have hη₂0 : 0 < η₂ := by positivity
   obtain ⟨δ, hδ, hsmall⟩ := small_of_small (a := a) (ε := ε₁) (T := R / 16) (S := R / 8)
-    (M := 7 * R) hε₁0 (by linarith) (by linarith) hη₂0
+    (M := 7 * R) hε₁0 (by linarith only [hε₁0, hε₁R]) (by linarith only [hε₁0, hε₁R]) hη₂0
   filter_upwards [hF (ε / 4) (by positivity), hF (R / 64) (by positivity),
-    hF (δ / 24) (by positivity)] with j h1 h2 h3
+    hF (δ / 24) (div_pos hδ Nat.ofNat_pos)] with j h1 h2 h3
   set F := (expMap lam)^[p j] with hFdef
   have hFd : Differentiable ℂ F := differentiable_iterate lam (p j)
   have haa : a ∈ ball a ε := mem_ball_self hε
   have ha1 : ‖F a - a‖ ≤ R / 64 := h2 a haa
-  have haj : F a ∈ ball a R := mem_ball_iff_norm.2 (by linarith)
+  have haj : F a ∈ ball a R := mem_ball_iff_norm.2 (by linarith only [hε₁0, hε₁R, ha1])
   obtain ⟨h, hh, hha, hhu⟩ := exists_branch hdisj (p j) haj (rfl : F a = F a)
   obtain ⟨hinj, hprod⟩ := branch_props hFd hh hhu
   -- the derivative of `F` at `a` is close to `1`
@@ -83,7 +83,7 @@ theorem nearId_step {lam : ℂ} {p : ℕ → ℕ} {a b : ℂ} {R : ℝ} (hR : 0 
       (C := ε / 4) (f := fun u => F u - u) (by positivity)
       ((hFd.sub differentiable_id).diffContOnCl) (fun u hu => h1 u (by
         rw [mem_sphere_iff_norm] at hu
-        rw [mem_ball_iff_norm]; linarith))
+        rw [mem_ball_iff_norm]; linarith only [hε₁0, hε₁ε, hu]))
     refine h5.trans (le_of_eq ?_)
     field_simp
     norm_num
@@ -94,38 +94,38 @@ theorem nearId_step {lam : ℂ} {p : ℕ → ℕ} {a b : ℂ} {R : ℝ} (hR : 0 
   have hFa1 : ‖deriv F a‖ ≤ 3 / 2 := by
     have := norm_add_le (deriv F a - 1) 1
     rw [sub_add_cancel, norm_one] at this
-    linarith
+    linarith only [hFa, this]
   have hFa2 : 1 / 2 ≤ ‖deriv F a‖ := by
     have := norm_sub_norm_le (1 : ℂ) (1 - deriv F a)
     rw [sub_sub_cancel, norm_one, norm_sub_rev] at this
-    linarith
+    linarith only [hFa, this]
   have hd0 : 0 ≤ d := norm_nonneg _
-  have hdu : d ≤ 2 := by nlinarith
-  have hdl : 1 / 2 ≤ d := by nlinarith
+  have hdu : d ≤ 2 := by nlinarith only [hd2, hFa2, hd0]
+  have hdl : 1 / 2 ≤ d := by nlinarith only [hd2, hFa1, hd0]
   -- Koebe's theorems about `F a`
   have hsub : ball (F a) (R / 2) ⊆ ball a R := by
     intro u hu
     rw [mem_ball_iff_norm] at hu ⊢
     have := norm_sub_le_norm_sub_add_norm_sub u (F a) a
-    linarith
+    linarith only [hε₁0, hε₁R, ha1, hu, this]
   have hne : deriv h (F a) ≠ 0 := fun h0 => by rw [h0, mul_zero] at hd1; exact zero_ne_one hd1
-  obtain ⟨hK1, hK2⟩ := koebe_disc (by positivity : 0 < R / 2) (hh.mono hsub) (hinj.mono hsub) hne
+  obtain ⟨hK1, hK2⟩ := koebe_disc (by exact div_pos hR Nat.ofNat_pos : 0 < R / 2) (hh.mono hsub) (hinj.mono hsub) hne
   rw [hha] at hK2
   have hmem8 : ∀ u ∈ closedBall a (R / 8), u ∈ closedBall (F a) (R / 2 / 2) := by
     intro u hu
     rw [mem_closedBall_iff_norm] at hu ⊢
     have := norm_sub_le_norm_sub_add_norm_sub u a (F a)
     rw [norm_sub_rev a (F a)] at this
-    linarith
-  have hsub8 : closedBall a (R / 8) ⊆ ball a R := closedBall_subset_ball (by linarith)
+    linarith only [hε₁0, hε₁R, ha1, hu, this]
+  have hsub8 : closedBall a (R / 8) ⊆ ball a R := closedBall_subset_ball (by linarith only [hε₁0, hε₁R])
   have hlip : ∀ x ∈ closedBall a (R / 8), ∀ y ∈ closedBall a (R / 8),
       ‖h x - h y‖ ≤ 24 * ‖x - y‖ := fun x hx y hy =>
     lipschitz_of_deriv isOpen_ball hsub8 hh (convex_closedBall a _)
-      (fun u hu => ((hK1 u (hmem8 u hu)).2).trans (by linarith)) hx hy
-  have hFa8 : F a ∈ closedBall a (R / 8) := mem_closedBall_iff_norm.2 (by linarith)
+      (fun u hu => ((hK1 u (hmem8 u hu)).2).trans (by linarith only [hdu])) hx hy
+  have hFa8 : F a ∈ closedBall a (R / 8) := mem_closedBall_iff_norm.2 (by linarith only [hε₁0, hε₁R, ha1])
   -- `h - id` is bounded on the disc of radius `R / 8` and small near `a`
   have hEs : ∀ u ∈ closedBall a (R / 16), ‖h u - u‖ ≤ η₂ := by
-    refine hsmall (fun u => h u - u) ((hh.mono (ball_subset_ball (by linarith))).sub
+    refine hsmall (fun u => h u - u) ((hh.mono (ball_subset_ball (by linarith only [hε₁0, hε₁R]))).sub
       differentiableOn_id) (fun u hu => ?_) (fun v hv => ?_)
     · have hu8 := ball_subset_closedBall hu
       have h4 := hlip u hu8 (F a) hFa8
@@ -135,36 +135,36 @@ theorem nearId_step {lam : ℂ} {p : ℕ → ℕ} {a b : ℂ} {R : ℝ} (hR : 0 
       have h6 := norm_sub_le_norm_sub_add_norm_sub u a (F a)
       rw [norm_sub_rev a (F a)] at h6
       rw [norm_sub_rev a u] at h5
-      linarith
+      linarith only [hε₁0, hε₁R, ha1, hu, h4, h5, h6]
     · rw [mem_closedBall_iff_norm] at hv
-      have hvε : v ∈ ball a ε := mem_ball_iff_norm.2 (by linarith)
+      have hvε : v ∈ ball a ε := mem_ball_iff_norm.2 (by linarith only [hε₁0, hε₁ε, hv])
       have hFv := h2 v hvε
       have hFv8 : F v ∈ closedBall a (R / 8) := by
         rw [mem_closedBall_iff_norm]
         have := norm_sub_le_norm_sub_add_norm_sub (F v) v a
-        linarith
-      have hv8 : v ∈ closedBall a (R / 8) := mem_closedBall_iff_norm.2 (by linarith)
+        linarith only [hε₁0, hε₁R, hv, hFv, this]
+      have hv8 : v ∈ closedBall a (R / 8) := mem_closedBall_iff_norm.2 (by linarith only [hε₁0, hε₁R, hv])
       obtain ⟨u, hu, huv⟩ := hK2 (show v ∈ ball a (R / 2 * d / 4) from
-        mem_ball_iff_norm.2 (by nlinarith))
+        mem_ball_iff_norm.2 (by nlinarith only [hε₁0, hε₁R, hv, hR, hdl]))
       have hhF : h (F v) = v := by
         rw [← huv, show F (h u) = u from hhu u (hsub hu)]
       have h4 := hlip v hv8 (F v) hFv8
       rw [hhF, norm_sub_rev v (F v)] at h4
       have h5 := h3 v hvε
-      linarith
+      linarith only [h4, h5]
   -- Koebe's quarter theorem about `b`
   have hsubb : ball b (R / 32) ⊆ closedBall a (R / 16) := by
     intro u hu
     rw [mem_ball_iff_norm] at hu
     rw [mem_closedBall_iff_norm]
     have := norm_sub_le_norm_sub_add_norm_sub u b a
-    linarith
-  have h16 : closedBall a (R / 16) ⊆ ball a R := closedBall_subset_ball (by linarith)
-  have hbmem : b ∈ closedBall a (R / 16) := mem_closedBall_iff_norm.2 (by linarith)
-  have hb1 := (hK1 b (hmem8 b (closedBall_subset_closedBall (by linarith) hbmem))).1
+    linarith only [hb, hu, this]
+  have h16 : closedBall a (R / 16) ⊆ ball a R := closedBall_subset_ball (by linarith only [hε₁0, hε₁R])
+  have hbmem : b ∈ closedBall a (R / 16) := mem_closedBall_iff_norm.2 (by linarith only [hb, hε₁0, hε₁R])
+  have hb1 := (hK1 b (hmem8 b (closedBall_subset_closedBall (by linarith only [hε₁0, hε₁R]) hbmem))).1
   have hbne : deriv h b ≠ 0 := by
     rw [← norm_pos_iff]
-    have : 0 < 4 / 27 * d := by linarith
+    have : 0 < 4 / 27 * d := by linarith only [hdl]
     exact this.trans_le hb1
   obtain ⟨-, hK3⟩ := koebe_disc (by positivity : 0 < R / 32) (hh.mono (hsubb.trans h16))
     (hinj.mono (hsubb.trans h16)) hbne
@@ -176,9 +176,9 @@ theorem nearId_step {lam : ℂ} {p : ℕ → ℕ} {a b : ℂ} {R : ℝ} (hR : 0 
     rw [mem_ball_iff_norm]
     have h9 := norm_sub_le_norm_sub_add_norm_sub v b (h b)
     rw [norm_sub_rev b (h b)] at h9
-    have h10 : 2 / 27 ≤ ‖deriv h b‖ := by linarith
+    have h10 : 2 / 27 ≤ ‖deriv h b‖ := by linarith only [hdl, hb1]
     have h11 : R / 32 * (2 / 27) ≤ R / 32 * ‖deriv h b‖ := by gcongr
-    linarith)
+    linarith only [hη₂0, hv, h7, h8, h9, h11])
   have h12 : F v = u := by rw [← huv]; exact hhu u (h16 (hsubb hu))
   change ‖F v - v‖ ≤ η
   rw [h12, ← huv, norm_sub_rev]
@@ -210,11 +210,11 @@ theorem not_nearId {lam : ℂ} (hcl : IsClosed (range (orb lam))) {p : ℕ → �
       (Filter.mem_of_superset (ball_mem_nhds x (show 0 < R / 64 by positivity)) fun y hy => ?_)
     rw [mem_ball_iff_norm] at hy
     refine ⟨fun h => nearId_step hR (fun n hn => hball hn ⟨n, rfl⟩) h
-      (mem_ball_iff_norm.2 (by linarith)), fun h => nearId_step (R := R / 2) (by positivity)
-      (fun n hn => hball ?_ ⟨n, rfl⟩) h (mem_ball_iff_norm.2 (by rw [norm_sub_rev]; linarith))⟩
+      (mem_ball_iff_norm.2 (by linarith only [hR, hy])), fun h => nearId_step (R := R / 2) (by positivity)
+      (fun n hn => hball ?_ ⟨n, rfl⟩) h (mem_ball_iff_norm.2 (by rw [norm_sub_rev]; linarith only [hy]))⟩
     rw [mem_ball_iff_norm] at hn ⊢
     have := norm_sub_le_norm_sub_add_norm_sub (orb lam n) y x
-    linarith
+    linarith only [hR, hy, hn, this]
   obtain ⟨w, hw⟩ : ((range (orb lam)) ∪
       (fun z : ℂ => z + 2 * Real.pi * Complex.I) ⁻¹' range (orb lam))ᶜ.Nonempty := by
     refine (Set.Countable.dense_compl ℝ ?_).nonempty
@@ -232,7 +232,7 @@ theorem not_nearId {lam : ℂ} (hcl : IsClosed (range (orb lam))) {p : ℕ → �
   have h8 : ‖w + 2 * Real.pi * Complex.I - w‖ = 2 * Real.pi := by
     rw [add_sub_cancel_left]; simp [abs_of_pos Real.pi_pos]
   have := Real.pi_gt_three
-  linarith
+  linarith only [h5, h6, h7, h8, this]
 
 /-- Moving the end point of an inverse branch inside a disc that the singular orbit avoids. -/
 theorem branch_step {lam : ℂ} {a b v : ℂ} {R : ℝ} (hR : 0 < R)
@@ -244,7 +244,7 @@ theorem branch_step {lam : ℂ} {a b v : ℂ} {R : ℝ} (hR : 0 < R)
   have haa : a ∈ ball a R := mem_ball_self hR
   obtain ⟨g, hg, hga, hgu⟩ := exists_branch hdisj m haa hv
   obtain ⟨hinj, hprod⟩ := branch_props (differentiable_iterate lam m) hg hgu
-  have hsub : closedBall a (R / 2) ⊆ ball a R := closedBall_subset_ball (by linarith)
+  have hsub : closedBall a (R / 2) ⊆ ball a R := closedBall_subset_ball (half_lt_self hR)
   have h1 := hprod a haa
   have h2 := hprod b (hsub hb)
   have hne : deriv g a ≠ 0 := fun h0 => by rw [h0, mul_zero] at h1; exact zero_ne_one h1
@@ -270,7 +270,7 @@ theorem branch_step {lam : ℂ} {a b v : ℂ} {R : ℝ} (hR : 0 < R)
   refine ⟨g b, hgu b hb', ?_, ?_, ?_⟩
   · calc ‖g b - v‖ * x ≤ 12 * s * ‖b - a‖ * x := by rw [hga] at h5; gcongr
       _ = 12 * ‖b - a‖ * (x * s) := by ring
-      _ ≤ 6 * R := by rw [h3]; linarith
+      _ ≤ 6 * R := by rw [h3]; linarith only [hb]
   · calc x = x * (y * t) := by rw [h4, mul_one]
       _ ≤ x * (y * (12 * s)) := by gcongr
       _ = 12 * y * (x * s) := by ring
@@ -316,14 +316,14 @@ theorem pulls_of_seq {lam z b : ℂ} {m : ℕ → ℕ} {R : ℝ} (hR : 0 < R) (a
     have h9 := norm_nonneg (v' k - z)
     calc ‖v' k - z‖ * ‖deriv ((expMap lam)^[m k]) (v' k)‖
         ≤ ‖v' k - z‖ * (27 / 4 * ‖deriv ((expMap lam)^[m k]) (v k)‖) := by
-          gcongr; linarith
+          gcongr; linarith only [h6]
       _ ≤ (‖v' k - v k‖ + ‖v k - z‖) * (27 / 4 * ‖deriv ((expMap lam)^[m k]) (v k)‖) := by
           gcongr
-      _ ≤ 27 / 4 * (6 * R + C) := by linarith [hk.2.1]
+      _ ≤ 27 / 4 * (6 * R + C) := by linarith only [hk.2.1, h4]
   · refine tendsto_atTop_mono' _ ?_ (h2.atTop_div_const (show (0 : ℝ) < 12 by norm_num))
     filter_upwards [h1] with k hk
     have := (hv' k hk).2.2.1
-    linarith
+    linarith only [this]
 
 /-- `Pulls` spreads over the complement of the singular orbit. -/
 theorem pulls_all {lam z : ℂ} {m : ℕ → ℕ} (hcl : IsClosed (range (orb lam)))
@@ -342,12 +342,12 @@ theorem pulls_all {lam z : ℂ} {m : ℕ → ℕ} (hcl : IsClosed (range (orb la
   refine mem_nhdsWithin_of_mem_nhds
     (Filter.mem_of_superset (ball_mem_nhds x (show 0 < R / 4 by positivity)) fun y hy => ?_)
   rw [mem_ball_iff_norm] at hy
-  refine ⟨key x y R hR (fun n hn => hball hn ⟨n, rfl⟩) (by linarith),
+  refine ⟨key x y R hR (fun n hn => hball hn ⟨n, rfl⟩) (by linarith only [hR, hy]),
     key y x (R / 2) (by positivity) (fun n hn => hball ?_ ⟨n, rfl⟩)
-      (by rw [norm_sub_rev]; linarith)⟩
+      (by rw [norm_sub_rev]; linarith only [hy])⟩
   rw [mem_ball_iff_norm] at hn ⊢
   have := norm_sub_le_norm_sub_add_norm_sub (orb lam n) y x
-  linarith
+  linarith only [hR, hy, hn, this]
 
 /-- A holomorphic map with `‖F'‖ ≤ A` on `T` increases area by a factor of at most `A ^ 2`. -/
 theorem volume_image_le {F : ℂ → ℂ} (hF : Differentiable ℂ F) {T : Set ℂ} (hT : MeasurableSet T)
@@ -368,7 +368,7 @@ theorem volume_image_le {F : ℂ → ℂ} (hF : Differentiable ℂ F) {T : Set �
         addHaar_image_le_lintegral_abs_det_fderiv volume hT h1
     _ ≤ ∫⁻ _ in T, ENNReal.ofReal (A ^ 2) := by
         refine setLIntegral_mono measurable_const fun y hy => ?_
-        rw [hdet, abs_of_nonneg (by positivity)]
+        rw [hdet, abs_of_nonneg (pow_nonneg (norm_nonneg _) _)]
         exact ENNReal.ofReal_le_ofReal (by gcongr; exact hA y hy)
     _ = ENNReal.ofReal (A ^ 2) * volume T := by rw [setLIntegral_const]
 
@@ -386,7 +386,7 @@ theorem null_of_pulls {lam z w : ℂ} {m : ℕ → ℕ} {X : Set ℂ} (hX : Meas
     | zero => simp
     | succ n ih => intro x hx; rw [Function.iterate_succ_apply]; exact ih _ (hfX x hx)
   set C' := |C| + 6 * R with hC'
-  have hC'0 : 0 < C' := by positivity
+  have hC'0 : 0 < C' := add_pos_of_nonneg_of_pos (abs_nonneg _) (mul_pos Nat.ofNat_pos hR)
   set d : ℕ → ℝ := fun k => ‖deriv ((expMap lam)^[m k]) (v k)‖ with hd
   have hρ : Tendsto (fun k => C' / d k) atTop (𝓝[>] 0) := by
     rw [tendsto_nhdsWithin_iff]
@@ -416,9 +416,9 @@ theorem null_of_pulls {lam z w : ℂ} {m : ℕ → ℕ} {X : Set ℂ} (hX : Meas
       calc ‖y - z‖ * d k ≤ (‖y - v k‖ + ‖v k - z‖) * d k := by gcongr
         _ = ‖y - v k‖ * d k + ‖v k - z‖ * d k := by ring
         _ ≤ 6 * R + C := add_le_add h3 hk.2
-        _ ≤ C' := by rw [hC']; linarith [le_abs_self C]
+        _ ≤ C' := by rw [hC']; linarith only [le_abs_self C]
     · change ‖deriv F y‖ ≤ 27 / 4 * d k
-      linarith
+      linarith only [h5]
   have hvol : volume (closedBall z ρ) = ENNReal.ofReal (ρ ^ 2) * NNReal.pi := by
     rw [Complex.volume_closedBall, ENNReal.ofReal_pow hρ0.le]
   have hv0 : volume (closedBall z ρ) ≠ 0 := (measure_closedBall_pos volume z hρ0).ne'

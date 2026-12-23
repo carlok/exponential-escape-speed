@@ -41,7 +41,7 @@ theorem norm_sub_le_of_mem_pbox {a w : ℂ} (h : w ∈ pbox a) : ‖w - a‖ ≤
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hpi := Real.pi_lt_d2
   refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
-  rw [Complex.sub_re, Complex.sub_im, abs_of_nonneg (by linarith only [h1]), abs_of_nonneg (by linarith only [h3])]
+  rw [Complex.sub_re, Complex.sub_im, abs_of_nonneg (sub_nonneg.2 h1), abs_of_nonneg (sub_nonneg.2 h3.le)]
   linarith only [h2, h4, hpi]
 
 /-- The derivative of a holomorphic map as a real linear map has determinant `|f'|²`. -/
@@ -88,8 +88,8 @@ theorem lintegral_exp_image {y : ℝ} (s : ℂ) {T : Set ℂ} (hT : MeasurableSe
       (Complex.exp ζ)).restrictScalars ℝ).det| * dens2 s (s + Complex.exp ζ) = 1 := by
     intro ζ
     have h2 : 0 < ‖Complex.exp ζ‖ := norm_pos_iff.2 (Complex.exp_ne_zero ζ)
-    rw [det_deriv, dens2, add_sub_cancel_left, abs_of_nonneg (by positivity),
-      ← ENNReal.ofReal_mul (by positivity), mul_inv_cancel₀ (by positivity), ENNReal.ofReal_one]
+    rw [det_deriv, dens2, add_sub_cancel_left, abs_of_nonneg ((pow_pos h2 _).le),
+      ← ENNReal.ofReal_mul ((pow_pos h2 _).le), mul_inv_cancel₀ (by positivity), ENNReal.ofReal_one]
   simp [h1]
 
 /-- The mass of an annulus. -/
@@ -115,7 +115,7 @@ theorem lintegral_annulus_le (s : ℂ) {r₁ r₂ : ℝ} (h1 : 0 < r₁) (h2 : r
     _ = ENNReal.ofReal (2 * Real.pi * Real.log (r₂ / r₁)) := by
         rw [hT, volume_rect, Real.volume_Icc, Real.volume_Ioc,
           ← ENNReal.ofReal_mul (by linarith only [Real.log_le_log h1 h2, h1, h2]),
-          Real.log_div (by linarith) h1.ne']
+          Real.log_div (by linarith only [h1, h2]) h1.ne']
         congr 1; ring
 
 theorem measurableSet_annulus (s : ℂ) (r₁ r₂ : ℝ) :
@@ -143,8 +143,8 @@ theorem lintegral_box_average {g : ℂ → ℝ≥0∞} (hg : Measurable g) :
       ext p
       simp only [pbox, mem_ofPred_eq, mem_inter_iff, mem_preimage, mem_Icc, mem_Ioc]
       constructor
-      · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨by linarith only [h1], by linarith only [h2]⟩, by linarith, by linarith⟩
-      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+      · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨by exact sub_nonneg.2 h1, by linarith only [h2]⟩, by linarith only [h3], by linarith only [h4]⟩
+      · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨by linarith only [h1], by linarith only [h2], by linarith only [h3], by linarith only [h4]⟩
     rw [h0]
     exact ((by fun_prop : Measurable fun p : ℂ × ℂ => p.2.re - p.1.re) measurableSet_Icc).inter
       ((by fun_prop : Measurable fun p : ℂ × ℂ => p.2.im - p.1.im) measurableSet_Ioc)
@@ -166,7 +166,7 @@ theorem lintegral_box_average {g : ℂ → ℝ≥0∞} (hg : Measurable g) :
         a ∈ {a : ℂ | a.re ∈ Icc (w.re - 1) w.re ∧ a.im ∈ Ico (w.im - 2 * Real.pi) w.im} := by
       simp only [pbox, mem_ofPred_eq, mem_Icc, mem_Ico]
       constructor
-      · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨by linarith only [h2], h1⟩, by linarith, h3⟩
+      · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨by linarith only [h2], h1⟩, by linarith only [h4], h3⟩
       · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨h2, by linarith only [h1], h4, by linarith only [h3]⟩
     by_cases h : (a, w) ∈ {p : ℂ × ℂ | p.2 ∈ pbox p.1}
     · rw [indicator_of_mem h, indicator_of_mem (this.1 h)]
@@ -205,7 +205,7 @@ theorem average_arith {ρ m pR pL r l t : ℝ} (hu : 50 ≤ ρ) (hm0 : 0 ≤ m) 
   have hpi2 := Real.pi_lt_d2
   have hpL : 0 ≤ pL := h0.trans hRL
   set x := 1 / ρ with hx
-  have hx0 : 0 < x := by positivity
+  have hx0 : 0 < x := div_pos one_pos hρ0
   have hx1 : x ≤ 1 / 50 := by rw [hx]; gcongr
   have e1 : 24 / ρ = 24 * x := by rw [hx]; ring
   have e2 : 14 / ρ = 14 * x := by rw [hx]; ring
@@ -222,18 +222,18 @@ theorem average_arith {ρ m pR pL r l t : ℝ} (hu : 50 ≤ ρ) (hm0 : 0 ≤ m) 
       _ = _ := by ring
   have h5 : (pR + pL) * Real.pi ≤ 7 := by
     linarith only [hpi2, mul_le_mul_of_nonneg_right (by linarith only [hRL, h1] : pR + pL ≤ 2) hpi.le]
-  have h6 : 0 ≤ (pR + pL) * Real.pi := by positivity
+  have h6 : 0 ≤ (pR + pL) * Real.pi := mul_nonneg (add_nonneg h0 hpL) hpi.le
   have h7 : (1 + 24 * x) * (1 + 14 * x) ≤ 1 + 45 * x := by
     linarith only [mul_le_mul_of_nonneg_left hx1 hx0.le, hx0]
   have h8 : (1 + 24 * x) * (32 * m * x) ≤ 48 * (m * x) := by
-    have : 0 ≤ m * x := by positivity
+    have : 0 ≤ m * x := mul_nonneg hm0 hx0.le
     linarith only [this, mul_le_mul_of_nonneg_left hx1 this]
   calc (1 + 24 * x) * (pR * r + pL * l + t)
       ≤ (1 + 24 * x) * ((pR + pL) * Real.pi * (1 + 14 * x) + 32 * m * x) := by gcongr
     _ = (pR + pL) * Real.pi * ((1 + 24 * x) * (1 + 14 * x)) + (1 + 24 * x) * (32 * m * x) := by ring
     _ ≤ (pR + pL) * Real.pi * (1 + 45 * x) + 48 * (m * x) := by gcongr
     _ ≤ Real.pi * (pR + pL) + 1000 * (1 + m) * x := by
-        have : 0 ≤ m * x := by positivity
+        have : 0 ≤ m * x := mul_nonneg hm0 hx0.le
         linarith only [this, hx0, mul_le_mul_of_nonneg_right h5 hx0.le]
 
 set_option maxHeartbeats 1000000 in
@@ -328,7 +328,7 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
           have h3 := (abs_le.1 (hball a w hw)).1
           have ht : ρ ≤ ‖w - s‖ := hwAB.1.1
           have ht0 : 0 < ‖w - s‖ := by linarith only [hu, ht]
-          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (pow_pos ht0 _) (pow_pos hr0 _), one_mul]
           have h4 : ‖a - s‖ ^ 2 ≤ (‖w - s‖ + 8) ^ 2 := by gcongr; linarith only [h3]
           refine h4.trans ?_
           have h5 : 24 / ρ * ‖w - s‖ ^ 2 ≥ 24 * ‖w - s‖ := by
@@ -341,7 +341,7 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
             setLIntegral_mono' (measurableSet_pbox a) hpt
         _ = ENNReal.ofReal (1 + 24 / ρ) * dens2 s a * volume (pbox a ∩ B) := by
             rw [lintegral_indicator hB, setLIntegral_const, Measure.restrict_apply hB, inter_comm]
-        _ ≤ ENNReal.ofReal (1 + 24 / ρ) * dens2 s a * V a := by gcongr
+        _ ≤ ENNReal.ofReal (1 + 24 / ρ) * dens2 s a * V a := mul_le_mul' le_rfl hVa
         _ = _ := by rw [mul_assoc]
     · rw [indicator_of_notMem ha, nonpos_iff_eq_zero]
       rw [setLIntegral_congr_fun (measurableSet_pbox a) (g := fun _ => 0), lintegral_zero]
@@ -415,7 +415,7 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
           refine setLIntegral_mono' hmT fun w hw => ENNReal.ofReal_le_ofReal ?_
           have h5 : ρ / 2 ≤ ‖w - s‖ := by linarith only [hw.1.1, hu]
           rw [inv_eq_one_div, div_le_div_iff₀ (by have : 0 < ‖w - s‖ := by linarith only [hu, h5]
-                                                  positivity) (by positivity)]
+                                                  exact pow_pos this _) (by positivity)]
           nlinarith only [h5, hu]
       _ ≤ ENNReal.ofReal (4 / ρ ^ 2) * volume Q := by
           rw [setLIntegral_const]; gcongr
@@ -445,13 +445,13 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hsum
   have hts : t ≤ 32 * m / ρ := by
     rw [et] at hνSle
-    exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hνSle
+    exact (ENNReal.ofReal_le_ofReal_iff (div_nonneg (mul_nonneg Nat.ofNat_pos.le hm0) hρ0.le)).1 hνSle
   have hpL : 0 ≤ pL := h0.trans hRL
   have hfinal : ENNReal.ofReal (2 * Real.pi) * volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
       ≤ ENNReal.ofReal (2 * Real.pi * ((1 + 24 / ρ) * (pR * r + pL * l + t))) := by
     have hmi : Measurable ((A ∩ B).indicator (dens2 s)) := (measurable_dens2 s).indicator (hmA.inter hB)
     calc ENNReal.ofReal (2 * Real.pi) * volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
-        ≤ ENNReal.ofReal (2 * Real.pi) * ∫⁻ w, (A ∩ B).indicator (dens2 s) w := by gcongr
+        ≤ ENNReal.ofReal (2 * Real.pi) * ∫⁻ w, (A ∩ B).indicator (dens2 s) w := mul_le_mul' le_rfl step1
       _ = ∫⁻ a : ℂ, ∫⁻ w in pbox a, (A ∩ B).indicator (dens2 s) w := lintegral_box_average hmi
       _ ≤ ∫⁻ a : ℂ, A'.indicator (fun a => ENNReal.ofReal (1 + 24 / ρ) * (dens2 s a * V a)) a :=
           lintegral_mono step2
@@ -459,9 +459,9 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
           rw [lintegral_indicator hmA']
           exact lintegral_const_mul (f := fun a => dens2 s a * V a) _ ((measurable_dens2 s).mul hmV)
       _ = _ := by
-          rw [step3, er, el, et, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
-            ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+          rw [step3, er, el, et, ← ENNReal.ofReal_mul (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le h0), ← ENNReal.ofReal_mul (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hpL),
+            ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le h0) hr0) (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hpL) hl0),
+            ← ENNReal.ofReal_add (add_nonneg (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le h0) hr0) (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hpL) hl0)) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le ht0), ← ENNReal.ofReal_mul (by positivity)]
           congr 1; ring
   have hreal := average_arith hu hm0 h0 hRL h1 hlr hrl hts
   have h2pi : ENNReal.ofReal (2 * Real.pi) ≠ 0 := by

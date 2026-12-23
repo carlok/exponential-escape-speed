@@ -39,7 +39,7 @@ theorem max_principle {g : ℝ → ℝ} {d J B S : ℝ} (hd1 : -1 < d) (hS : 0 �
   set q : ℝ := 1 - (1 / 2) ^ n with hq
   have hq0 : 0 ≤ q := by
     have : ((1 : ℝ) / 2) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-    rw [hq]; linarith only [this]
+    rw [hq]; exact sub_nonneg.2 this
   have hq1 : q < 1 := by
     have : (0 : ℝ) < (1 / 2) ^ n := by positivity
     rw [hq]; linarith only [this]
@@ -49,9 +49,9 @@ theorem max_principle {g : ℝ → ℝ} {d J B S : ℝ} (hd1 : -1 < d) (hS : 0 �
     | zero => simpa using hbd
     | succ k ih =>
       intro x hx
-      have hn0 : 0 ≤ q ^ k * S := by positivity
+      have hn0 : 0 ≤ q ^ k * S := mul_nonneg (pow_nonneg hq0 _) hS
       rcases lt_or_ge x J with h3 | h3
-      · exact (hlow x h3).trans (by positivity)
+      · exact (hlow x h3).trans (mul_nonneg (pow_nonneg hq0 _) hS)
       · have := round (q ^ k * S) hn0 ih n x (by linarith only [hn, h3]) hx
         rw [pow_succ]
         linarith only [this, show q ^ k * q * S = q * (q ^ k * S) by ring]
@@ -142,7 +142,7 @@ theorem wpot_step {c k t d : ℝ} (hc : 0 ≤ c)
       rw [← Real.exp_zero]
       refine Real.exp_le_exp.2 ?_
       have := mul_nonneg hc (sub_nonneg.2 hjx)
-      linarith only [this]
+      exact neg_nonpos.2 this
     rw [show wpot c j x = Real.exp (-(c * (x - j))) from min_eq_right h8]
     linarith only [h1]
 
@@ -204,7 +204,7 @@ theorem exists_potential {c k t d : ℝ} (hc : 0 < c) (hk : 0 < k)
       have h5 := (wpot_step hc.le hrate hk.le (⌊x⌋₊ : ℝ) x).2 h3
       have h6 : Real.exp (-c) ≤ wpot c ⌊x⌋₊ x := by
         refine le_min ?_ (Real.exp_le_exp.2 ?_)
-        · rw [← Real.exp_zero]; exact Real.exp_le_exp.2 (by linarith only [hc])
+        · rw [← Real.exp_zero]; exact Real.exp_le_exp.2 (neg_nonpos.2 hc.le)
         · linarith only [mul_le_mul_of_nonneg_left (by linarith only [h4] : x - (⌊x⌋₊ : ℝ) ≤ 1) hc.le]
       have h7 := mul_le_mul_of_nonneg_left h5 (he0 ⌊x⌋₊)
       have h8 : k * (e ⌊x⌋₊ * Real.exp (-c)) ≤ k * (e ⌊x⌋₊ * wpot c ⌊x⌋₊ x) :=
@@ -234,15 +234,15 @@ theorem le_add_potential {m W : ℝ → ℝ} {d t v B : ℝ} {J : ℕ} {e : ℕ 
     (hB : ∀ x, B ≤ x → x ≤ B + 1 → m x ≤ v) : ∀ x, x ≤ B + 1 → m x ≤ v + W x := by
   have h := max_principle (g := fun x => m x - v - W x) (d := d) (J := J) (B := B) (S := 1) hd1
     zero_le_one (fun x _ => by linarith only [h1 x, hW0 x, hv]) (fun x hx => by linarith only [h1 x, hW2 x hx.le, hv, hx])
-    (fun x hx hx2 => by linarith [hB x hx hx2, hW0 x])
+    (fun x hx hx2 => by linarith only [hB x hx hx2, hW0 x, hx, hx2])
     (fun x hx _ => by
       have h2 := hle x hx
       have h3 := hW x hx
-      have h4 := hWa (by linarith only [ht] : x + 1 - t ≤ x + 1)
-      have h5 := hWa (by linarith only [ht] : x - d - t ≤ x - d)
+      have h4 := hWa (by exact sub_le_self _ ht : x + 1 - t ≤ x + 1)
+      have h5 := hWa (by exact sub_le_self _ ht : x - d - t ≤ x - d)
       linarith only [h2, h3, h4, h5])
   intro x hx
-  linarith [h x hx]
+  linarith only [h x hx, hx]
 
 theorem tendsto_wpot {c : ℝ} (hc : 0 < c) (j : ℝ) : Tendsto (wpot c j) atTop (𝓝 0) := by
   have h1 : Tendsto (fun x : ℝ => Real.exp (-(c * (x - j)))) atTop (𝓝 0) :=
@@ -296,7 +296,7 @@ theorem exists_net {d : ℝ} (hirr : Irrational d) {r : ℝ} (hr : 0 < r) :
   have h5 := hab (q / N)
   have h6 : |y - q / N| ≤ r / 2 := by
     have h7 : y - q / N = (y * N - q) / N := by field_simp
-    rw [h7, abs_of_nonneg (div_nonneg (by linarith only [hq1]) hN0.le), div_le_iff₀ hN0]
+    rw [h7, abs_of_nonneg (div_nonneg (sub_nonneg.2 hq1) hN0.le), div_le_iff₀ hN0]
     have h8 : 2 < N * r := by rwa [div_lt_iff₀ hr] at hN
     linarith only [h8, hq2]
   calc |A - B * d + y - (A + a (q / N) - (B + b (q / N)) * d)|
@@ -319,7 +319,7 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
   have hev : ∀ ε : ℝ, 0 < ε → ∀ᶠ x in atTop, ℓ - ε < m x := fun ε hε =>
     eventually_lt_of_lt_liminf (by linarith only [hε]) hbdd
   have hfr : ∀ ε : ℝ, 0 < ε → ∃ᶠ x in atTop, m x < ℓ + ε := fun ε hε =>
-    frequently_lt_of_liminf_lt hbdd'.isCoboundedUnder_ge (by linarith only [hε])
+    frequently_lt_of_liminf_lt hbdd'.isCoboundedUnder_ge (lt_add_of_pos_right _ hε)
   have hℓ0 : 0 ≤ ℓ := le_liminf_of_le hbdd'.isCoboundedUnder_ge (Eventually.of_forall h0)
   have hefl : Tendsto (fun x : ℝ => e ⌊x⌋₊) atTop (𝓝 0) :=
     hes.tendsto_atTop_zero.comp tendsto_nat_floor_atTop
@@ -338,14 +338,14 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
       intro s hs
       constructor
       · intro ε hε
-        filter_upwards [hs (ε / 8) (by positivity), (hshift (s - d)).eventually (hev (ε / 8) (by positivity)),
+        filter_upwards [hs (ε / 8) (div_pos hε Nat.ofNat_pos), (hshift (s - d)).eventually (hev (ε / 8) (div_pos hε Nat.ofNat_pos)),
           (hshift s).eventually_ge_atTop X,
-          (hshift s).eventually (hefl.eventually (gt_mem_nhds (by positivity : 0 < ε / 8)))] with n h2 h3 h4 h5
+          (hshift s).eventually (hefl.eventually (gt_mem_nhds (by exact div_pos hε Nat.ofNat_pos : 0 < ε / 8)))] with n h2 h3 h4 h5
         have h6 := hge _ h4
         rw [add_assoc, add_sub_assoc] at h6
         linarith only [hε, h2, h3, h5, h6]
       · intro ε hε
-        filter_upwards [hs (ε / 8) (by positivity), (hshift (s + 1)).eventually (hev (ε / 8) (by positivity)),
+        filter_upwards [hs (ε / 8) (div_pos hε Nat.ofNat_pos), (hshift (s + 1)).eventually (hev (ε / 8) (div_pos hε Nat.ofNat_pos)),
           (hshift s).eventually_ge_atTop X,
           (hshift s).eventually (hefl.eventually (gt_mem_nhds (by positivity : 0 < ε / 8)))] with n h2 h3 h4 h5
         have h6 := hge _ h4
@@ -381,7 +381,7 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
         X ≤ xs n + ((p.1 : ℝ) - p.2 * d) := by
       rw [Filter.eventually_all_finset]
       intro p _
-      exact (good p.1 p.2 _ (by positivity)).and ((hshift _).eventually_ge_atTop X)
+      exact (good p.1 p.2 _ (div_pos hε Nat.ofNat_pos)).and ((hshift _).eventually_ge_atTop X)
     obtain ⟨n, h3, h4⟩ := (h2.and ((hshift σ).eventually_ge_atTop (max X Y))).exists
     refine ⟨xs n + σ, (le_max_right _ _).trans h4, fun x hx1 hx2 => ?_⟩
     obtain ⟨p, hp, hp2⟩ := hF (x - xs n - σ) ⟨by linarith only [hx1], by linarith only [hx2]⟩
@@ -399,12 +399,12 @@ theorem exists_limit {d : ℝ} (hd1 : -1 < d) (hd2 : d < 1) (hirr : Irrational d
     have htail : Tendsto (fun J : ℕ => K * ∑' i : ℕ, e (i + J)) atTop (𝓝 (K * 0)) :=
       (tendsto_sum_nat_add e).const_mul K
     rw [mul_zero] at htail
-    obtain ⟨J, hJ1, hJ2⟩ := ((htail.eventually (gt_mem_nhds (by positivity : 0 < ε / 4))).and
+    obtain ⟨J, hJ1, hJ2⟩ := ((htail.eventually (gt_mem_nhds (by exact div_pos hε Nat.ofNat_pos : 0 < ε / 4))).and
       (tendsto_natCast_atTop_atTop.eventually_ge_atTop X)).exists
     obtain ⟨W, hWa, hW0, hW2, hW, hWle⟩ := exists_potential hc hk hrate he0 hes J
-    have h2 := (tendsto_wpot hc (J : ℝ)).eventually (gt_mem_nhds (by positivity : 0 < ε / 8))
+    have h2 := (tendsto_wpot hc (J : ℝ)).eventually (gt_mem_nhds (by exact div_pos hε Nat.ofNat_pos : 0 < ε / 8))
     filter_upwards [h2] with x hx
-    obtain ⟨B, hB1, hB2⟩ := hwin (ε / 4) (by positivity) x
+    obtain ⟨B, hB1, hB2⟩ := hwin (ε / 4) (div_pos hε Nat.ofNat_pos) x
     have h3 := le_add_potential hd1 ht0.le h1 (by linarith only [hℓ0, hε]) (fun x hx => hle x (hJ2.trans hx)) hWa hW0 hW2 hW
       hB2 x (by linarith only [hB1])
     have h4 := hWle x

@@ -19,10 +19,10 @@ theorem lemma_2_2 (g : ℝ) (hg : 0 < g) :
   refine ⟨h1, ?_⟩
   rw [Real.rpow_def_of_pos h3, Real.exp_le_exp]
   have h4 : 2 ≤ Real.sqrt (Real.log (tower h)) := by
-    rw [Real.le_sqrt (by norm_num) (by linarith)]
-    linarith
-  have h5 := Real.mul_self_sqrt (by linarith : 0 ≤ Real.log (tower h))
-  nlinarith
+    rw [Real.le_sqrt (by norm_num) (by linarith only [h2])]
+    linarith only [h2]
+  have h5 := Real.mul_self_sqrt (by linarith only [h2] : 0 ≤ Real.log (tower h))
+  nlinarith only [h2, h5, h4]
 
 /-- The singular orbit of an escaping map is a closed set. -/
 theorem isClosed_range_orb {lam : ℂ} (h : Escaping lam) : IsClosed (range (orb lam)) := by
@@ -87,6 +87,6 @@ theorem lemma_11_1 (k : ℕ → ℕ) (hk : Tendsto k atTop atTop) (h10 : 10 ≤ 
   have h3 := (abs_le.1 h1).1
   have h4 := (le_abs_self _).trans (Complex.abs_im_le_norm (orb lam n))
   have h5 : (10 : ℝ) ≤ k n := by exact_mod_cast h10.trans (hmin n hn)
-  nlinarith [Real.pi_gt_three]
+  nlinarith only [Real.pi_gt_three, h3, h4, h5]
 
 end ExpEscape

@@ -19,7 +19,7 @@ theorem ae_far_left {lam : ℂ} (h : Escaping lam) :
   have h1 : MapClusterPt ((0 : ℂ) : OnePoint ℂ) atTop
       fun n : ℕ => (((expMap lam)^[n] z : ℂ) : OnePoint ℂ) := h0
   have h2 := (mapClusterPt_iff_frequently.1 h1) _ (OnePoint.isOpenEmbedding_coe.image_mem_nhds.2
-    (ball_mem_nhds (0 : ℂ) (show 0 < ‖lam‖ * Real.exp (-X) by positivity)))
+    (ball_mem_nhds (0 : ℂ) (show 0 < ‖lam‖ * Real.exp (-X) by exact mul_pos hl (Real.exp_pos _))))
   rw [frequently_atTop] at h2 ⊢
   intro m
   obtain ⟨n, hn, u, hu, hun⟩ := h2 (m + 1)
@@ -70,7 +70,7 @@ theorem exists_unfilled_box {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : M
       volume (pbox a ∩ {ζ | s + Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * (1 - δ / 2)) := by
     intro s hs a ha
     refine (box_average hZ hs (by linarith only [hK1, ha]) (S := Icc 0 (l + U)) measurableSet_Icc (m := l + U) (pR := θ)
-      (pL := 1) (by linarith only [hU, hl0]) (by rw [Real.volume_Icc, sub_zero]) hθ0 hθ1.le le_rfl ?_ ?_).trans
+      (pL := 1) (add_nonneg hl0 hU) (by rw [Real.volume_Icc, sub_zero]) hθ0 hθ1.le le_rfl ?_ ?_).trans
       (ENNReal.ofReal_le_ofReal ?_)
     · intro a' h1 h2
       have h3 : l + U < a'.re := by
@@ -94,7 +94,7 @@ theorem exists_unfilled_box {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : M
   have hlK : 0 ≤ Real.log K := Real.log_nonneg (by linarith only [hK1])
   have hCδ : 1 ≤ 24 * C / δ := by rw [le_div_iff₀ hδ0]; linarith only [hθ0, hC1, hδ]
   have hlC : 0 ≤ Real.log (24 * C / δ) := Real.log_nonneg hCδ
-  have hl₀0 : 0 ≤ l₀ := by positivity
+  have hl₀0 : 0 ≤ l₀ := add_nonneg (add_nonneg hlK hlC) hl0
   obtain ⟨N, hN⟩ := eventually_atTop.1 (((tendsto_ylen h).eventually_ge_atTop (max 1 (2 * l₀))).and
     ((tendsto_orb_re h).eventually_ge_atTop 0))
   have hy : ∀ m ≥ N, 1 ≤ ylen lam m := fun m hm => (le_max_left _ _).trans (hN m hm).1
@@ -115,7 +115,7 @@ theorem exists_unfilled_box {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : M
     rcases le_total (-w.re) (bsum lam m + l₀) with h1 | h1
     · exact ⟨bsum lam m + l₀, by linarith only, by linarith only [hgap], by linarith only [hj1], by linarith only [hl0, hlK, hlC, h1]⟩
     · rcases le_total (-w.re) (bsum lam m + ylen lam m - l₀) with h2 | h2
-      · exact ⟨-w.re, by linarith only [h1], by linarith only [h2], by linarith only [hl0, hlK, hlC], by linarith only [hl0, hlK, hlC]⟩
+      · exact ⟨-w.re, by exact h1, by exact h2, by linarith only [hl0, hlK, hlC], by linarith only [hl0, hlK, hlC]⟩
       · exact ⟨bsum lam m + ylen lam m - l₀, by linarith only [hgap], by linarith only, by linarith only [hj2, h2], by linarith only [hj2]⟩
   refine ⟨⟨-x, w.im⟩, fun z hz => ?_, ?_⟩
   · rw [mem_closedBall_iff_norm]
@@ -128,7 +128,7 @@ theorem exists_unfilled_box {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : M
     linarith only [h1, h2, h3]
   · have h1 : C * Real.exp (-x + bsum lam m) ≤ δ / 24 := by
       have h2 : Real.exp (-x + bsum lam m) ≤ 1 / (24 * C / δ) := by
-        rw [one_div, ← Real.exp_log (by positivity : 0 < 24 * C / δ), ← Real.exp_neg]
+        rw [one_div, ← Real.exp_log (by exact one_pos.trans_le hCδ : 0 < 24 * C / δ), ← Real.exp_neg]
         exact Real.exp_le_exp.2 (by linarith only [hl0, hlK, hx1])
       calc C * Real.exp (-x + bsum lam m) ≤ C * (1 / (24 * C / δ)) := by gcongr
         _ = δ / 24 := by field_simp
@@ -182,13 +182,13 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
     intro R' k hk n hn
     have h1 := (Complex.re_le_norm _).trans_lt (mem_ball_iff_norm.1 hn)
     rw [Complex.sub_re] at h1
-    linarith [hc₁ n, hm2 k]
+    linarith only [hc₁ n, hm2 k, hk, h1]
   have hderiv : Tendsto (fun k => ‖deriv ((expMap lam)^[m k]) z‖) atTop atTop := by
     rw [Filter.tendsto_atTop]
     intro D
     filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop
       (8 * Real.pi * max D 1 - c₁)] with k hk
-    have h1 : 0 < 8 * Real.pi * max D 1 := mul_pos (by positivity) (by positivity)
+    have h1 : 0 < 8 * Real.pi * max D 1 := mul_pos (mul_pos Nat.ofNat_pos hpi) (by positivity)
     have h2 := le_deriv_of_disc (hm1 k) h1 (havoid _ k hk)
     exact (le_max_left D 1).trans (le_of_mul_le_mul_left h2 (by positivity))
   have hlim := tendsto_volume_compl hZ hfZ hzd hR (m := m)
@@ -198,7 +198,7 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
     ENNReal.ofReal_pos.2 (mul_pos (by positivity) (by linarith only [hq1]))
   obtain ⟨k, hk1, hk2⟩ := ((hlim.eventually (gt_mem_nhds hsmall)).and
     (tendsto_natCast_atTop_atTop.eventually_ge_atTop X)).exists
-  obtain ⟨a, ha1, ha2⟩ := hbox ((expMap lam)^[m k] z) (by linarith [hm2 k])
+  obtain ⟨a, ha1, ha2⟩ := hbox ((expMap lam)^[m k] z) (by linarith only [hm2 k, hk2])
   have h1 : volume (pbox a) ≤ volume (pbox a ∩ Z) + volume (Zᶜ ∩ closedBall ((expMap lam)^[m k] z) R) := by
     refine (measure_mono fun u hu => ?_).trans (measure_union_le _ _)
     by_cases huZ : u ∈ Z
@@ -208,8 +208,8 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
       + ENNReal.ofReal (2 * Real.pi * (1 - q)) :=
     h1.trans_lt (ENNReal.add_lt_add_of_le_of_lt
       (ne_top_of_le_ne_top ENNReal.ofReal_ne_top ha2) ha2 hk1)
-  rw [volume_pbox, ← ENNReal.ofReal_add (by positivity) (mul_nonneg (by positivity) (by linarith only [hq1]))] at h2
-  refine absurd h2 (not_lt.2 (ENNReal.ofReal_le_ofReal (by linarith)))
+  rw [volume_pbox, ← ENNReal.ofReal_add (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hq0) (mul_nonneg (by positivity) (sub_nonneg.2 hq1.le))] at h2
+  refine absurd h2 (not_lt.2 (ENNReal.ofReal_le_ofReal (by linarith only)))
 
 /-- Below the critical speed the singular orbit is tame from some index on. -/
 theorem exists_tame {lam : ℂ} (h : Escaping lam) {b A : ℝ}
@@ -247,7 +247,7 @@ theorem visits_of_below {lam : ℂ} (h : Escaping lam) {b : ℝ} (hb0 : 0 ≤ b)
   set c := |Real.log ‖lam‖| + |bsum lam N| + N + 2 with hc
   have hc0 : 0 ≤ c := by positivity
   obtain ⟨w₁, hw₁⟩ := eventually_atTop.1 (eventually_big (b := b) (b' := (1 + b) / 2) (A := A) (c := c)
-    hb0 (by linarith only [hb]) (by linarith only [hb]) (by linarith) hc0)
+    hb0 (by linarith only [hb]) (by linarith only [hb]) (zero_le_one.trans hA1) hc0)
   have hw₁0 : 0 ≤ max w₁ 0 := le_max_right _ _
   obtain ⟨B, hBc, hBd, hB⟩ := exists_catching_set h (tower (max w₁ 0))
     (show 0 < 2 * Real.pi * (1 / 4) by positivity)

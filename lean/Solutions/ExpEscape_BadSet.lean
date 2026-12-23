@@ -14,21 +14,21 @@ namespace ExpEscape
 theorem add_le_of_steps {β : ℕ → ℝ} (hstep : ∀ j, 1 ≤ β (j + 1) - β j) (j : ℕ) : β 0 + j ≤ β j := by
   induction j with
   | zero => simp
-  | succ j ih => push_cast; linarith [hstep j]
+  | succ j ih => push_cast; linarith only [hstep j, ih]
 
 theorem strictMono_of_steps {β : ℕ → ℝ} (hstep : ∀ j, 1 ≤ β (j + 1) - β j) : StrictMono β :=
-  strictMono_nat_of_lt_succ fun j => by linarith [hstep j]
+  strictMono_nat_of_lt_succ fun j => by linarith only [hstep j]
 
 theorem exists_piece {β : ℕ → ℝ} (hstep : ∀ j, 1 ≤ β (j + 1) - β j) {x : ℝ} (hx : β 0 ≤ x) :
     ∃ j, β j ≤ x ∧ x < β (j + 1) := by
   classical
   have h : ∃ n : ℕ, x < β n := by
     obtain ⟨n, hn⟩ := exists_nat_gt (x - β 0)
-    exact ⟨n, by linarith [add_le_of_steps hstep n]⟩
+    exact ⟨n, by linarith only [add_le_of_steps hstep n, hn]⟩
   have h0 : Nat.find h ≠ 0 := fun h1 => by
     have := Nat.find_spec h
     rw [h1] at this
-    linarith
+    linarith only [hx, this]
   obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero h0
   refine ⟨j, not_lt.1 (Nat.find_min h (by omega)), ?_⟩
   have := Nat.find_spec h
@@ -59,7 +59,7 @@ theorem exists_bad_set {β : ℕ → ℝ} {P : ℕ → Prop} {X Y C q : ℝ} {p 
   have hC0 : 0 ≤ C := (abs_nonneg _).trans hC
   have hmono := strictMono_of_steps hstep
   obtain ⟨M, hM1, hM2⟩ := exists_piece hstep (hC2.trans hX)
-  have hsY : 0 < Real.sqrt Y := Real.sqrt_pos.2 (by linarith)
+  have hsY : 0 < Real.sqrt Y := Real.sqrt_pos.2 (zero_lt_one.trans_le hY)
   set R := Real.sqrt (2 * X + 2 * C + 1) with hR
   set S1 : Set ℝ := Icc 0 C with hS1
   set S2 : Set ℝ := ⋃ j ∈ Finset.range p, Icc (β j) (β j + q) with hS2
@@ -81,36 +81,36 @@ theorem exists_bad_set {β : ℕ → ℝ} {P : ℕ → Prop} {X Y C q : ℝ} {p 
       have h1 := volume_biUnion_le ((Finset.range M).filter P) (fun j => Icc (β j) (β j + Real.sqrt Y) ∪
         Icc (β (j + 1) - Real.sqrt (β (j + 1) - β j)) (β (j + 1)))
         (fun j => 2 / Real.sqrt Y * (β (j + 1) - β j))
-        (fun j _ => mul_nonneg (by positivity) (by linarith [hstep j]))
+        (fun j _ => mul_nonneg (by positivity) (zero_le_one.trans (hstep j)))
         (fun j hj => by
           have hPj := hP j (Finset.mem_filter.1 hj).2
-          have hy0 : 0 ≤ β (j + 1) - β j := by linarith [hstep j]
+          have hy0 : 0 ≤ β (j + 1) - β j := by linarith only [hstep j, hY, hPj]
           have h2 : Real.sqrt Y ≤ Real.sqrt (β (j + 1) - β j) := Real.sqrt_le_sqrt hPj
           have h3 : Real.sqrt (β (j + 1) - β j) ≤ (β (j + 1) - β j) / Real.sqrt Y := by
             rw [le_div_iff₀ hsY]
             calc _ ≤ Real.sqrt (β (j + 1) - β j) * Real.sqrt (β (j + 1) - β j) := by gcongr
               _ = _ := Real.mul_self_sqrt hy0
           refine (volume_union_le' (a := Real.sqrt Y) (b := Real.sqrt (β (j + 1) - β j)) (by positivity)
-            (by positivity) (by rw [Real.volume_Icc, add_sub_cancel_left])
+            (Real.sqrt_nonneg _) (by rw [Real.volume_Icc, add_sub_cancel_left])
             (by rw [Real.volume_Icc, sub_sub_cancel])).trans (ENNReal.ofReal_le_ofReal ?_)
           have e : 2 / Real.sqrt Y * (β (j + 1) - β j) = 2 * ((β (j + 1) - β j) / Real.sqrt Y) := by ring
-          rw [e]; linarith)
+          rw [e]; linarith only [h2, h3])
       refine h1.trans (ENNReal.ofReal_le_ofReal ?_)
       rw [← Finset.mul_sum]
       have h2 : ∑ j ∈ (Finset.range M).filter P, (β (j + 1) - β j) ≤ β M - β 0 := by
         rw [← Finset.sum_range_sub]
         exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-          fun j _ _ => by linarith [hstep j]
+          fun j _ _ => by exact zero_le_one.trans (hstep j)
       calc 2 / Real.sqrt Y * ∑ j ∈ (Finset.range M).filter P, (β (j + 1) - β j)
-          ≤ 2 / Real.sqrt Y * (X + C) := by gcongr; linarith
+          ≤ 2 / Real.sqrt Y * (X + C) := by gcongr; linarith only [hC1, hM1, h2]
         _ = _ := by ring
     have v4 : volume S4 ≤ ENNReal.ofReal (Real.sqrt Y) := by
       rw [hS4, Real.volume_Icc, add_sub_cancel_left]
     have v5 : volume S5 ≤ ENNReal.ofReal R := by rw [hS5, Real.volume_Icc, sub_sub_cancel]
-    have hp : 0 ≤ (p : ℝ) * q := by positivity
-    have hX0 : 0 ≤ 2 * (X + C) / Real.sqrt Y := div_nonneg (by linarith) hsY.le
-    exact volume_union_le' (by positivity) (by positivity) (volume_union_le' (by positivity) (by positivity)
-      (volume_union_le' (by positivity) (by positivity) (volume_union_le' hC0 hp v1 v2) v3) v4) v5
+    have hp : 0 ≤ (p : ℝ) * q := mul_nonneg (Nat.cast_nonneg _) hq
+    have hX0 : 0 ≤ 2 * (X + C) / Real.sqrt Y := div_nonneg (by linarith only [hX, hC1, hC2]) hsY.le
+    exact volume_union_le' ((add_pos_of_nonneg_of_pos (add_nonneg (add_nonneg hC0 hp) hX0) hsY).le) (Real.sqrt_nonneg _) (volume_union_le' (add_nonneg (add_nonneg hC0 hp) hX0) (by positivity)
+      (volume_union_le' (add_nonneg hC0 hp) hX0 (volume_union_le' hC0 hp v1 v2) v3) v4) v5
   · intro x hx0 hxX hxS
     simp only [mem_union, not_or] at hxS
     obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := hxS
@@ -119,12 +119,12 @@ theorem exists_bad_set {β : ℕ → ℝ} {P : ℕ → Prop} {X Y C q : ℝ} {p 
       exact h1 ⟨hx0, not_lt.1 hcon⟩
     obtain ⟨j, hj1, hj2⟩ := exists_piece hstep (hC2.trans hxC.le)
     have hjM : j ≤ M := by
-      have : β j < β (M + 1) := by linarith
+      have : β j < β (M + 1) := by linarith only [hM2, hxX, hj1]
       exact Nat.lt_succ_iff.1 (hmono.lt_iff_lt.1 this)
     have hPj : P j := by
       by_contra hcon
       obtain ⟨h6, h7⟩ := hnP j hcon
-      exact h2 (mem_biUnion (Finset.mem_coe.2 (Finset.mem_range.2 h6)) ⟨hj1, by linarith⟩)
+      exact h2 (mem_biUnion (Finset.mem_coe.2 (Finset.mem_range.2 h6)) ⟨hj1, by linarith only [hj2, h7]⟩)
     refine ⟨j, hPj, ?_, ?_⟩
     · by_contra hcon
       push Not at hcon
@@ -140,11 +140,11 @@ theorem exists_bad_set {β : ℕ → ℝ} {P : ℕ → Prop} {X Y C q : ℝ} {p 
       · refine h5 ⟨?_, hxX⟩
         set y := β (j + 1) - β j with hy
         have hy1 : 1 ≤ y := hstep j
-        have h7 := Real.sq_sqrt (by linarith : 0 ≤ y)
+        have h7 := Real.sq_sqrt (by linarith only [hj1, hj2] : 0 ≤ y)
         have h8 : Real.sqrt y ≤ R := by
           refine Real.sqrt_le_sqrt ?_
           have h9 : β 0 ≤ β j := hmono.monotone (Nat.zero_le _)
-          nlinarith [sq_nonneg (Real.sqrt y - 1)]
-        linarith
+          nlinarith only [sq_nonneg (Real.sqrt y - 1), hC1, hxX, hcon, h7, h9]
+        linarith only [hM2, hcon, h8]
 
 end ExpEscape

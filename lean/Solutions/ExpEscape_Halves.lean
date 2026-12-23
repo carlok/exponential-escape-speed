@@ -29,7 +29,7 @@ theorem lintegral_strip_le {ρ D m : ℝ} (hρ : 0 < ρ) (hD : 7 * D ≤ ρ) {S 
         refine setLIntegral_mono' hmT fun w hw => ENNReal.ofReal_le_ofReal ?_
         have h5 : ρ / 2 ≤ ‖w - 0‖ := by linarith only [hw.1.1, hρ, hD]
         have h6 : 0 < ‖w - 0‖ := by linarith only [hρ, h5]
-        rw [inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
+        rw [inv_eq_one_div, div_le_div_iff₀ (pow_pos h6 _) (pow_pos hρ _)]
         nlinarith only [h5, hρ]
     _ ≤ ENNReal.ofReal (4 / ρ ^ 2) * volume Q := by
         rw [setLIntegral_const]; gcongr
@@ -62,7 +62,7 @@ theorem half_average {E H : Set ℂ} (hE : MeasurableSet E) (hH : MeasurableSet 
   have heρ : e * ρ ≤ 2.7182818286 * ρ := mul_le_mul_of_nonneg_right he2.le hρ0.le
   have heρ' : 2.7182818283 * ρ ≤ e * ρ := mul_le_mul_of_nonneg_right he1.le hρ0.le
   set x := D / ρ with hx
-  have hx0 : 0 < x := by positivity
+  have hx0 : 0 < x := div_pos (Nat.ofNat_pos.trans hD0) hρ0
   have hx1 : x ≤ 1 / 7 := by rw [hx, div_le_div_iff₀ hρ0 (by norm_num)]; linarith only [hu]
   have hxρ : x * ρ = D := by rw [hx]; field_simp
   set A : Set ℂ := {w | ρ ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ e * ρ} with hA
@@ -74,7 +74,7 @@ theorem half_average {E H : Set ℂ} (hE : MeasurableSet E) (hH : MeasurableSet 
   set S : Set ℂ := {w : ℂ | w.re ∈ Icc (-L) 0} with hS
   have hmS : MeasurableSet S := Complex.measurable_re measurableSet_Icc
   set c := ENNReal.ofReal (2 * Real.pi * L) with hc
-  have hc0 : c ≠ 0 := by rw [hc]; exact (ENNReal.ofReal_pos.2 (by positivity)).ne'
+  have hc0 : c ≠ 0 := by rw [hc]; exact (ENNReal.ofReal_pos.2 (mul_pos (mul_pos Nat.ofNat_pos hpi) hL)).ne'
   have hct : c ≠ ∞ := ENNReal.ofReal_ne_top
   have hmd := measurable_dens2 0
   set V' : ℂ → ℝ≥0∞ := fun a => H.indicator V a + S.indicator (fun _ => 1) a with hV'
@@ -115,7 +115,7 @@ theorem half_average {E H : Set ℂ} (hE : MeasurableSet E) (hH : MeasurableSet 
           have h3 := (abs_le.1 (hball a w hw)).1
           have ht : ρ ≤ ‖w - 0‖ := hwAB.1.1
           have ht0 : 0 < ‖w - 0‖ := by linarith only [hL, hu, hx0, hx1, ht]
-          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (pow_pos ht0 _) (pow_pos hr0 _), one_mul]
           have h4 : ‖a - 0‖ ≤ (1 + x) * ‖w - 0‖ := by
             linarith only [h3, hxρ, mul_le_mul_of_nonneg_left ht hx0.le]
           calc ‖a - 0‖ ^ 2 ≤ ((1 + x) * ‖w - 0‖) ^ 2 := by gcongr
@@ -129,7 +129,7 @@ theorem half_average {E H : Set ℂ} (hE : MeasurableSet E) (hH : MeasurableSet 
         _ = ENNReal.ofReal (1 + 3 * x) * dens2 0 a * volume (wbox L a ∩ (E ∩ H)) := by
             rw [lintegral_indicator (hE.inter hH), setLIntegral_const,
               Measure.restrict_apply (hE.inter hH), inter_comm]
-        _ ≤ ENNReal.ofReal (1 + 3 * x) * dens2 0 a * (c * V' a) := by gcongr
+        _ ≤ ENNReal.ofReal (1 + 3 * x) * dens2 0 a * (c * V' a) := mul_le_mul' le_rfl hVa
         _ = _ := by rw [mul_assoc]
     · rw [indicator_of_notMem ha, nonpos_iff_eq_zero]
       rw [setLIntegral_congr_fun (measurableSet_wbox L a) (g := fun _ => 0), lintegral_zero]
@@ -174,7 +174,7 @@ theorem half_average {E H : Set ℂ} (hE : MeasurableSet E) (hH : MeasurableSet 
     gcongr
     linarith only [h2, h3]
   have hstrip : ∫⁻ a in A' ∩ S, dens2 0 a ≤ ENNReal.ofReal (32 * x) := by
-    have h1 := lintegral_strip_le hρ0 (D := D) (by linarith only [hu]) (S := Icc (-L) 0) measurableSet_Icc
+    have h1 := lintegral_strip_le hρ0 (D := D) hu (S := Icc (-L) 0) measurableSet_Icc
       hL.le (by rw [Real.volume_Icc, zero_sub, neg_neg])
     refine le_trans h1 (ENNReal.ofReal_le_ofReal ?_)
     rw [hx]; gcongr; linarith only [hx0, hx1]
@@ -216,20 +216,20 @@ theorem half_average {E H : Set ℂ} (hE : MeasurableSet E) (hH : MeasurableSet 
           rw [mul_div_assoc, div_self hρ0.ne', mul_one, hedef, Real.log_exp, mul_one]
   have hsum3 : ENNReal.ofReal (2 * Real.pi * (2 * x)) + ENNReal.ofReal (2 * Real.pi * x)
       + ENNReal.ofReal (32 * x) ≤ ENNReal.ofReal (52 * x) := by
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
+    rw [← ENNReal.ofReal_add ((mul_pos (mul_pos Nat.ofNat_pos hpi) (mul_pos Nat.ofNat_pos hx0)).le) (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
     exact ENNReal.ofReal_le_ofReal
       (by linarith only [mul_le_mul_of_nonneg_right hpi2.le hx0.le, hx0])
   set I := ∫⁻ a in A ∩ H, dens2 0 a * V a with hI
   calc ∫⁻ w in A ∩ (E ∩ H), dens2 0 w ≤ ENNReal.ofReal (1 + 3 * x) * (I + ENNReal.ofReal (52 * x)) :=
         hfin.trans (by gcongr; exact hmain.trans (add_le_add le_rfl hsum3))
     _ = I + (ENNReal.ofReal (3 * x) * I + ENNReal.ofReal (1 + 3 * x) * ENNReal.ofReal (52 * x)) := by
-        rw [mul_add, ENNReal.ofReal_add zero_le_one (by positivity), ENNReal.ofReal_one, add_mul 1 _ I,
+        rw [mul_add, ENNReal.ofReal_add zero_le_one ((mul_pos Nat.ofNat_pos hx0).le), ENNReal.ofReal_one, add_mul 1 _ I,
           one_mul, add_assoc]
     _ ≤ I + (ENNReal.ofReal (3 * x) * ENNReal.ofReal (2 * Real.pi)
-          + ENNReal.ofReal (1 + 3 * x) * ENNReal.ofReal (52 * x)) := by gcongr
+          + ENNReal.ofReal (1 + 3 * x) * ENNReal.ofReal (52 * x)) := add_le_add le_rfl (add_le_add (mul_le_mul' le_rfl htot) le_rfl)
     _ ≤ I + ENNReal.ofReal (100 * x) := by
         gcongr
-        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+        rw [← ENNReal.ofReal_mul ((mul_pos Nat.ofNat_pos hx0).le), ← ENNReal.ofReal_mul (by positivity),
           ← ENNReal.ofReal_add (by positivity) (by positivity)]
         exact ENNReal.ofReal_le_ofReal (by
           linarith only [mul_le_mul_of_nonneg_right hpi2.le hx0.le, mul_le_mul_of_nonneg_left hx1 hx0.le, hx0])

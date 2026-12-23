@@ -158,7 +158,7 @@ theorem small_of_small {a : ℂ} {ε T S M : ℝ} (hε : 0 < ε) (hεT : ε < T)
     linarith only [Real.log_lt_log hT hTS', hT, hTS']
   set M' := max M 1 with hM'
   have hM'1 : 1 ≤ M' := le_max_right _ _
-  have hM'0 : 0 < M' := by linarith only [hM'1]
+  have hM'0 : 0 < M' := zero_lt_one.trans_le hM'1
   refine ⟨min (min 1 η) ((η / M') ^ (1 / (1 - θ))), by positivity, fun E hE hM hs u hu => ?_⟩
   set δ := min (min 1 η) ((η / M') ^ (1 / (1 - θ))) with hδ
   have hδ0 : 0 < δ := by positivity
@@ -200,10 +200,10 @@ theorem small_of_small {a : ℂ} {ε T S M : ℝ} (hε : 0 < ε) (hεT : ε < T)
       _ ≤ ((η / M') ^ (1 / (1 - θ))) ^ (1 - θ) * M' := by
           rw [Real.rpow_one]
           have h6 : δ ≤ (η / M') ^ (1 / (1 - θ)) := min_le_right _ _
-          have h7 : 0 ≤ 1 - θ := by linarith only [hθ1]
+          have h7 : 0 ≤ 1 - θ := sub_nonneg.2 hθ1.le
           gcongr
       _ = η := by
-          rw [← Real.rpow_mul (by positivity), one_div, inv_mul_cancel₀ (by linarith only [hθ1]),
+          rw [← Real.rpow_mul ((div_pos hη hM'0).le), one_div, inv_mul_cancel₀ (by linarith only [hθ1]),
             Real.rpow_one]
           field_simp
   · refine ⟨fun w hw => (hdiff w ?_).differentiableWithinAt, fun w hw => ?_⟩

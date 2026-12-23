@@ -33,8 +33,8 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       |hder (tower (s + k) * v + l) * ((hder (tower (s + k)))⁻¹ * v) - 1| ≤ 1 / (100 * x ^ 2) := by
   filter_upwards [eventually_ge_atTop 4, pow_le_tower 2 4 4000, pow_le_tower 1 4 (1000 * (|l| + 1))]
     with x hx e1 e2 s hs v hv1 hv2
-  have hx0 : 0 < x := by linarith only [hx]
-  have hx2 : 0 < x ^ 2 := by positivity
+  have hx0 : 0 < x := zero_lt_four.trans_le hx
+  have hx2 : 0 < x ^ 2 := pow_pos hx0 _
   have hx16 : 16 ≤ x ^ 2 := by nlinarith only [hx]
   have hx4 : x ^ 4 = x ^ 2 * x ^ 2 := by ring
   push_cast at e1 e2
@@ -53,7 +53,7 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
   have hl2 := le_abs_self l
   set z := x ^ 2 with hz
   rw [hx4] at hσ1 hT1
-  have hv0 : 0 < v := lt_of_lt_of_le (by positivity) hv1
+  have hv0 : 0 < v := lt_of_lt_of_le (div_pos one_pos hx2) hv1
   have hTv : T / z ≤ T * v := by
     rw [div_eq_mul_one_div]; exact mul_le_mul_of_nonneg_left hv1 hT0.le
   have hTz : 1000 * (|l| + 1) * z ≤ T / z := by
@@ -62,7 +62,7 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
   have hw1 : T / z / 2 ≤ w := by
     have : |l| * z ≤ T / z / 2 := by nlinarith only [hTz, hl0, hx2]
     linarith only [hw, hTv, this, hlz, hl1]
-  have hw0 : 0 < w := lt_of_lt_of_le (by positivity) hw1
+  have hw0 : 0 < w := lt_of_lt_of_le (div_pos (div_pos hT0 hx2) Nat.ofNat_pos) hw1
   have hw1' : 500 * z ≤ w := by nlinarith only [hw1, hTz, mul_nonneg hl0 hx2.le]
   have hw2 : w ≤ 4 * T := by
     have h1 : T * v ≤ T * 3 := mul_le_mul_of_nonneg_left hv2 hT0.le
@@ -71,7 +71,7 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       linarith only [this, hT1, hl0]
     linarith only [hw, h1, h2, hl2]
   have hwone : 1 ≤ w := by linarith only [hl0, hl1, hx16, hTv, hTz, hlz]
-  have hσ0 : 0 < σ := lt_of_lt_of_le (by positivity) hσ1
+  have hσ0 : 0 < σ := lt_of_lt_of_le (mul_pos Nat.ofNat_pos (mul_pos hx2 hx2)) hσ1
   -- logarithms
   have hlogT : Real.log T = σ := by rw [hTσ, Real.log_exp]
   set q := Real.log w with hq
@@ -82,7 +82,7 @@ theorem shift_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
     linarith only [h1, h2, hx16]
   have hq2 : σ - q ≤ 2 * z := by
     have h1 : Real.log (T / (2 * z)) ≤ q :=
-      Real.log_le_log (by positivity) (by rw [mul_comm, ← div_div]; exact hw1)
+      Real.log_le_log (div_pos hT0 (mul_pos Nat.ofNat_pos hx2)) (by rw [mul_comm, ← div_div]; exact hw1)
     rw [Real.log_div hT0.ne' (by positivity), hlogT] at h1
     have h2 := Real.log_le_sub_one_of_pos (by positivity : 0 < 2 * z)
     linarith only [h1, h2]
@@ -187,7 +187,7 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       ∀ v, 1 / x ^ 2 ≤ v → v ≤ 3 →
         ∫ s in x..x + c, frac E (tower (s + k) * v + l) ≤ (β + 1 / x ^ 2) * c := by
   filter_upwards [shift_map l hk1, eventually_ge_atTop 4] with x hx hx4 E hE c β hc hβ hwin v hv1 hv2
-  have hx0 : 0 < x := by linarith only [hx4]
+  have hx0 : 0 < x := zero_lt_four.trans_le hx4
   set ε := 1 / (100 * x ^ 2) with hε
   have hε0 : 0 < ε := by positivity
   have hε1 : ε ≤ 1 / 100 := by
@@ -208,7 +208,7 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
       Continuous.inv₀ (by fun_prop) fun s => (hder_pos _).ne'
     exact (h2.comp (((h1.comp (continuous_id.add continuous_const)).mul continuous_const).add
       continuous_const)).mul (h3.mul continuous_const)
-  have hcle : x ≤ x + c := by linarith only [hc]
+  have hcle : x ≤ x + c := le_add_of_nonneg_right hc.le
   have huI : uIcc x (x + c) = Icc x (x + c) := uIcc_of_le hcle
   have hy1 : ∀ s ∈ Icc x (x + c), 1 - ε ≤ y' s ∧ y' s ≤ 1 + ε := by
     intro s hs
@@ -233,7 +233,7 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
     rw [intervalIntegral.integral_const, add_sub_cancel_left, smul_eq_mul] at this
     linarith only [this]
   set c' := y (x + c) - y x with hc'
-  have hεc : 0 < ε * c := by positivity
+  have hεc : 0 < ε * c := mul_pos hε0 hc
   have hεc1 : ε * c ≤ 1 / 100 * c := mul_le_mul_of_nonneg_right hε1 hc.le
   have hc'0 : 0 < c' := by linarith only [hlen1, hεc1, hc]
   have hw1 : ∫ s in y x..y x + c', gh E s ≤ β * c' := by
@@ -307,12 +307,12 @@ theorem window_mean (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop
         + {ω | v ω < 1 / x ^ 2}.indicator (fun _ => ENNReal.ofReal c) ω) ∂μ := by
         refine lintegral_mono fun ω => ?_
         have hcω : Continuous fun s : ℝ => frac E (tower (s + k) * v ω + l) := by fun_prop
-        rw [lintegral_Icc_ofReal hcω (fun _ => frac_nonneg _ _) (by linarith only [hc])]
+        rw [lintegral_Icc_ofReal hcω (fun _ => frac_nonneg _ _) (le_add_of_nonneg_right hc.le)]
         rcases lt_or_ge (v ω) (1 / x ^ 2) with h | h
         · rw [indicator_of_mem (show ω ∈ {ω | v ω < 1 / x ^ 2} from h)]
           refine le_trans (ENNReal.ofReal_le_ofReal ?_) (self_le_add_left _ _)
           have h1 : ∫ s in x..x + c, frac E (tower (s + k) * v ω + l) ≤ ∫ _ in x..x + c, (1 : ℝ) :=
-            intervalIntegral.integral_mono_on (by linarith only [hc]) (hcω.intervalIntegrable _ _)
+            intervalIntegral.integral_mono_on (le_add_of_nonneg_right hc.le) (hcω.intervalIntegrable _ _)
               (continuous_const.intervalIntegrable _ _) fun _ _ => frac_le_one _ _
           simpa using h1
         · rw [indicator_of_notMem (by simpa using h), add_zero]
@@ -377,13 +377,13 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
     positivity
   · exact ((Real.summable_one_div_nat_pow.2 one_lt_two).mul_left 40).add
       (herrs.add ((summable_nat_add_iff 1).2 herrs))
-  filter_upwards [window_mean l (k := 1) (by norm_num), window_mean l (k := -del) (by linarith),
+  filter_upwards [window_mean l (k := 1) (by norm_num), window_mean l (k := -del) (by linarith only [h2]),
     eventually_ge_atTop 4, eventually_ge_atTop (height (max U 0))]
     with x hxR hxL hx4 hxU E hE hinv c βR βL hc hc1 hβR hβL hwR hwL
-  have hx0 : 0 < x := by linarith only [hx4]
+  have hx0 : 0 < x := zero_lt_four.trans_le hx4
   set k := ⌊x⌋₊ with hk
   set z := 1 / x ^ 2 with hz
-  have hz0 : 0 < z := by positivity
+  have hz0 : 0 < z := div_pos one_pos (pow_pos hx0 _)
   have hz1 : z ≤ 1 := by
     rw [hz]; exact (one_div_le_one_div_of_le one_pos (by nlinarith only [hx4])).trans (by norm_num)
   have hzk : z ≤ 1 / (k : ℝ) ^ 2 := by
@@ -447,7 +447,7 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
     have h5 : ∫⁻ ζ in rbox, ENNReal.ofReal (frac E (tower (s + 1) * (Complex.exp ζ).re + l)) = R s := by
       refine setLIntegral_congr_fun measurableSet_rbox fun ζ hζ => ?_
       have h6 : (Complex.exp ζ).re ≤ 3 :=
-        (Complex.re_le_norm _).trans ((rbox_norm hζ).2.trans (by linarith only [Real.exp_one_lt_three]))
+        (Complex.re_le_norm _).trans ((rbox_norm hζ).2.trans Real.exp_one_lt_three.le)
       simp only [hvR, min_eq_right h6]
     have h6 : ENNReal.ofReal (favg E l (tower (s + -del))) = Lf s := by
       unfold favg
@@ -467,17 +467,17 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
     rw [h5] at h3
     refine h3.trans (add_le_add le_rfl ?_)
     rw [← h6, ← ENNReal.ofReal_mul hpi.le, ← ENNReal.ofReal_add
-      (mul_nonneg hpi.le (favg_nonneg _ _)) (by positivity)]
+      (mul_nonneg hpi.le (favg_nonneg _ _)) (mul_nonneg hpi.le hη0)]
     refine ENNReal.ofReal_le_ofReal ?_
     linarith only [mul_le_mul_of_nonneg_left h7 hpi.le]
   have hcg := continuous_gh hE
   set F := ∫ s in x..x + c, gh E s with hF
-  have hF0 : 0 ≤ F := window_nonneg E (by linarith only [hc])
+  have hF0 : 0 ≤ F := window_nonneg E (le_add_of_nonneg_right hc.le)
   have hmain : ENNReal.ofReal (2 * Real.pi * F) ≤ ENNReal.ofReal
       ((βR + z) * c * Real.pi + c * (32 * z) + (Real.pi * ((βL + z) * c * 1 + c * z) + Real.pi * η * c)) := by
     calc ENNReal.ofReal (2 * Real.pi * F) = ∫⁻ s in Icc x (x + c), ENNReal.ofReal (2 * Real.pi * gh E s) := by
           rw [lintegral_Icc_ofReal (by fun_prop) (fun s => mul_nonneg (by positivity) (gh_nonneg _ _))
-            (by linarith only [hc]), intervalIntegral.integral_const_mul]
+            (le_add_of_nonneg_right hc.le), intervalIntegral.integral_const_mul]
       _ ≤ ∫⁻ s in Icc x (x + c), (R s + (ENNReal.ofReal Real.pi * Lf s + ENNReal.ofReal (Real.pi * η))) :=
           setLIntegral_mono' measurableSet_Icc hpt
       _ = (∫⁻ s in Icc x (x + c), R s) + (ENNReal.ofReal Real.pi * (∫⁻ s in Icc x (x + c), Lf s)
@@ -489,20 +489,20 @@ theorem window_step {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
           + (ENNReal.ofReal Real.pi * (ENNReal.ofReal ((βL + z) * c) * ENNReal.ofReal 1
               + ENNReal.ofReal c * ENNReal.ofReal z) + ENNReal.ofReal (Real.pi * η) * ENNReal.ofReal c) := by
           gcongr
-          · exact hR.trans (by gcongr)
-          · exact hLm.trans (by gcongr)
+          · exact hR.trans (add_le_add (mul_le_mul' le_rfl hR1) (mul_le_mul' le_rfl hR2))
+          · exact hLm.trans (add_le_add (mul_le_mul' le_rfl hL1) (mul_le_mul' le_rfl hL2))
       _ = _ := by
-          rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hc.le, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_mul hc.le, ← ENNReal.ofReal_mul (by positivity),
-            ← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
-            ← ENNReal.ofReal_mul hpi.le, ← ENNReal.ofReal_add (by positivity) (by positivity),
-            ← ENNReal.ofReal_add (by positivity) (by positivity)]
-  have hreal := (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hmain
-  have hzc : 0 ≤ z * c := by positivity
-  have hηc : 0 ≤ η * c := by positivity
+          rw [← ENNReal.ofReal_mul ((mul_pos (add_pos_of_nonneg_of_pos hβR hz0) hc).le), ← ENNReal.ofReal_mul hc.le, ← ENNReal.ofReal_mul ((mul_pos (add_pos_of_nonneg_of_pos hβL hz0) hc).le),
+            ← ENNReal.ofReal_mul hc.le, ← ENNReal.ofReal_mul (mul_nonneg hpi.le hη0),
+            ← ENNReal.ofReal_add ((mul_pos (mul_pos (add_pos_of_nonneg_of_pos hβR hz0) hc) hpi).le) ((mul_pos hc (mul_pos Nat.ofNat_pos hz0)).le), ← ENNReal.ofReal_add ((mul_pos (mul_pos (add_pos_of_nonneg_of_pos hβL hz0) hc) one_pos).le) ((mul_pos hc hz0).le),
+            ← ENNReal.ofReal_mul hpi.le, ← ENNReal.ofReal_add ((mul_pos hpi (add_pos (mul_pos (mul_pos (add_pos_of_nonneg_of_pos hβL hz0) hc) one_pos) (mul_pos hc hz0))).le) (mul_nonneg (mul_nonneg hpi.le hη0) hc.le),
+            ← ENNReal.ofReal_add ((add_pos (mul_pos (mul_pos (add_pos_of_nonneg_of_pos hβR hz0) hc) hpi) (mul_pos hc (mul_pos Nat.ofNat_pos hz0))).le) ((add_pos_of_pos_of_nonneg (mul_pos hpi (add_pos (mul_pos (mul_pos (add_pos_of_nonneg_of_pos hβL hz0) hc) one_pos) (mul_pos hc hz0))) (mul_nonneg (mul_nonneg hpi.le hη0) hc.le)).le)]
+  have hreal := (ENNReal.ofReal_le_ofReal_iff ((add_pos (add_pos (mul_pos (mul_pos (add_pos_of_nonneg_of_pos hβR hz0) hc) hpi) (mul_pos hc (mul_pos Nat.ofNat_pos hz0))) (add_pos_of_pos_of_nonneg (mul_pos hpi (add_pos (mul_pos (mul_pos (add_pos_of_nonneg_of_pos hβL hz0) hc) one_pos) (mul_pos hc hz0))) (mul_nonneg (mul_nonneg hpi.le hη0) hc.le))).le)).1 hmain
+  have hzc : 0 ≤ z * c := (mul_pos hz0 hc).le
+  have hηc : 0 ≤ η * c := mul_nonneg hη0 hc.le
   have h3 : 3 * (z * c) ≤ Real.pi * (z * c) := mul_le_mul_of_nonneg_right hpi3.le hzc
   have h4 : Real.pi * F ≤ Real.pi * (((βR + βL) / 2 + (40 * z + η)) * c) := by
-    have h5 : 0 ≤ Real.pi * (η * c) := by positivity
+    have h5 : 0 ≤ Real.pi * (η * c) := mul_nonneg hpi.le hηc
     linarith only [hreal, h3, h5, hzc]
   have h5 := le_of_mul_le_mul_left h4 hpi
   refine h5.trans (mul_le_mul_of_nonneg_right ?_ hc.le)

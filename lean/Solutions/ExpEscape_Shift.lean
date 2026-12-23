@@ -37,10 +37,10 @@ theorem exists_exp_eq (y : ℝ) {w : ℂ} (hw : w ≠ 0) :
   · rw [Complex.exp_periodic.int_mul n, Complex.exp_log hw]
   · have := hn.1
     simp at this ⊢
-    linarith only [this]
+    exact this
   · have := hn.2
     simp at this ⊢
-    linarith only [this]
+    exact this
   · simp [Complex.log_re]
 
 /-- From an annulus centred at `0` to a box. -/
@@ -78,7 +78,7 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
   have hpi := Real.pi_pos
   set e := Real.exp 1 with hedef
   set x := ‖s‖ / ρ with hx
-  have hx0 : 0 ≤ x := by positivity
+  have hx0 : 0 ≤ x := div_nonneg (norm_nonneg _) hρ0.le
   have hx1 : x ≤ 1 / 8 := by rw [hx, div_le_div_iff₀ hρ0 (by norm_num)]; linarith only [hs]
   have hxρ : x * ρ = ‖s‖ := by rw [hx]; field_simp
   have heρ' : 2.7182818283 * ρ ≤ e * ρ := mul_le_mul_of_nonneg_right he1.le hρ0.le
@@ -107,14 +107,14 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
         ≤ ∫⁻ w in A ∩ (A₀ ∩ Z), ENNReal.ofReal (1 + 3 * x) * dens2 0 w := by
           refine setLIntegral_mono' ((measurableSet_annulus s _ _).inter (hmA₀.inter hZ))
             fun w hw => ?_
-          rw [dens2, dens2, ← ENNReal.ofReal_mul (by positivity)]
+          rw [dens2, dens2, ← ENNReal.ofReal_mul ((add_pos_of_pos_of_nonneg one_pos (mul_nonneg Nat.ofNat_pos.le hx0)).le)]
           refine ENNReal.ofReal_le_ofReal ?_
           have ht : ρ ≤ ‖w - s‖ := hw.1.1
-          have ht0 : 0 < ‖w - s‖ := by linarith only [hρ0, ht]
+          have ht0 : 0 < ‖w - s‖ := hρ0.trans_le ht
           have h0 : 0 < ‖w - 0‖ := hρ0.trans_le hw.2.1.1
           have h1 := abs_le.1 (abs_norm_sub_norm_le w (w - s))
           rw [sub_sub_cancel] at h1
-          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
+          rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (pow_pos ht0 _) (pow_pos h0 _), one_mul]
           have h4 : ‖w - 0‖ ≤ (1 + x) * ‖w - s‖ := by 
             rw [sub_zero]; linarith only [h1.2, hxρ, mul_le_mul_of_nonneg_left ht hx0]
           calc ‖w - 0‖ ^ 2 ≤ ((1 + x) * ‖w - s‖) ^ 2 := by gcongr
@@ -125,10 +125,10 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
           lintegral_const_mul _ (measurable_dens2 0)
       _ ≤ _ := by gcongr; exact lintegral_le_volume_exp_preimage hZ a
   have t2 : ∫⁻ w in A₁, dens2 s w ≤ ENNReal.ofReal (2 * Real.pi * x) := by
-    refine (lintegral_annulus_le s hρ0 (le_add_of_nonneg_right (by positivity))).trans (ENNReal.ofReal_le_ofReal ?_)
+    refine (lintegral_annulus_le s hρ0 (le_add_of_nonneg_right (mul_nonneg hx0 hρ0.le))).trans (ENNReal.ofReal_le_ofReal ?_)
     have h1 : (ρ + x * ρ) / ρ = 1 + x := by field_simp
     rw [h1]
-    have := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + x)
+    have := Real.log_le_sub_one_of_pos (by exact add_pos_of_pos_of_nonneg one_pos hx0 : 0 < 1 + x)
     gcongr
     linarith only [this]
   have t3 : ∫⁻ w in A₂, dens2 s w ≤ ENNReal.ofReal (2 * Real.pi * (2 * x)) := by
@@ -155,13 +155,13 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
     _ = volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z})
         + (ENNReal.ofReal (3 * x) * volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z})
           + (ENNReal.ofReal (2 * Real.pi * x) + ENNReal.ofReal (2 * Real.pi * (2 * x)))) := by
-        rw [ENNReal.ofReal_add zero_le_one (by positivity), ENNReal.ofReal_one, add_mul, one_mul, add_assoc]
+        rw [ENNReal.ofReal_add zero_le_one (mul_nonneg Nat.ofNat_pos.le hx0), ENNReal.ofReal_one, add_mul, one_mul, add_assoc]
     _ ≤ volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z})
         + (ENNReal.ofReal (3 * x) * ENNReal.ofReal (2 * Real.pi)
-          + (ENNReal.ofReal (2 * Real.pi * x) + ENNReal.ofReal (2 * Real.pi * (2 * x)))) := by gcongr
+          + (ENNReal.ofReal (2 * Real.pi * x) + ENNReal.ofReal (2 * Real.pi * (2 * x)))) := add_le_add le_rfl (add_le_add (mul_le_mul' le_rfl hE) le_rfl)
     _ ≤ _ := by
-        rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity),
-          ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        rw [← ENNReal.ofReal_mul (mul_nonneg Nat.ofNat_pos.le hx0), ← ENNReal.ofReal_add (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hx0) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (mul_nonneg Nat.ofNat_pos.le hx0)),
+          ← ENNReal.ofReal_add (mul_nonneg (mul_nonneg Nat.ofNat_pos.le hx0) (mul_pos Nat.ofNat_pos hpi).le) (add_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hx0) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (mul_nonneg Nat.ofNat_pos.le hx0)))]
         gcongr
         nlinarith only [mul_nonneg hpi.le hx0, hpi, hx0]
 
@@ -173,11 +173,11 @@ theorem sum_min_le (N : ℕ) : ∀ K : ℝ, 0 ≤ K →
   | zero =>
     intro K hK
     rw [Finset.range_zero, Finset.sum_empty]
-    exact mul_nonneg (by norm_num) (Real.log_nonneg (le_add_of_nonneg_right (by positivity)))
+    exact mul_nonneg (by norm_num) (Real.log_nonneg (le_add_of_nonneg_right (mul_nonneg (Real.exp_pos _).le hK)))
   | succ N ih =>
     intro K hK
     have h0 : 0 < Real.exp 1 := Real.exp_pos 1
-    have h1 := ih (K * Real.exp (-1)) (by positivity)
+    have h1 := ih (K * Real.exp (-1)) (mul_nonneg hK (Real.exp_pos _).le)
     have h2 : Real.exp 1 * (K * Real.exp (-1)) = K := by
       rw [mul_left_comm, ← Real.exp_add]; simp
     rw [h2] at h1
@@ -193,14 +193,14 @@ theorem sum_min_le (N : ℕ) : ∀ K : ℝ, 0 ≤ K →
     rw [h4]
     -- one step
     have h5 : min 1 K ≤ 3 * (Real.log (1 + Real.exp 1 * K) - Real.log (1 + K)) := by
-      rw [← Real.log_div (by positivity) (by positivity)]
+      rw [← Real.log_div ((add_pos_of_pos_of_nonneg one_pos (mul_nonneg h0.le hK)).ne') ((add_pos_of_pos_of_nonneg one_pos hK).ne')]
       set q := (1 + Real.exp 1 * K) / (1 + K) with hq
       have hq0 : 0 < q := by positivity
       have h6 := Real.one_sub_inv_le_log_of_pos hq0
       have h7 : 1 - q⁻¹ = (Real.exp 1 - 1) * K / (1 + Real.exp 1 * K) := by
         rw [hq, inv_div]; field_simp; ring
       have h8 : min 1 K ≤ 3 * ((Real.exp 1 - 1) * K / (1 + Real.exp 1 * K)) := by
-        rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+        rw [← mul_div_assoc, le_div_iff₀ (add_pos_of_pos_of_nonneg one_pos (mul_nonneg h0.le hK))]
         rcases le_total 1 K with h | h
         · rw [min_eq_left h]; linarith only [h, mul_le_mul_of_nonneg_right he1.le hK]
         · rw [min_eq_right h]

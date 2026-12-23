@@ -23,7 +23,7 @@ theorem strip_le (A : Set ℂ) (α β t : ℝ) {N : ℕ} (hN : 1 ≤ N) (hw : β
     volume (strip α β t ∩ A) ≤ ∑ j ∈ Finset.range N, volume (pbox (⟨α + j, t⟩ : ℂ) ∩ A) := by
   refine (measure_mono ?_).trans (measure_biUnion_finset_le _ _)
   rintro z ⟨⟨⟨h1, h2⟩, h3, h4⟩, hzA⟩
-  have h0 : 0 ≤ z.re - α := by linarith only [h1]
+  have h0 : 0 ≤ z.re - α := sub_nonneg.2 h1
   have h5 := Nat.floor_le h0
   have h6 := Nat.lt_floor_add_one (z.re - α)
   simp only [mem_iUnion, Finset.mem_range, exists_prop]
@@ -89,7 +89,7 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   -- the consequences of `q₁ < 1` and `q₂ < 1`
   have hej : 0 < Real.exp (j : ℝ) := Real.exp_pos _
   have h1 : 1 + 8 * (|s.re| + 7) ≤ ‖lam‖ * Real.exp (j : ℝ) := by
-    rw [hq₁, Real.exp_neg, ← div_eq_mul_inv, div_div, div_lt_one (by positivity)] at hc1
+    rw [hq₁, Real.exp_neg, ← div_eq_mul_inv, div_div, div_lt_one (mul_pos hlam0 hej)] at hc1
     exact hc1.le
   have hare : a.re = -bsum lam (m + 1) + j := rfl
   have hy : bsum lam (m + 1) = bsum lam m + ylen lam m := bsum_succ lam m
@@ -97,7 +97,7 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   have h2 : 6 * (C * Real.exp (a.re + bsum lam m)) ≤ q₂ := by
     rw [hey, hq₂, ← mul_assoc]
     gcongr
-    linarith only [hlam0]
+    exact le_add_of_nonneg_right hlam0.le
   have h3 : ‖lam‖ * Real.exp (j : ℝ) ≤ ‖s‖ := by
     have h4 : ‖lam‖ * Real.exp (j - ylen lam m) ≤ 1 := by
       refine le_trans ?_ hc2.le
@@ -121,7 +121,7 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
     rw [h5, expMap, expMap, Complex.exp_periodic.int_mul k]
   have hsub : volume (pbox a ∩ Z) ≤ volume (pbox a ∩ {z | (expMap lam)^[m + 2] z ∈ Z}) :=
     measure_mono (inter_subset_inter_right _ fun z hz => iterate_mem hfZ (m + 2) z hz)
-  refine hsub.trans (((hland m a Z (p + q₁) hZ (by linarith only [hp, hq₁0]) hc3.le (by linarith only [hc2, h2]) fun a' ha' => ?_).1).trans
+  refine hsub.trans (((hland m a Z (p + q₁) hZ (add_nonneg hp hq₁0) hc3.le (by linarith only [hc2, h2]) fun a' ha' => ?_).1).trans
     (ENNReal.ofReal_le_ofReal (by gcongr)))
   have ha're : a'.re = j + Real.log ‖lam‖ := by rw [ha', hare]; ring
   have hea' : Real.exp a'.re = ‖lam‖ * Real.exp (j : ℝ) := by
@@ -132,7 +132,7 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   rw [hsets]
   refine (shift_box hZ (by rw [hea']; linarith only [h1, hs'n])).trans ?_
   refine (add_le_add_left (hE a' h6 (by rw [hea']; exact h3)) _).trans ?_
-  rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
+  rw [← ENNReal.ofReal_add (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hp) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (mul_nonneg Nat.ofNat_pos.le (div_nonneg (norm_nonneg _) (Real.exp_pos _).le)))]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [← mul_add]
   gcongr
@@ -155,9 +155,9 @@ theorem cell_le {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland :
   have hlam0 : 0 < ‖lam‖ := norm_pos_iff.2 h.1
   set y := ylen lam m with hydef
   set N := ⌈y⌉₊ with hN
-  have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 (by linarith only [hy])).ne'
+  have hN1 : 1 ≤ N := Nat.one_le_iff_ne_zero.2 (Nat.ceil_pos.2 (zero_lt_one.trans_le hy)).ne'
   have hNy : y ≤ N := Nat.le_ceil y
-  have hNy' : (N : ℝ) < y + 1 := Nat.ceil_lt_add_one (by linarith only [hy])
+  have hNy' : (N : ℝ) < y + 1 := Nat.ceil_lt_add_one (zero_le_one.trans hy)
   have hb : bsum lam (m + 1) = bsum lam m + y := bsum_succ lam m
   set K₁ := (1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖ with hK₁
   set K₂ := 6 * C + ‖lam‖ with hK₂
@@ -167,9 +167,9 @@ theorem cell_le {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland :
   refine (Finset.sum_le_sum fun j _ => unit_left h hC hland hZ hfZ hper hp hE j t).trans ?_
   have hterm : ∀ j : ℕ, 0 ≤ 2 * Real.pi * (p + min 1 (K₁ * Real.exp (-(j : ℝ)))
       + min 1 (K₂ * Real.exp (j - y))) := fun j => by
-    have h1 : 0 ≤ min 1 (K₁ * Real.exp (-(j : ℝ))) := le_min zero_le_one (by positivity)
-    have h2 : 0 ≤ min 1 (K₂ * Real.exp (j - y)) := le_min zero_le_one (by positivity)
-    positivity
+    have h1 : 0 ≤ min 1 (K₁ * Real.exp (-(j : ℝ))) := le_min zero_le_one (mul_nonneg hK₁0 (Real.exp_pos _).le)
+    have h2 : 0 ≤ min 1 (K₂ * Real.exp (j - y)) := le_min zero_le_one (mul_nonneg hK₂0 (Real.exp_pos _).le)
+    exact mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (add_nonneg (add_nonneg hp h1) h2)
   rw [← ENNReal.ofReal_sum_of_nonneg fun j _ => hterm j]
   refine ENNReal.ofReal_le_ofReal ?_
   rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const,
@@ -199,7 +199,7 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
   set c := (65 + 8 * |Real.log ‖lam‖|) / ‖lam‖ with hc
   have hc0 : 0 ≤ c := by positivity
   have hl1 : 0 ≤ Real.log (1 + Real.exp 1 * c) :=
-    Real.log_nonneg (le_add_of_nonneg_right (by positivity))
+    Real.log_nonneg (le_add_of_nonneg_right (mul_nonneg he.le hc0))
   have hl2 : 0 ≤ Real.log (1 + Real.exp 1 * (6 * C + ‖lam‖)) :=
     Real.log_nonneg (le_add_of_nonneg_right (by positivity))
   refine ⟨9 + 3 * Real.log (1 + Real.exp 1 * c) + 3 * Real.log (1 + Real.exp 1 * (6 * C + ‖lam‖)),
@@ -214,7 +214,7 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
     gcongr
     have h2 : |(orb lam (m + 1)).re| ≤ y + |Real.log ‖lam‖| := by
       rw [hre]; refine (abs_sub _ _).trans ?_
-      rw [abs_of_nonneg (by linarith only [hy] : 0 ≤ y)]
+      rw [abs_of_nonneg (by exact zero_le_one.trans hy : 0 ≤ y)]
     linarith only [h2, hy, mul_le_mul_of_nonneg_left hy (abs_nonneg (Real.log ‖lam‖))]
   have h3 : Real.log (1 + Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖))
       ≤ Real.log (1 + Real.exp 1 * c) + 2 * Real.sqrt y := by
@@ -223,12 +223,12 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
           have : Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖) ≤ Real.exp 1 * (c * y) := by
             gcongr
           linarith only [this, hy]
-      _ = Real.log (1 + Real.exp 1 * c) + Real.log y := Real.log_mul (by positivity) (by linarith only [hy])
+      _ = Real.log (1 + Real.exp 1 * c) + Real.log y := Real.log_mul ((add_pos_of_pos_of_nonneg one_pos (mul_nonneg he.le hc0)).ne') (by linarith only [hy])
       _ ≤ _ := by
           gcongr
           have h4 : Real.log y = 2 * Real.log (Real.sqrt y) := by
-            rw [Real.log_sqrt (by linarith only [hy])]; ring
-          have h5 := Real.log_le_sub_one_of_pos (by linarith only [hsy] : 0 < Real.sqrt y)
+            rw [Real.log_sqrt (zero_le_one.trans hy)]; ring
+          have h5 := Real.log_le_sub_one_of_pos (by exact zero_lt_one.trans_le hsy : 0 < Real.sqrt y)
           linarith only [h4, h5]
   linarith only [h3, hp, hsy, mul_nonneg hl1 (sub_nonneg.2 hsy), mul_nonneg hl2 (sub_nonneg.2 hsy)]
 
@@ -285,7 +285,7 @@ theorem strips_le {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hla
       Real.log_nonneg (le_add_of_nonneg_right (by positivity))
     have hy1 := hy (n + k) (by omega)
     have h9 : 0 ≤ (bsum lam (n + k) - bsum lam n) * pL := mul_nonneg (by linarith only [h8]) hpL
-    rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← mul_add]
+    rw [← ENNReal.ofReal_add (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (add_nonneg (mul_nonneg (one_pos.trans_le hy1).le h1) (add_nonneg (add_nonneg h1 (mul_nonneg Nat.ofNat_pos.le hl1)) (mul_nonneg Nat.ofNat_pos.le hl2)))) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le (add_nonneg h9 (mul_nonneg hA0 (Real.sqrt_pos.2 (one_pos.trans_le hy1)).le))), ← mul_add]
     refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left ?_ (by positivity))
     rw [h7]
     linarith only [h3, h6]
@@ -317,7 +317,7 @@ theorem wide_left {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hla
   have hmono := strictMono_of_steps hstep
   obtain ⟨i, hi1, hi2⟩ := exists_piece hstep (x := -a.re - L) (by simpa [hβ] using ha)
   obtain ⟨q, hq1, hq2⟩ := exists_piece hstep (x := -a.re) (by simp only [hβ, add_zero]; linarith only [hL, ha])
-  have hiq : i < q + 1 := hmono.lt_iff_lt.1 (by linarith)
+  have hiq : i < q + 1 := hmono.lt_iff_lt.1 (by linarith only [hL, hi1, hq2])
   have hle : ∀ m, m ≤ q → β m ≤ -a.re := fun m hm => (hmono.monotone hm).trans hq1
   have hsub : wbox L a ⊆ strip (-β (q + 1)) (-β i) a.im := by
     rintro z ⟨⟨h1, h2⟩, h3⟩

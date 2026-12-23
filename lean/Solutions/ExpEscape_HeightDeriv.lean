@@ -80,12 +80,12 @@ theorem hder_log {x : ℝ} (hx : 1 ≤ x) : hder x = hder (Real.log x) / x := by
 theorem hder_pos : ∀ x, 0 < hder x := by
   refine log_induction (fun x hx => by rw [hder_of_le hx]; exact one_pos) fun x hx ih => ?_
   rw [hder_log hx.le]
-  exact div_pos ih (by linarith only [hx])
+  exact div_pos ih (zero_lt_one.trans hx)
 
 theorem hder_le_one : ∀ x, hder x ≤ 1 := by
   refine log_induction (fun x hx => (hder_of_le hx).le) fun x hx ih => ?_
-  rw [hder_log hx.le, div_le_one (by linarith only [hx])]
-  linarith only [hx, ih]
+  rw [hder_log hx.le, div_le_one (zero_lt_one.trans hx)]
+  exact (ih.trans_lt hx).le
 
 theorem hder_antitone : Antitone hder := by
   have key : ∀ x, ∀ y ≤ x, hder x ≤ hder y := by
@@ -94,7 +94,7 @@ theorem hder_antitone : Antitone hder := by
     · rcases le_total y 1 with h | h
       · rw [hder_of_le h]; exact hder_le_one x
       · rw [hder_log hx.le, hder_log h]
-        have h1 := ih (Real.log y) (Real.log_le_log (by linarith only [h]) hy)
+        have h1 := ih (Real.log y) (Real.log_le_log (zero_lt_one.trans_le h) hy)
         have h2 := hder_pos (Real.log y)
         gcongr
   exact fun y x hy => key x y hy
@@ -139,7 +139,7 @@ theorem hder_le_exp_mul : ∀ x, ∀ y, 0 ≤ y → y ≤ x → hder y ≤ Real.
       · rw [hder_of_le h, max_eq_left h, div_one]
       · rw [hder_log h, max_eq_right h, hder_of_le]
         rw [← Real.log_exp 1]
-        exact Real.log_le_log (by linarith only [h]) hx
+        exact Real.log_le_log (zero_lt_one.trans_le h) hx
     intro x hx y hy hyx
     rw [hform x hx, hform y (hyx.trans hx), mul_one_div, div_le_div_iff₀ (by positivity) (by positivity),
       one_mul]
@@ -189,7 +189,7 @@ theorem hder_le_exp_mul : ∀ x, ∀ y, 0 ≤ y → y ≤ x → hder y ≤ Real.
       _ = _ := by rw [← mul_assoc, ← Real.exp_add]; ring_nf
 
 theorem hder_ratio {x y : ℝ} (hy : 1 ≤ y) (hyx : y ≤ x) : hder y ≤ (x / y) ^ 2 * hder x := by
-  have hy0 : 0 < y := by linarith only [hy]
+  have hy0 : 0 < y := zero_lt_one.trans_le hy
   have hx0 : 0 < x := by linarith only [hy, hyx]
   have h1 := hder_le_exp_mul (Real.log x) (Real.log y) (Real.log_nonneg hy) (Real.log_le_log hy0 hyx)
   rw [Real.exp_sub, Real.exp_log hx0, Real.exp_log hy0] at h1
@@ -209,7 +209,7 @@ theorem hder_le_one_div {x : ℝ} (hx : 1 ≤ x) : hder x ≤ 1 / x := by
   gcongr
 
 theorem height_sub_le_div {x y : ℝ} (hy : 1 ≤ y) (hyx : y ≤ x) : height x - height y ≤ (x - y) / y := by
-  have hy0 : 0 < y := by linarith only [hy]
+  have hy0 : 0 < y := zero_lt_one.trans_le hy
   rw [height_log' hy, height_log' (hy.trans hyx)]
   have h1 := height_sub_le (Real.log_nonneg hy) (Real.log_le_log hy0 hyx)
   have h2 := Real.log_le_sub_one_of_pos (div_pos (hy0.trans_le hyx) hy0)
@@ -237,19 +237,19 @@ theorem continuousAt_tower {h : ℝ} (hh : 0 < h) : ContinuousAt tower h := by
   have he1 : e < ε := by have := min_le_left ε (tower h); rw [he]; linarith only [hε, this]
   have he2 : e < tower h := by have := min_le_right ε (tower h); rw [he]; linarith only [hT0, this]
   have h1 : height (tower h - e) < h := by
-    have := height_strictMonoOn (mem_Ici.2 (by linarith only [he2] : 0 ≤ tower h - e)) (mem_Ici.2 hT0.le)
+    have := height_strictMonoOn (mem_Ici.2 (by exact sub_nonneg.2 he2.le : 0 ≤ tower h - e)) (mem_Ici.2 hT0.le)
       (by linarith only [he0])
     rwa [height_tower h hh.le] at this
   have h2 : h < height (tower h + e) := by
     have := height_strictMonoOn (mem_Ici.2 hT0.le) (mem_Ici.2 (by linarith only [he0, he2] : 0 ≤ tower h + e))
-      (by linarith only [he0])
+      (lt_add_of_pos_right _ he0)
     rwa [height_tower h hh.le] at this
   filter_upwards [Ioo_mem_nhds h1 h2] with k hk
   have hk0 : 0 ≤ k := (height_nonneg (by linarith only [he2])).trans hk.1.le
   have h3 : tower h - e < tower k := by
-    have := tower_strictMonoOn (mem_Ici.2 (height_nonneg (by linarith only [he2] : 0 ≤ tower h - e)))
+    have := tower_strictMonoOn (mem_Ici.2 (height_nonneg (by exact sub_nonneg.2 he2.le : 0 ≤ tower h - e)))
       (mem_Ici.2 hk0) hk.1
-    rwa [tower_height (by linarith only [he2])] at this
+    rwa [tower_height (sub_nonneg.2 he2.le)] at this
   have h4 : tower k < tower h + e := by
     have := tower_strictMonoOn (mem_Ici.2 hk0)
       (mem_Ici.2 (height_nonneg (by linarith only [he0, he2] : 0 ≤ tower h + e))) hk.2
@@ -283,7 +283,7 @@ theorem hasDerivAt_lift {k u : ℝ} (h : 0 < height u + k) :
 
 theorem lift_mono {k u u' : ℝ} (hu : 0 ≤ u) (h : 0 ≤ height u + k) (huu : u ≤ u') :
     lift k u ≤ lift k u' :=
-  tower_mono h (by linarith [height_mono hu huu])
+  tower_mono h (by linarith only [height_mono hu huu, hu, huu])
 
 theorem tower_one : tower 1 = 1 := by
   have := tower_add_one (le_refl (0 : ℝ))
@@ -297,9 +297,9 @@ theorem tower_two : tower 2 = Real.exp 1 := by
 theorem lift_sub_le {k u u' : ℝ} (hu : 1 ≤ u) (huu : u ≤ u') (h : 2 ≤ height u + k) :
     lift k u' - lift k u ≤ lift k u' * (Real.log (lift k u') ^ 2 * ((u' - u) / u)) := by
   have he := Real.exp_one_gt_d9
-  have h0 := height_mono (by linarith only [hu]) huu
+  have h0 := height_mono (zero_le_one.trans hu) huu
   have h1 : Real.exp 1 ≤ lift k u := by rw [← tower_two]; exact tower_mono zero_le_two h
-  have h2 : lift k u ≤ lift k u' := lift_mono (by linarith only [hu]) (by linarith only [h]) huu
+  have h2 : lift k u ≤ lift k u' := lift_mono (zero_le_one.trans hu) (by linarith only [h]) huu
   have h3 : 0 < lift k u' := by linarith only [he, h1, h2]
   have h4 := hder_mul_le_height_sub h2
   rw [height_lift (by linarith only [h, h0]), height_lift (by linarith only [h])] at h4
@@ -311,7 +311,7 @@ theorem lift_sub_le {k u u' : ℝ} (hu : 1 ≤ u) (huu : u ≤ u') (h : 2 ≤ he
   have h8 : lift k u' - lift k u ≤ lift k u' * (Real.log (lift k u') ^ 2 * (height u' - height u)) := by
     have h9 : 1 / Real.log (lift k u') ^ 2 / lift k u' * (lift k u' - lift k u) ≤ height u' - height u := by
       refine le_trans ?_ (h4.trans (by linarith only))
-      have : 0 ≤ lift k u' - lift k u := by linarith only [h2]
+      have : 0 ≤ lift k u' - lift k u := sub_nonneg.2 h2
       gcongr
     rw [div_div, div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)] at h9
     linarith only [h9]

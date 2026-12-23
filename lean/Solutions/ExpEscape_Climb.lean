@@ -16,12 +16,12 @@ theorem window_eq (E : Set ℂ) {c : ℝ} (hc : 0 < c) (x : ℝ) : ∫ s in x..x
   rw [wavg, div_mul_cancel₀ _ hc.ne']
 
 theorem wavg_nonneg (E : Set ℂ) {c : ℝ} (hc : 0 < c) (x : ℝ) : 0 ≤ wavg E c x :=
-  div_nonneg (window_nonneg E (by linarith only [hc])) hc.le
+  div_nonneg (window_nonneg E (le_add_of_nonneg_right hc.le)) hc.le
 
 theorem wavg_le_one {E : Set ℂ} (hE : MeasurableSet E) {c : ℝ} (hc : 0 < c) (x : ℝ) : wavg E c x ≤ 1 := by
   rw [wavg, div_le_one hc]
-  have := window_le hE (show x ≤ x + c by linarith)
-  linarith
+  have := window_le hE (show x ≤ x + c by exact le_add_of_nonneg_right hc.le)
+  linarith only [this]
 
 theorem wavg_compl {E : Set ℂ} (hE : MeasurableSet E) {c : ℝ} (hc : 0 < c) (x : ℝ) :
     wavg Eᶜ c x = 1 - wavg E c x := by
@@ -77,7 +77,7 @@ theorem wavg_step {lam : ℂ} {del : ℝ} {e : ℕ → ℝ} (he0 : ∀ k, 0 ≤ 
     have h8 := wavg_le_one hE hc y
     have h9 : wavg E c y * (c - c') ≤ t * c := by
       calc wavg E c y * (c - c') ≤ wavg E c y * (t * c) := mul_le_mul_of_nonneg_left (by linarith) h7
-        _ ≤ 1 * (t * c) := mul_le_mul_of_nonneg_right h8 (by positivity)
+        _ ≤ 1 * (t * c) := mul_le_mul_of_nonneg_right h8 (mul_nonneg ht0 hc.le)
         _ = t * c := one_mul _
     have h10 : 4 * t ≤ 8 / c * t * c' := by
       calc 4 * t = 8 / c * t * (c / 2) := by field_simp; ring
@@ -98,7 +98,7 @@ theorem wavg_tendsto {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) 
   have hflT : Tendsto (fun x : ℝ => ⌊x⌋₊) atTop atTop := tendsto_nat_floor_atTop
   obtain ⟨X, hX⟩ := eventually_atTop.1 (hstep.and (hflT.eventually
     (hes.tendsto_atTop_zero.eventually (ge_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))))
-  refine exists_limit h1 h2 hirr (wavg_nonneg E hc) (wavg_le_one hE hc) (A := 2 / c) (X := X) (by positivity) ?_
+  refine exists_limit h1 h2 hirr (wavg_nonneg E hc) (wavg_le_one hE hc) (A := 2 / c) (X := X) (div_pos Nat.ofNat_pos hc) ?_
     (e := fun k => (8 / c + 1) * e k) (fun k => mul_nonneg (by positivity) (he0 k)) (hes.mul_left _) ?_ ?_
   · intro x y _ _
     have h3 := window_compare hE x (x + c) y (y + c)
@@ -146,7 +146,7 @@ theorem wavg_common {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (
 theorem window_uniform {E : Set ℂ} (hE : MeasurableSet E) {L : ℝ} (hL1 : L ≤ 1)
     (hlim : ∀ n : ℕ, Tendsto (wavg E ((1 / 2) ^ n)) atTop (𝓝 L)) {η g : ℝ} (hη : 0 < η) (hg : 0 < g) (hg1 : g ≤ 1) :
     ∃ R : ℝ, ∀ x, R ≤ x → ∀ c, η ≤ c → ∫ s in x..x + c, gh E s ≤ (L + g) * c := by
-  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show 0 < g * η / 4 by positivity) (by norm_num : (1 / 2 : ℝ) < 1)
+  obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show 0 < g * η / 4 by exact div_pos (mul_pos hg hη) Nat.ofNat_pos) (by norm_num : (1 / 2 : ℝ) < 1)
   set d : ℝ := (1 / 2) ^ n with hd
   have hd0 : 0 < d := by positivity
   obtain ⟨R, hR⟩ := eventually_atTop.1 ((hlim n).eventually (gt_mem_nhds (show L < L + g / 2 by linarith only [hg])))
@@ -161,7 +161,7 @@ theorem window_uniform {E : Set ℂ} (hE : MeasurableSet E) {L : ℝ} (hL1 : L �
     | succ N ih =>
       have h1 : x + ((N + 1 : ℕ) : ℝ) * d = x + N * d + d := by push_cast; ring
       rw [h1, ← intervalIntegral.integral_add_adjacent_intervals (hi x (x + N * d)) (hi _ _), window_eq E hd0]
-      have h2 := hR (x + N * d) (hx.trans (le_add_of_nonneg_right (by positivity)))
+      have h2 := hR (x + N * d) (hx.trans (le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) hd0.le)))
       have h3 := mul_le_mul_of_nonneg_right h2.le hd0.le
       push_cast
       linarith only [ih, h3]
@@ -201,7 +201,7 @@ theorem climb {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 : d
   have hε2 : 0 < min (ε / 2) 1 := lt_min (by positivity) one_pos
   obtain ⟨J, hJX, hJ⟩ := ((tendsto_natCast_atTop_atTop.eventually_ge_atTop X).and
     (htail.eventually (ge_mem_nhds hε2))).exists
-  obtain ⟨W, hWa, hW0, hW2, hWs, hWb⟩ := exists_potential hγ hκ hrate (fun k => by have := he0 k; positivity) hes10 J
+  obtain ⟨W, hWa, hW0, hW2, hWs, hWb⟩ := exists_potential hγ hκ hrate (fun k => by have := he0 k; exact mul_nonneg Nat.ofNat_pos.le this) hes10 J
   have hW3 : ∀ x, W x ≤ 3 := fun x => by
     have := hWb x
     have := wpot_le_one γ J x
@@ -216,22 +216,22 @@ theorem climb {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 : d
     refine ⟨R, fun k => ?_⟩
     have triv : ∀ x c b : ℝ, 0 < c → 1 ≤ b → ∫ s in x..x + c, gh E s ≤ b * c := by
       intro x c b hc hb
-      have h3 := window_le hE (show x ≤ x + c by linarith only [hc])
+      have h3 := window_le hE (show x ≤ x + c by exact le_add_of_nonneg_right hc.le)
       have h4 := mul_le_mul_of_nonneg_right hb hc.le
       linarith only [h3, h4]
-    have hκ' : 0 ≤ 1 - κ := by linarith only [hκ1]
+    have hκ' : 0 ≤ 1 - κ := sub_nonneg.2 hκ1.le
     induction k with
     | zero =>
       intro x c hc
       have hWx := hW0 x
-      have hηc : 0 < η / c := by positivity
+      have hηc : 0 < η / c := div_pos hη hc
       have hex := Real.exp_pos (γ * (R - x))
-      have h5 : 0 ≤ c * (1 + W x) := by positivity
-      have h6 : 0 ≤ η / c * (1 + W x) := by positivity
+      have h5 : 0 ≤ c * (1 + W x) := (mul_pos hc (add_pos_of_pos_of_nonneg one_pos hWx)).le
+      have h6 : 0 ≤ η / c * (1 + W x) := (mul_pos hηc (add_pos_of_pos_of_nonneg one_pos hWx)).le
       rcases lt_or_ge c η with h3 | h3
       · refine triv x c _ hc ?_
         have h7 : 1 ≤ η / c := by rw [one_le_div hc]; exact h3.le
-        have h8 : 0 ≤ η / c * W x := by positivity
+        have h8 : 0 ≤ η / c * W x := mul_nonneg hηc.le hWx
         rw [pow_zero, one_mul]
         linarith only [h7, h8, h5, hex, hL0, hg, hWx]
       · rcases le_or_gt R x with h4 | h4
@@ -239,17 +239,17 @@ theorem climb {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 : d
           rw [pow_zero, one_mul]
           linarith only [h5, h6, hex, hWx]
         · refine triv x c _ hc ?_
-          have h7 : 1 ≤ Real.exp (γ * (R - x)) := Real.one_le_exp (mul_nonneg hγ.le (by linarith only [h4]))
+          have h7 : 1 ≤ Real.exp (γ * (R - x)) := Real.one_le_exp (mul_nonneg hγ.le (sub_nonneg.2 h4.le))
           rw [pow_zero, one_mul]
           linarith only [h5, h6, h7, hL0, hg, hWx]
     | succ k ih =>
       intro x c hc
       have hWx := hW0 x
-      have hηc : 0 < η / c := by positivity
-      have hD : ∀ y, 0 ≤ (1 - κ) ^ k * Real.exp (γ * (R - y)) := fun y => by positivity
-      have hD' : 0 ≤ (1 - κ) ^ (k + 1) * Real.exp (γ * (R - x)) := by positivity
-      have h5 : 0 ≤ c * W x := by positivity
-      have h6 : 0 ≤ η / c * (1 + W x) := by positivity
+      have hηc : 0 < η / c := div_pos hη hc
+      have hD : ∀ y, 0 ≤ (1 - κ) ^ k * Real.exp (γ * (R - y)) := fun y => by exact mul_nonneg (pow_nonneg hκ' _) (Real.exp_pos _).le
+      have hD' : 0 ≤ (1 - κ) ^ (k + 1) * Real.exp (γ * (R - x)) := mul_nonneg (pow_nonneg hκ' _) (Real.exp_pos _).le
+      have h5 : 0 ≤ c * W x := mul_nonneg hc.le hWx
+      have h6 : 0 ≤ η / c * (1 + W x) := (mul_pos hηc (add_pos_of_pos_of_nonneg one_pos hWx)).le
       rcases le_or_gt x J with h3 | h3
       · refine triv x c _ hc ?_
         linarith only [hW2 x h3, h5, h6, hD', hL0, hg, hc]
@@ -295,7 +295,7 @@ theorem climb {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 : d
         (by have := hD (x - del - t); positivity) (hnear (x + 1)) (hnear (x - del))
       refine hfin.trans (mul_le_mul_of_nonneg_right ?_ hc.le)
       set S := (Wr + Wl) / 2 with hS
-      have hS0 : 0 ≤ S := by positivity
+      have hS0 : 0 ≤ S := div_nonneg (add_nonneg hWr0 hWl0) Nat.ofNat_pos.le
       have hS1 : S ≤ W x - 10 * r := by linarith only [hsum]
       have hrW : r * W x ≤ r * 3 := mul_le_mul_of_nonneg_left (hW3 x) hr0
       have hrS : r * S ≤ r * W x := mul_le_mul_of_nonneg_left (by linarith only [hS1, hr0]) hr0
@@ -310,7 +310,7 @@ theorem climb {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 : d
         have q2 : Real.exp (γ * (R - (x - del - t))) = Real.exp (γ * (R - x)) * Real.exp (γ * (del + t)) := by
           rw [← Real.exp_add]; congr 1; ring
         rw [q1, q2, pow_succ]
-        have q3 := mul_le_mul_of_nonneg_left hrate (show 0 ≤ (1 - κ) ^ k * Real.exp (γ * (R - x)) by positivity)
+        have q3 := mul_le_mul_of_nonneg_left hrate (show 0 ≤ (1 - κ) ^ k * Real.exp (γ * (R - x)) by exact mul_nonneg (pow_nonneg hκ' _) (Real.exp_pos _).le)
         linarith only [q3]
       have p6 : S + r ≤ W x := by linarith only [hS1, hr0]
       have p7 : (c * (1 + r) * (1 + Wr) + c * (1 + r) * (1 + Wl)) / 2 = c * ((1 + r) * (1 + S)) := by rw [hS]; ring
@@ -320,7 +320,7 @@ theorem climb {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 : d
       rw [← p8] at p4
       linarith only [p3, p4, p5, p6, hS]
   -- the limit
-  have hwz := (tendsto_wpot hγ J).eventually (ge_mem_nhds (show (0 : ℝ) < ε / 4 by positivity))
+  have hwz := (tendsto_wpot hγ J).eventually (ge_mem_nhds (show (0 : ℝ) < ε / 4 by exact div_pos hε Nat.ofNat_pos))
   filter_upwards [hwz] with x hx c hc
   have hWε : W x ≤ ε := by
     have h3 := hWb x
@@ -328,14 +328,14 @@ theorem climb {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del) (h2 : d
     linarith only [hx, h3, h4]
   refine le_of_forall_pos_le_add fun δ hδ => ?_
   set g := min 1 (δ / (6 * c)) with hg
-  have hg0 : 0 < g := lt_min one_pos (by positivity)
+  have hg0 : 0 < g := lt_min one_pos (div_pos hδ (mul_pos Nat.ofNat_pos hc))
   have hgc : 6 * (g * c) ≤ δ := by
     have h3 : g ≤ δ / (6 * c) := min_le_right _ _
-    rw [le_div_iff₀ (by positivity)] at h3
+    rw [le_div_iff₀ (mul_pos Nat.ofNat_pos hc)] at h3
     linarith only [h3]
-  obtain ⟨R, hR⟩ := hind (g * c) (by positivity) g hg0 (min_le_left _ _)
+  obtain ⟨R, hR⟩ := hind (g * c) (mul_pos hg0 hc) g hg0 (min_le_left _ _)
   have hE0 := Real.exp_pos (γ * (R - x))
-  obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (show 0 < g / Real.exp (γ * (R - x)) by positivity)
+  obtain ⟨k, hk⟩ := exists_pow_lt_of_lt_one (show 0 < g / Real.exp (γ * (R - x)) by exact div_pos hg0 hE0)
     (show 1 - κ < 1 by linarith only [hκ])
   rw [lt_div_iff₀ hE0] at hk
   have h3 := hR k x c hc
@@ -353,20 +353,20 @@ theorem frac_le_limit {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del)
     (hLog : LogRegular lam del) {E : Set ℂ} (hE : MeasurableSet E) (hinv : ∀ z, expMap lam z ∈ E ↔ z ∈ E)
     {L : ℝ} (hL0 : 0 ≤ L) (hL1 : L ≤ 1) (hlim : ∀ n : ℕ, Tendsto (wavg E ((1 / 2) ^ n)) atTop (𝓝 L))
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ u : ℝ in atTop, frac E u ≤ L + ε := by
-  filter_upwards [height_tendsto.eventually (climb h h1 h2 hLog hE hinv hL0 hL1 hlim (show 0 < ε / 6 by positivity)),
+  filter_upwards [height_tendsto.eventually (climb h h1 h2 hLog hE hinv hL0 hL1 hlim (show 0 < ε / 6 by exact div_pos hε Nat.ofNat_pos)),
     eventually_ge_atTop 1] with u hu hu1
-  have hu0 : 0 ≤ u := by linarith only [hu1]
+  have hu0 : 0 ≤ u := zero_le_one.trans hu1
   set d := ε / 6 with hd
   have hd0 : 0 < d := by positivity
   set c := height (u + d) - height u with hc
-  have hc0 : 0 < c := sub_pos.2 (height_strictMonoOn (mem_Ici.2 hu0) (mem_Ici.2 (by linarith only [hu1, hd0])) (by linarith only [hd0]))
+  have hc0 : 0 < c := sub_pos.2 (height_strictMonoOn (mem_Ici.2 hu0) (mem_Ici.2 (by linarith only [hu1, hd0])) (lt_add_of_pos_right _ hd0))
   have hcd : c ≤ d := by
-    have := height_sub_le hu0 (show u ≤ u + d by linarith only [hd0])
+    have := height_sub_le hu0 (show u ≤ u + d by exact le_add_of_nonneg_right hd0.le)
     linarith only [this]
   have h3 := hu c hc0
   have h4 : (frac E u - d) * c ≤ ∫ s in height u..height u + c, gh E s := by
     have h5 : ∫ _ in height u..height u + c, (frac E u - d) ≤ ∫ s in height u..height u + c, gh E s := by
-      refine intervalIntegral.integral_mono_on (by linarith only [hc0]) (continuous_const.intervalIntegrable _ _)
+      refine intervalIntegral.integral_mono_on (le_add_of_nonneg_right hc0.le) (continuous_const.intervalIntegrable _ _)
         ((continuous_gh hE).intervalIntegrable _ _) fun s hs => ?_
       have h6 := height_nonneg hu0
       have h7 : u ≤ tower s := by
@@ -392,7 +392,7 @@ theorem exists_common_limit {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 
       ∀ᶠ u : ℝ in atTop, frac E u ≤ L + ε ∧ frac Eᶜ u ≤ 1 - L + ε := by
   obtain ⟨L, hL0, hL1, hlim⟩ := wavg_common h h1 h2 hirr hLog hE hinv
   refine ⟨L, fun ε hε => (frac_le_limit h h1 h2 hLog hE hinv hL0 hL1 hlim hε).and
-    (frac_le_limit h h1 h2 hLog hE.compl (fun z => not_congr (hinv z)) (by linarith only [hL1]) (by linarith only [hL0]) (fun n => ?_) hε)⟩
+    (frac_le_limit h h1 h2 hLog hE.compl (fun z => not_congr (hinv z)) (sub_nonneg.2 hL1) (sub_le_self _ hL0) (fun n => ?_) hε)⟩
   rw [funext (wavg_compl hE (by positivity))]
   exact (hlim n).const_sub 1
 

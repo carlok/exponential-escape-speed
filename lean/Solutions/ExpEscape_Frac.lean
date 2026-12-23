@@ -60,10 +60,10 @@ theorem frac_compl {E : Set ℂ} (hE : MeasurableSet E) (u : ℝ) : frac Eᶜ u 
   have h3 : 2 * Real.pi * (frac E u + frac Eᶜ u) = 2 * Real.pi := by
     have := congrArg ENNReal.toReal h1
     rwa [ENNReal.toReal_ofReal (mul_nonneg (by positivity)
-      (add_nonneg (frac_nonneg _ _) (frac_nonneg _ _))), ENNReal.toReal_ofReal (by positivity)] at this
+      (add_nonneg (frac_nonneg _ _) (frac_nonneg _ _))), ENNReal.toReal_ofReal ((mul_pos Nat.ofNat_pos hpi).le)] at this
   have h4 : frac E u + frac Eᶜ u = 1 := by
     have h5 : 2 * Real.pi * (frac E u + frac Eᶜ u) = 2 * Real.pi * 1 := by rw [h3, mul_one]
-    exact mul_left_cancel₀ (by positivity) h5
+    exact mul_left_cancel₀ ((mul_pos Nat.ofNat_pos hpi).ne') h5
   linarith only [h4]
 
 /-- `frac E` is `1`-Lipschitz. -/
@@ -73,14 +73,14 @@ theorem frac_sub_le {E : Set ℂ} (hE : MeasurableSet E) (u v : ℝ) : frac E u 
   obtain ⟨α, hα⟩ : ∃ α : ℝ, ∀ x ∈ Icc u (u + 1), x ∉ Icc v (v + 1) → x ∈ Icc α (α + |u - v|) := by
     rcases le_total u v with h | h
     · refine ⟨u, fun x hx hx2 => ⟨hx.1, ?_⟩⟩
-      rw [abs_of_nonpos (by linarith only [h])]
+      rw [abs_of_nonpos (sub_nonpos.2 h)]
       by_contra hcon
-      exact hx2 ⟨by linarith only [hcon], by linarith [hx.2]⟩
+      exact hx2 ⟨by linarith only [hcon], by linarith only [hx.2, h]⟩
     · refine ⟨v + 1, fun x hx hx2 => ⟨?_, ?_⟩⟩
       · by_contra hcon
-        exact hx2 ⟨by linarith [hx.1], by linarith⟩
-      · rw [abs_of_nonneg (by linarith)]
-        linarith [hx.2]
+        exact hx2 ⟨by exact h.trans hx.1, by linarith only [hcon]⟩
+      · rw [abs_of_nonneg (by linarith only [h])]
+        linarith only [hx.2]
   have hsub : pbox (⟨u, 0⟩ : ℂ) ∩ {ζ | Complex.exp ζ ∈ E} ⊆
       (pbox (⟨v, 0⟩ : ℂ) ∩ {ζ | Complex.exp ζ ∈ E}) ∪
         {z : ℂ | z.re ∈ Icc α (α + |u - v|) ∧ z.im ∈ Ioc (0 : ℝ) (0 + 2 * Real.pi)} := by

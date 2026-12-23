@@ -67,7 +67,7 @@ theorem unit_induction {P : ℝ → Prop} (h0 : ∀ h, 0 ≤ h → h < 1 → P h
       by_cases hc : h < 1
       · exact h0 h hh hc
       · push Not at hc
-        have := h1 (h - 1) (by linarith) (ih (h - 1) (by linarith) (by push_cast at hn; linarith))
+        have := h1 (h - 1) (sub_nonneg.2 hc) (ih (h - 1) (sub_nonneg.2 hc) (by push_cast at hn; linarith only [hn]))
         simpa using this
   intro h hh
   exact key ⌊h⌋₊ h hh (Nat.lt_floor_add_one h)
@@ -99,9 +99,9 @@ theorem sub_le_tower_sub : ∀ b : ℝ, 0 ≤ b → ∀ a, b ≤ a → a - b ≤
     rw [tower_of_lt_one h0 h1]
     linarith only [le_tower a (h0.trans hab), h0, hab]
   · intro b h0 ih a hab
-    have h1 := ih (a - 1) (by linarith)
+    have h1 := ih (a - 1) (by linarith only [hab])
     have h2 : tower a = Real.exp (tower (a - 1)) := by
-      have := tower_add_one (h := a - 1) (by linarith)
+      have := tower_add_one (h := a - 1) (by linarith only [h0, hab])
       simpa using this
     rw [tower_add_one h0, h2]
     set A := tower (a - 1)
@@ -111,13 +111,13 @@ theorem sub_le_tower_sub : ∀ b : ℝ, 0 ≤ b → ∀ a, b ≤ a → a - b ≤
       rw [← Real.exp_add]; congr 1; ring
     have h4 := Real.add_one_le_exp (A - B)
     have h5 : 1 ≤ Real.exp B := Real.one_le_exp hB
-    have h6 : 0 ≤ A - B := by linarith
+    have h6 : 0 ≤ A - B := by linarith only [hab, h1]
     nlinarith only [Real.exp_pos (A - B), h1, h3, h4, hab, h5]
 
 theorem tower_strictMonoOn : StrictMonoOn tower (Ici 0) := by
   intro b hb a _ hab
   have := sub_le_tower_sub b hb a hab.le
-  linarith
+  linarith only [hab, this]
 
 theorem height_tower : ∀ h : ℝ, 0 ≤ h → height (tower h) = h := by
   apply unit_induction
@@ -145,7 +145,7 @@ theorem exists_tower_eq (x : ℝ) (hx : 0 ≤ x) : ∃ h, 0 ≤ h ∧ tower h = 
       · push Not at hc
         obtain ⟨h, h0, hh⟩ := ih (Real.log x) (Real.log_nonneg hc)
           (by rwa [Function.iterate_succ_apply] at hn)
-        exact ⟨h + 1, by linarith only [h0], by rw [tower_add_one h0, hh, Real.exp_log (by linarith)]⟩
+        exact ⟨h + 1, by linarith only [h0], by rw [tower_add_one h0, hh, Real.exp_log (zero_lt_one.trans_le hc)]⟩
   obtain ⟨n, hn⟩ := exists_iter_log_le_one x
   exact key n x hx hn
 
@@ -163,7 +163,7 @@ theorem height_strictMonoOn : StrictMonoOn height (Ici 0) := by
   push Not at hcon
   have := tower_strictMonoOn.monotoneOn (height_nonneg hy) (height_nonneg hx) hcon
   rw [tower_height hx, tower_height hy] at this
-  linarith
+  linarith only [hxy, this]
 
 theorem height_tendsto : Tendsto height atTop atTop := by
   rw [tendsto_atTop_atTop]
@@ -194,7 +194,7 @@ theorem tower_sub_le_half {g : ℝ} (hg : 0 < g) :
     induction n with
     | zero =>
       intro h hh
-      have := sub_le_tower_sub (h - g) (by linarith only [hg1, hh]) h (by linarith)
+      have := sub_le_tower_sub (h - g) (by linarith only [hg1, hh]) h (sub_le_self _ hg.le)
       simpa using this
     | succ n ih =>
       intro h hh
@@ -216,7 +216,7 @@ theorem tower_sub_le_half {g : ℝ} (hg : 0 < g) :
       rw [pow_succ]
       nlinarith only [Real.exp_pos (A - B), h1, h3, h4, h5, h6]
   filter_upwards [eventually_ge_atTop ((N : ℝ) + 3)] with h hh
-  have h1 := key N (h - 1 - N) (by linarith)
+  have h1 := key N (h - 1 - N) (by linarith only [hh])
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have a1 : h - 1 - N + N = h - 1 := by ring
   rw [a1] at h1

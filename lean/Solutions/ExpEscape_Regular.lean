@@ -63,13 +63,13 @@ theorem eventually_slow {del : ℝ} (h1 : -1 < del) (h2 : del < 1) : ∀ᶠ u : 
     eventually_ge_atTop (2 / g), height_tendsto.eventually_ge_atTop 4] with u hu hH hb ht hug hH4
   have hu0 : 0 < u := by linarith only [hu]
   have hl0 : 1 < Real.log u := one_lt_log (by linarith only [hu])
-  have hsq : Real.sqrt (Real.log u) ^ 2 = Real.log u := Real.sq_sqrt (by linarith only [hl0])
+  have hsq : Real.sqrt (Real.log u) ^ 2 = Real.log u := Real.sq_sqrt ((zero_lt_one.trans hl0).le)
   have hsu : Real.exp (Real.sqrt (Real.log u) ^ 2 / 2) = Real.sqrt u := by
     rw [hsq, Real.sqrt_eq_rpow, Real.rpow_def_of_pos hu0]; congr 1; ring
   rw [hsu, hsq] at hb
   have hHu : height u ≤ Real.log u + 1 := by
     rw [height_log (by linarith only [hu])]
-    have := height_sub_le (le_refl 0) (by linarith only [hl0] : (0 : ℝ) ≤ Real.log u)
+    have := height_sub_le (le_refl 0) (by exact (zero_lt_one.trans hl0).le : (0 : ℝ) ≤ Real.log u)
     rw [height_of_le_one zero_le_one] at this
     linarith only [this]
   refine ⟨hu, hH, ?_, ?_, ?_⟩
@@ -132,13 +132,13 @@ theorem lift_near {del u s : ℝ} (h2 : del < 1) (hu : 16 ≤ u) (hH : 4 ≤ hei
       refine (Real.log_le_log (hpos x' hHx') ?_).trans hlog
       exact lift_mono (by linarith only [hu, hss, hsq, h3, h4]) (by linarith only [h2, hHx']) h5
     have h9 : (x' - x) / x ≤ 2 / Real.sqrt u := by
-      rw [div_le_div_iff₀ (by linarith only [hu, hss, hsq, h3]) (by linarith only [hs4])]
+      rw [div_le_div_iff₀ (by linarith only [hu, hss, hsq, h3]) (zero_lt_four.trans_le hs4)]
       linarith only [mul_le_mul_of_nonneg_right h6 (Real.sqrt_nonneg u), hss, h3, hsq, hu0]
     have h10 := hge x' hHx'
     calc Real.log (lift (-del) x') ^ 2 * ((x' - x) / x)
         ≤ Real.exp (Real.sqrt (Real.log u)) ^ 2 * (2 / Real.sqrt u) := by gcongr
       _ ≤ 1 / (8 * height u ^ 2) := by
-          rw [← mul_div_assoc, div_le_div_iff₀ (by linarith only [hs4]) (by positivity)]
+          rw [← mul_div_assoc, div_le_div_iff₀ (zero_lt_four.trans_le hs4) (by positivity)]
           linarith only [hbig]
   have h16 : 1 / (8 * height u ^ 2) ≤ 1 / 2 := by
     gcongr
@@ -220,7 +220,7 @@ theorem regular_strips {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del
       lift (-del) (Real.log ((m : ℝ) + 1)) ≤ lift (-del) (Real.log ((m' : ℝ) + 1)) := by
     intro m m' hm hmm
     obtain ⟨-, g2, g3, -, -⟩ := hN m hm
-    exact lift_mono (by linarith only [g3]) (by linarith only [h2, g2]) (hs_mono m m' hmm)
+    exact lift_mono (zero_le_one.trans g3) (by linarith only [h2, g2]) (hs_mono m m' hmm)
   -- crude upper bound for one strip
   have hy2 : ∀ m ≥ N, ylen lam m ≤ 2 * lift (-del) (Real.log ((m : ℝ) + 1)) := by
     intro m hm
@@ -261,7 +261,7 @@ theorem regular_strips {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   have hρ0 := Real.exp_pos u
   have hhalf : Real.exp u / (2 * u) + Real.exp u / (2 * u) = Real.exp u / u := by field_simp; norm_num
-  have hhalf0 : 0 < Real.exp u / (2 * u) := by positivity
+  have hhalf0 : 0 < Real.exp u / (2 * u) := div_pos hρ0 (mul_pos Nat.ofNat_pos hu0)
   have hYpos := hpos u hHu4
   refine ⟨by linarith only [hsz2, habs, hhalf, hhalf0], fun m hm hm1 hm2 => ?_⟩
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
@@ -269,7 +269,7 @@ theorem regular_strips {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del
   have hj : (j : ℝ) + bsum lam N ≤ 4 * Real.exp u := by linarith only [bsum_ge hy1 j, hm2]
   have hupper : ((N + j + 1 : ℕ) : ℝ) + 1 ≤ 5 * Real.exp u := by push_cast; linarith only [hsz1, habs', hj]
   have hs2' : Real.log (((N + j + 1 : ℕ) : ℝ) + 1) ≤ u + 2 := by
-    refine (Real.log_le_log (by positivity) hupper).trans ?_
+    refine (Real.log_le_log (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) one_pos) hupper).trans ?_
     rw [Real.log_mul (by norm_num) hρ0.ne', Real.log_exp]
     have : Real.log 5 ≤ 2 := by
       rw [Real.log_le_iff_le_exp (by norm_num)]
@@ -284,19 +284,19 @@ theorem regular_strips {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del
   have hs1 : u - Real.sqrt u ≤ s := by
     by_contra hcon
     push Not at hcon
-    have h3 : ((N + j : ℕ) : ℝ) + 1 = Real.exp s := (Real.exp_log (by positivity)).symm
+    have h3 : ((N + j : ℕ) : ℝ) + 1 = Real.exp s := (Real.exp_log (add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) one_pos)).symm
     have h4 : (j : ℝ) + 1 ≤ Real.exp (u - Real.sqrt u) := by
       have h5 : (j : ℝ) + 1 ≤ ((N + j : ℕ) : ℝ) + 1 := by push_cast; linarith only
       rw [h3] at h5
       exact h5.trans (Real.exp_le_exp.2 hcon.le)
     have h5 : lift (-del) s ≤ Real.exp (Real.exp (Real.sqrt (Real.log u))) := by
       have h6 : lift (-del) s ≤ lift (-del) (u + 2) :=
-        lift_mono (by linarith only [g3]) (by linarith only [h2, g2]) (hs12.trans hs2')
+        lift_mono (zero_le_one.trans g3) (by linarith only [h2, g2]) (hs12.trans hs2')
       refine h6.trans ?_
       have h7 : 0 < lift (-del) (u + 2) := (hpos s g2).trans_le h6
       rwa [← Real.log_le_iff_le_exp h7]
     have h6 : 4 * u * (Real.exp (u - Real.sqrt u) * Real.exp (Real.exp (Real.sqrt (Real.log u)))) ≤ Real.exp u := by
-      have h7 : 4 * u = Real.exp (Real.log (4 * u)) := (Real.exp_log (by positivity)).symm
+      have h7 : 4 * u = Real.exp (Real.log (4 * u)) := (Real.exp_log (mul_pos Nat.ofNat_pos hu0)).symm
       rw [h7, ← Real.exp_add, ← Real.exp_add]
       exact Real.exp_le_exp.2 (by linarith only [hsmall])
     have h7 : ((j : ℝ) + 1) * (2 * lift (-del) s) ≤ Real.exp u / (2 * u) := by
@@ -305,7 +305,7 @@ theorem regular_strips {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del
             have := (hpos s g2).le
             gcongr
         _ ≤ _ := by
-            rw [le_div_iff₀ (by positivity)]
+            rw [le_div_iff₀ (mul_pos Nat.ofNat_pos hu0)]
             linarith only [h6]
     linarith only [hsum j, hsz2, habs, hhalf, hm1, h7]
   have hs2 : s ≤ u + 2 := hs12.trans hs2'
@@ -324,7 +324,7 @@ theorem regular_strips {lam : ℂ} {del : ℝ} (h : Escaping lam) (h1 : -1 < del
     have h3 := height_sub_le_div hus (by linarith only [hs4] : u - Real.sqrt u ≤ u)
     have h4 : (u - (u - Real.sqrt u)) / (u - Real.sqrt u) ≤ 1 := by
       rw [div_le_one (by linarith only [hus])]; linarith only [hss, hsq, hu0]
-    have h5 := height_mono (by linarith only [hus] : 0 ≤ u - Real.sqrt u) hs1
+    have h5 := height_mono (by exact zero_le_one.trans hus : 0 ≤ u - Real.sqrt u) hs1
     linarith only [h3, h4, h5]
   have h3 := g5 _ hfl
   have hsp := hpos s g2
