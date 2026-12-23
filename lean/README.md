@@ -2,7 +2,7 @@
 
 Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
 
-**The main theorems of the paper are stated here, not proved.** `Theorems/ExpEscape_Main.lean` has nine statements, each with `sorry` as its proof. One of them, `exists_logRegular`, is proved in `Solutions/`. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
+**Most of the main theorems of the paper are stated here, not proved.** `Theorems/ExpEscape_Main.lean` has nine statements, each with `sorry` as its proof. Two of them are proved in `Solutions/`: `exists_logRegular`, the last claim of Theorem B, and `nonrecurrent_above`, Theorem A(ii). `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
@@ -25,6 +25,12 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Expansion.lean` | an orbit that stays away from 0 and accumulates only on the singular orbit and at ∞ is expanding, and discs of any fixed size can be pulled back along it | none |
 | `Solutions/ExpEscape_Omega.lean` | Lemma 5.3, by an argument that differs from the paper's: no averages over circles, no Proposition 5.2 | none |
 | `Solutions/ExpEscape_Dichotomy.lean` | Lemmas 5.3 and 5.4 combined: every escaping map is either ergodic and recurrent, or non-recurrent with ω(z) = P(f) ∪ {∞} for almost every z | none |
+| `Solutions/ExpEscape_HeightGrowth.lean` | how the height changes under square roots and small powers; the heights after a step to the right and after a passage near the singular orbit | none |
+| `Solutions/ExpEscape_Boxes.lean` | the averaging step: an annulus is covered by boxes, half of its weight at most lies in the left half-plane | none |
+| `Solutions/ExpEscape_Passage.lean` | the passage near the singular orbit as a perturbed translation in the logarithmic coordinate, and where it lands | none |
+| `Solutions/ExpEscape_BadSet.lean` | the starting points for which a passage is not controlled have small total length | none |
+| `Solutions/ExpEscape_Closing.lean` | the logarithmic drift inequality absorbs all errors | none |
+| `Solutions/ExpEscape_Critical.lean` | Theorem A(ii), by an argument that differs from the paper's: induction on the number of steps for one disc, then the dichotomy; no Proposition 5.2 | none |
 | `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang follows from three of the nine statements | through `Theorems/` |
 
 ## Checking the files
@@ -37,4 +43,4 @@ lake env lean Audit.lean
 
 `lake build` reports a `sorry` warning for each statement in `Theorems/`. `Audit.lean` prints the axioms of the main proved results.
 
-On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms, except in `ExpEscape_Goal.lean`, which rests on unproved statements. `check-statements.sh` then compares the seven proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
+On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms, except in `ExpEscape_Goal.lean`, which rests on unproved statements. `check-statements.sh` then compares the eight proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.

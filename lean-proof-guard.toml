@@ -12,6 +12,7 @@ lake_package_directory = "lean"
 roots = [
     "Solutions.ExpEscape_Drift", "Solutions.ExpEscape_LogDrift", "Solutions.ExpEscape_Existence",
     "Solutions.ExpEscape_Slow", "Solutions.ExpEscape_Lemmas", "Solutions.ExpEscape_Dichotomy",
+    "Solutions.ExpEscape_Critical",
 ]
 module_prefixes = ["Definitions", "Solutions"]
 headline_audit_file = "Audit.lean"
