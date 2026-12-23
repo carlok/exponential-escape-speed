@@ -75,7 +75,8 @@ theorem unit_left {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C) (hland
   have hmin2 : 0 ≤ min 1 q₂ := le_min zero_le_one hq₂0
   have trivial_bound : 1 ≤ p + min 1 q₁ + min 1 q₂ → volume (pbox a ∩ Z)
       ≤ ENNReal.ofReal (2 * Real.pi * (p + min 1 q₁ + min 1 q₂)) := fun h1 =>
-    (volume_pbox_inter_le a Z).trans (ENNReal.ofReal_le_ofReal (by nlinarith))
+    (volume_pbox_inter_le a Z).trans (ENNReal.ofReal_le_ofReal
+      (le_mul_of_one_le_right (by positivity) h1))
   by_cases hc1 : 1 ≤ q₁
   · exact trivial_bound (by rw [min_eq_left hc1]; linarith)
   by_cases hc2 : 1 ≤ q₂
@@ -214,14 +215,14 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
     have h2 : |(orb lam (m + 1)).re| ≤ y + |Real.log ‖lam‖| := by
       rw [hre]; refine (abs_sub _ _).trans ?_
       rw [abs_of_nonneg (by linarith : 0 ≤ y)]
-    nlinarith [abs_nonneg (Real.log ‖lam‖)]
+    linarith only [h2, hy, mul_le_mul_of_nonneg_left hy (abs_nonneg (Real.log ‖lam‖))]
   have h3 : Real.log (1 + Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖))
       ≤ Real.log (1 + Real.exp 1 * c) + 2 * Real.sqrt y := by
     calc _ ≤ Real.log ((1 + Real.exp 1 * c) * y) := by
           refine Real.log_le_log (by positivity) ?_
           have : Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖) ≤ Real.exp 1 * (c * y) := by
             gcongr
-          nlinarith
+          linarith only [this, hy]
       _ = Real.log (1 + Real.exp 1 * c) + Real.log y := Real.log_mul (by positivity) (by linarith)
       _ ≤ _ := by
           gcongr
@@ -229,7 +230,7 @@ theorem exists_cell_const {lam : ℂ} (h : Escaping lam) {C : ℝ} (hC : 1 ≤ C
             rw [Real.log_sqrt (by linarith)]; ring
           have h5 := Real.log_le_sub_one_of_pos (by linarith : 0 < Real.sqrt y)
           linarith
-  nlinarith [mul_nonneg hl1 (sub_nonneg.2 hsy), mul_nonneg hl2 (sub_nonneg.2 hsy)]
+  linarith only [h3, hp, hsy, mul_nonneg hl1 (sub_nonneg.2 hsy), mul_nonneg hl2 (sub_nonneg.2 hsy)]
 
 /-- Several consecutive strips. The loss in one strip is paid for by the next one. -/
 theorem strips_le {lam : ℂ} (h : Escaping lam) {C A : ℝ} (hC : 1 ≤ C) (hland : Lands lam C)

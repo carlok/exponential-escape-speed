@@ -86,7 +86,7 @@ theorem loglog_drift {b : ℝ} (hb : b < 1) :
       have : -1 ≤ b / Real.log h := by rw [le_div_iff₀ hlp]; linarith [neg_abs_le b]
       have : -(1 / h ^ 2) ≤ (b / Real.log h + e) / h ^ 2 := by
         rw [← neg_div]; gcongr; linarith
-      have : 1 / h ^ 2 < 1 := by rw [div_lt_one hh2]; nlinarith
+      have : 1 / h ^ 2 < 1 := by rw [div_lt_one hh2]; nlinarith only [hh]
       linarith
     linarith [Real.log_le_sub_one_of_pos hpos]
   have e2 : e ≤ 1 := e1.trans (by rw [div_le_one h0]; linarith)
@@ -107,7 +107,7 @@ theorem loglog_drift {b : ℝ} (hb : b < 1) :
         field_simp; ring
       rw [this]; gcongr
       have : 0 ≤ e * (1 / (h + 1)) := by positivity
-      nlinarith
+      nlinarith only [this]
     have q3 : Real.log h * e ≤ 2 * (Real.log h / h) := by
       refine (mul_le_mul_of_nonneg_left e1 hlp.le).trans (le_of_eq ?_)
       ring
@@ -115,7 +115,7 @@ theorem loglog_drift {b : ℝ} (hb : b < 1) :
       gcongr; linarith
     linarith
   have fin : Real.log (h + 1) * Real.log (leftStep b h) ≤ Real.log h ^ 2 := by
-    rw [hA, hB]; nlinarith
+    rw [hA, hB]; nlinarith only [key]
   have := Real.log_le_log (mul_pos hAp hBp) fin
   rw [Real.log_mul hAp.ne' hBp.ne', Real.log_pow] at this
   push_cast at this
@@ -133,31 +133,31 @@ theorem drift_recurrent_log {b : ℝ} (hb : b < 1) :
     Real.tendsto_log_atTop.eventually_ge_atTop |b|,
     Real.tendsto_log_atTop.eventually_ge_atTop (5 / 2 * |b|)] with h e1 e2 hh hl hl2 B hB
   obtain ⟨-, -, l1, -⟩ := log_steps hh hl
-  have h0 : 0 < h := by linarith
+  have h0 : 0 < h := by linarith only [hh]
   have hs : 0 < h ^ 2 := by positivity
-  have hlp : 0 < Real.log h := Real.log_pos (by linarith)
+  have hlp : 0 < Real.log h := Real.log_pos (by linarith only [hh])
   have a2 : 1 / h + 1 / (4 * h ^ 3) ≤ (1 / (h + 1) + 1 / leftStep b h) / 2 := by
     have b1 : ∀ x : ℝ, x ^ (-1 : ℝ) = 1 / x := fun x => by rw [Real.rpow_neg_one, one_div]
     rw [b1, b1, b1] at e2
     have b2 : 1 / 4 / h ^ 2 < (1 / (h + 1) + 1 / (h - 1 + 7 / 5 / h)) / 2 / (1 / h) - 1 := by
-      rw [div_lt_iff₀ hs]; linarith
+      rw [div_lt_iff₀ hs]; linarith only [e2]
     have b3 : (1 / (h + 1) + 1 / (h - 1 + 7 / 5 / h)) / 2 / (1 / h)
         = h * ((1 / (h + 1) + 1 / (h - 1 + 7 / 5 / h)) / 2) := by field_simp
     rw [b3] at b2
     have b4 : 1 / h + 1 / (4 * h ^ 3) = (1 + 1 / 4 / h ^ 2) / h := by field_simp
     have b5 : 1 / (h - 1 + 7 / 5 / h) ≤ 1 / leftStep b h := by
-      apply one_div_le_one_div_of_le (by linarith)
-      have : b / (h * Real.log h) ≤ 2 / 5 / h := by
+      apply one_div_le_one_div_of_le (by linarith only [l1])
+      have t1 : b / (h * Real.log h) ≤ 2 / 5 / h := by
         have hq : b / (h * Real.log h) = b / Real.log h / h := by field_simp
         have hq2 : b / Real.log h ≤ 2 / 5 := by
-          rw [div_le_iff₀ hlp]; linarith [le_abs_self b]
+          rw [div_le_iff₀ hlp]; linarith only [hl2, le_abs_self b]
         rw [hq]; exact div_le_div_of_nonneg_right hq2 h0.le
-      have : (7 : ℝ) / 5 / h = 1 / h + 2 / 5 / h := by ring
-      simp only [leftStep]; linarith
+      have t2 : (7 : ℝ) / 5 / h = 1 / h + 2 / 5 / h := by ring
+      simp only [leftStep]; linarith only [t1, t2]
     have b6 : 1 / h + 1 / (4 * h ^ 3) ≤ (1 / (h + 1) + 1 / (h - 1 + 7 / 5 / h)) / 2 := by
-      rw [b4, div_le_iff₀ h0]; linarith
-    linarith
-  nlinarith [mul_le_mul_of_nonneg_left e1 hB]
+      rw [b4, div_le_iff₀ h0]; linarith only [b2]
+    linarith only [b5, b6]
+  linarith only [mul_le_mul_of_nonneg_left e1 hB, a2]
 
 /-- Lower bound for the first-order term. -/
 theorem first_order_lower {b h : ℝ} (hh : 4 ≤ h) (hl : |b| ≤ Real.log h) (hl1 : 1 ≤ Real.log h)

@@ -81,6 +81,7 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
   have hx0 : 0 ≤ x := by positivity
   have hx1 : x ≤ 1 / 8 := by rw [hx, div_le_div_iff₀ hρ0 (by norm_num)]; linarith
   have hxρ : x * ρ = ‖s‖ := by rw [hx]; field_simp
+  have heρ' : 2.7182818283 * ρ ≤ e * ρ := mul_le_mul_of_nonneg_right he1.le hρ0.le
   set A : Set ℂ := {w | ρ ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ} with hA
   set A₀ : Set ℂ := {w | ρ ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ e * ρ} with hA₀
   set A₁ : Set ℂ := {w | ρ ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ ρ + x * ρ} with hA₁
@@ -114,30 +115,32 @@ theorem shift_box {Z : Set ℂ} (hZ : MeasurableSet Z) {s a : ℂ} (hs : 8 * ‖
           have h1 := abs_le.1 (abs_norm_sub_norm_le w (w - s))
           rw [sub_sub_cancel] at h1
           rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
-          have h4 : ‖w - 0‖ ≤ (1 + x) * ‖w - s‖ := by rw [sub_zero]; nlinarith [h1.2]
+          have h4 : ‖w - 0‖ ≤ (1 + x) * ‖w - s‖ := by 
+            rw [sub_zero]; linarith only [h1.2, hxρ, mul_le_mul_of_nonneg_left ht hx0]
           calc ‖w - 0‖ ^ 2 ≤ ((1 + x) * ‖w - s‖) ^ 2 := by gcongr
             _ = (1 + x) ^ 2 * ‖w - s‖ ^ 2 := by ring
-            _ ≤ (1 + 3 * x) * ‖w - s‖ ^ 2 := by gcongr; nlinarith
+            _ ≤ (1 + 3 * x) * ‖w - s‖ ^ 2 := by gcongr; linarith only [mul_le_mul_of_nonneg_left hx1 hx0, hx0]
       _ ≤ ∫⁻ w in A₀ ∩ Z, ENNReal.ofReal (1 + 3 * x) * dens2 0 w := lintegral_mono_set inter_subset_right
       _ = ENNReal.ofReal (1 + 3 * x) * ∫⁻ w in A₀ ∩ Z, dens2 0 w :=
           lintegral_const_mul _ (measurable_dens2 0)
       _ ≤ _ := by gcongr; exact lintegral_le_volume_exp_preimage hZ a
   have t2 : ∫⁻ w in A₁, dens2 s w ≤ ENNReal.ofReal (2 * Real.pi * x) := by
-    refine (lintegral_annulus_le s hρ0 (by nlinarith)).trans (ENNReal.ofReal_le_ofReal ?_)
+    refine (lintegral_annulus_le s hρ0 (le_add_of_nonneg_right (by positivity))).trans (ENNReal.ofReal_le_ofReal ?_)
     have h1 : (ρ + x * ρ) / ρ = 1 + x := by field_simp
     rw [h1]
     have := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + x)
     gcongr
     linarith
   have t3 : ∫⁻ w in A₂, dens2 s w ≤ ENNReal.ofReal (2 * Real.pi * (2 * x)) := by
-    refine (lintegral_annulus_le s (by nlinarith) (by nlinarith)).trans (ENNReal.ofReal_le_ofReal ?_)
+    refine (lintegral_annulus_le s (by linarith only [hs, hxρ, heρ', hρ0]) (by linarith only [mul_nonneg hx0 hρ0.le])).trans (ENNReal.ofReal_le_ofReal ?_)
     have h0 : 0 < e - x := by linarith
     have h1 : (e * ρ) / (e * ρ - x * ρ) = e / (e - x) := by
       rw [← sub_mul, mul_div_mul_right _ _ hρ0.ne']
     rw [h1]
     have h2 := Real.log_le_sub_one_of_pos (div_pos (by linarith : 0 < e) h0)
     have h3 : e / (e - x) ≤ 1 + 2 * x := by
-      rw [div_le_iff₀ h0]; nlinarith
+      rw [div_le_iff₀ h0]
+      linarith only [mul_nonneg hx0 (by linarith only [he1, hx1] : 0 ≤ 2 * e - 1 - 2 * x)]
     gcongr
     linarith
   have hE := volume_pbox_inter_le a {ζ | Complex.exp ζ ∈ Z}
@@ -170,7 +173,7 @@ theorem sum_min_le (N : ℕ) : ∀ K : ℝ, 0 ≤ K →
   | zero =>
     intro K hK
     rw [Finset.range_zero, Finset.sum_empty]
-    exact mul_nonneg (by norm_num) (Real.log_nonneg (by nlinarith))
+    exact mul_nonneg (by norm_num) (Real.log_nonneg (le_add_of_nonneg_right (by positivity)))
   | succ N ih =>
     intro K hK
     have h0 : 0 < Real.exp 1 := Real.exp_pos 1
@@ -199,9 +202,10 @@ theorem sum_min_le (N : ℕ) : ∀ K : ℝ, 0 ≤ K →
       have h8 : min 1 K ≤ 3 * ((Real.exp 1 - 1) * K / (1 + Real.exp 1 * K)) := by
         rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
         rcases le_total 1 K with h | h
-        · rw [min_eq_left h]; nlinarith
+        · rw [min_eq_left h]; linarith only [h, mul_le_mul_of_nonneg_right he1.le hK]
         · rw [min_eq_right h]
-          nlinarith [mul_nonneg hK (sub_nonneg.2 h), Real.exp_one_lt_d9]
+          linarith only [mul_nonneg (mul_nonneg h0.le hK) (sub_nonneg.2 h),
+            mul_le_mul_of_nonneg_right he1.le hK, hK]
       linarith
     linarith
 

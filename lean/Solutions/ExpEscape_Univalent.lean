@@ -120,12 +120,12 @@ theorem koebe_disc {g : ℂ → ℂ} {c : ℂ} {R : ℝ} (hR : 0 < R)
     rw [(hder x (mem_ball_zero_iff.2 hx1)).deriv, hxu, norm_div] at h1 h2
     have h3 : (4 / 27 : ℝ) ≤ (1 - ‖x‖) / (1 + ‖x‖) ^ 3 := by
       rw [le_div_iff₀ (by positivity)]
-      have : (1 + ‖x‖) ^ 3 ≤ (3 / 2) ^ 3 := by gcongr; linarith
-      nlinarith
+      have : (1 + ‖x‖) ^ 3 ≤ (3 / 2) ^ 3 := by gcongr; linarith only [hxn]
+      linarith only [this, hxn]
     have h4 : (1 + ‖x‖) / (1 - ‖x‖) ^ 3 ≤ 12 := by
       rw [div_le_iff₀ (by apply pow_pos; linarith)]
-      have : (1 / 2 : ℝ) ^ 3 ≤ (1 - ‖x‖) ^ 3 := by gcongr; linarith
-      nlinarith
+      have : (1 / 2 : ℝ) ^ 3 ≤ (1 - ‖x‖) ^ 3 := by gcongr; linarith only [hxn]
+      linarith only [this, hxn]
     exact ⟨(le_div_iff₀ hd0).1 (h3.trans h1), (div_le_iff₀ hd0).1 (h2.trans h4)⟩
   · intro y hy
     have h1 := OAI.StrictInverseFirstPower.koebe_quarter hFd hFi hF0 hF1

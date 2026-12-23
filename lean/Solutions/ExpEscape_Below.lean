@@ -110,7 +110,7 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
   -- the loss at the ends of a wide box
   have hends : 2 * Y * pL + A * Real.sqrt Y ≤ L * η := by
     have h1 : Real.sqrt Y ≤ Y := by
-      rw [Real.sqrt_le_left hY0.le]; nlinarith
+      rw [Real.sqrt_le_left hY0.le, sq]; exact le_mul_of_one_le_right hY0.le hloglen
     have h2 : pL ≤ 8 := by rw [hpL]; linarith
     calc 2 * Y * pL + A * Real.sqrt Y ≤ 2 * Y * 8 + A * Y := by gcongr
       _ = (16 + A) * (Y / Real.sqrt ρ) * Real.sqrt ρ := by field_simp; ring
@@ -132,8 +132,9 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
     rw [h4]
     have h6 : Real.pi * (pR + (pL + η)) ≤ 2 * Real.pi * (pot β v + μ - 47 / 2 * η) := by
       have h7 : pR + (pL + η) ≤ 2 * (pot β v + μ - 47 / 2 * η) := by rw [hpR, hpL]; linarith
-      nlinarith
-    nlinarith
+      linarith [mul_le_mul_of_nonneg_left h7 hpi.le]
+    have h8 : 3 * η ≤ Real.pi * η := mul_le_mul_of_nonneg_right hpi3.le hη0.le
+    linarith
   · -- boxes in the right half-plane
     intro a haS ha0 ha4
     have h1 : |Real.log ‖lam‖| < a.re := by
@@ -289,7 +290,7 @@ theorem recur_bound {lam : ℂ} (h : Escaping lam) {b b' A C c w₁ : ℝ} {N : 
       refine (volume_pbox_inter_le a _).trans (ENNReal.ofReal_le_ofReal ?_)
       have h1 := pot_ge hβ0 (le_max_left 4 (height (Real.exp a.re)))
       have h2 : (1 : ℝ) ≤ max 0 (1 - ((0 : ℕ) : ℝ) * δ) := by simp
-      nlinarith
+      exact le_mul_of_one_le_right (by positivity) (by linarith)
     | succ k ih =>
       intro a ha
       have hμ0 : 0 ≤ max 0 (1 - ((k + 1 : ℕ) : ℝ) * δ) := le_max_left _ _
@@ -313,7 +314,7 @@ theorem recur_bound {lam : ℂ} (h : Escaping lam) {b b' A C c w₁ : ℝ} {N : 
             rw [hβ, one_div_mul_eq_div, le_div_iff₀ (by linarith)]; linarith
           have h4 : 1 / height (Real.exp a.re) ≤ 1 / 100 := by gcongr
           have h5 : 1 ≤ pot β (height (Real.exp a.re)) := by unfold pot; linarith
-          nlinarith
+          exact le_mul_of_one_le_right (by positivity) (by linarith)
         · have hkδ : 0 ≤ (k : ℝ) * δ := by positivity
           refine (recur_step h hC hland hA hA1 hZ hfZ hper hβ0 hβ1 (le_max_left _ _)
             (max_le zero_le_one (by linarith)) hN hc ih hB ?_).trans (ENNReal.ofReal_le_ofReal ?_)

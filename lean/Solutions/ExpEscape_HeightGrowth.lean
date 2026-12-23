@@ -47,7 +47,7 @@ theorem height_rpow {x a : ℝ} (hx : 1 < x) (ha : 0 < a) (ha1 : a ≤ 1) (hla :
     rw [← Real.log_div (by linarith) hL'.ne']
     refine (Real.log_le_sub_one_of_pos (by positivity)).trans ?_
     rw [div_sub_one hL'.ne', div_le_div_iff₀ hL' (by linarith)]
-    nlinarith
+    linarith only [mul_nonneg (by linarith only [hla] : 0 ≤ Real.log a + 3) (by linarith only [hL] : 0 ≤ L), hla, hL]
   rw [e1, e2]; linarith
 
 theorem log_tower {h : ℝ} (hh : 1 ≤ h) : Real.log (tower h) = tower (h - 1) := by
@@ -95,8 +95,9 @@ theorem leftStep_le {b h v t : ℝ} (hb : 0 ≤ b) (hh : 4 ≤ h) (hbh : 1 + 2 *
       gcongr
     linarith
   · have h1 : 1 / h - 1 / v ≤ (v - h) / h := by
-      rw [div_sub_div _ _ (by linarith) (by linarith), div_le_div_iff₀ (by nlinarith) (by linarith)]
-      nlinarith [mul_nonneg (sub_nonneg.2 hvh) (by nlinarith : 0 ≤ h * v - h)]
+      rw [div_sub_div _ _ (by linarith) (by linarith), div_le_div_iff₀ (mul_pos (by linarith) (by linarith)) (by linarith)]
+      have h0 : 0 ≤ h := by linarith
+      linarith only [mul_nonneg (sub_nonneg.2 hvh) (mul_nonneg h0 (by linarith only [hv3] : 0 ≤ v - 1))]
     have h2 : b / (h * Real.log h) - b / (v * Real.log v) ≤ 2 * b * (v - h) / h / 3 := by
       have hlog : Real.log v - Real.log h ≤ (v - h) / h := by
         rw [← Real.log_div (by linarith) (by linarith)]
@@ -106,7 +107,7 @@ theorem leftStep_le {b h v t : ℝ} (hb : 0 ≤ b) (hh : 4 ≤ h) (hbh : 1 + 2 *
         have : h * (Real.log v - Real.log h) ≤ v - h := by
           calc h * (Real.log v - Real.log h) ≤ h * ((v - h) / h) := by gcongr
             _ = v - h := by field_simp
-        nlinarith [mul_nonneg (sub_nonneg.2 hvh) (by linarith : 0 ≤ Real.log v - 1)]
+        linarith only [this, mul_nonneg (sub_nonneg.2 hvh) (by linarith : 0 ≤ Real.log v - 1)]
       have h4 : b / (h * Real.log h) - b / (v * Real.log v)
           = b * (v * Real.log v - h * Real.log h) / (h * Real.log h * (v * Real.log v)) := by
         field_simp
@@ -118,7 +119,7 @@ theorem leftStep_le {b h v t : ℝ} (hb : 0 ≤ b) (hh : 4 ≤ h) (hbh : 1 + 2 *
         _ = 2 * b * (v - h) / h / 3 := by field_simp
     have h5 : (v - h) / h * (1 + 2 * b) ≤ v - h := by
       rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
-      nlinarith
+      exact mul_le_mul_of_nonneg_left hbh (sub_nonneg.2 hvh)
     have h6 : 2 * b * (v - h) / h / 3 ≤ (v - h) / h * (2 * b) := by
       have : 0 ≤ (v - h) / h * (2 * b) :=
         mul_nonneg (div_nonneg (by linarith) (by linarith)) (by linarith)

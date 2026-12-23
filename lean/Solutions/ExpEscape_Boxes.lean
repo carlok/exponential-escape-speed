@@ -215,24 +215,26 @@ theorem average_arith {ρ m pR pL r l t : ℝ} (hu : 50 ≤ ρ) (hm0 : 0 ≤ m) 
   rw [e3] at hts
   rw [e1, e4]
   have h3 : pR * r + pL * l ≤ (pR + pL) / 2 * (r + l) := by
-    nlinarith [mul_nonneg (sub_nonneg.2 hlr) (sub_nonneg.2 hRL)]
+    linarith only [mul_nonneg (sub_nonneg.2 hlr) (sub_nonneg.2 hRL)]
   have h4 : pR * r + pL * l ≤ (pR + pL) * Real.pi * (1 + 14 * x) := by
     calc _ ≤ _ := h3
       _ ≤ (pR + pL) / 2 * (2 * Real.pi * (1 + 14 * x)) := by gcongr
       _ = _ := by ring
-  have h5 : (pR + pL) * Real.pi ≤ 7 := by nlinarith
+  have h5 : (pR + pL) * Real.pi ≤ 7 := by
+    linarith only [hpi2, mul_le_mul_of_nonneg_right (by linarith only [hRL, h1] : pR + pL ≤ 2) hpi.le]
   have h6 : 0 ≤ (pR + pL) * Real.pi := by positivity
-  have h7 : (1 + 24 * x) * (1 + 14 * x) ≤ 1 + 45 * x := by nlinarith
+  have h7 : (1 + 24 * x) * (1 + 14 * x) ≤ 1 + 45 * x := by
+    linarith only [mul_le_mul_of_nonneg_left hx1 hx0.le, hx0]
   have h8 : (1 + 24 * x) * (32 * m * x) ≤ 48 * (m * x) := by
     have : 0 ≤ m * x := by positivity
-    nlinarith
+    linarith only [this, mul_le_mul_of_nonneg_left hx1 this]
   calc (1 + 24 * x) * (pR * r + pL * l + t)
       ≤ (1 + 24 * x) * ((pR + pL) * Real.pi * (1 + 14 * x) + 32 * m * x) := by gcongr
     _ = (pR + pL) * Real.pi * ((1 + 24 * x) * (1 + 14 * x)) + (1 + 24 * x) * (32 * m * x) := by ring
     _ ≤ (pR + pL) * Real.pi * (1 + 45 * x) + 48 * (m * x) := by gcongr
     _ ≤ Real.pi * (pR + pL) + 1000 * (1 + m) * x := by
         have : 0 ≤ m * x := by positivity
-        nlinarith
+        linarith only [this, hx0, mul_le_mul_of_nonneg_right h5 hx0.le]
 
 set_option maxHeartbeats 1000000 in
 /-- **The averaging step.** Suppose that `s` is in the right half-plane, and that `B` fills at most the
@@ -258,6 +260,8 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
   set e := Real.exp 1 with hedef
   set A : Set ℂ := {w | ρ ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ} with hA
   set A' : Set ℂ := {w | ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8} with hA'
+  have heρ : e * ρ ≤ 2.7182818286 * ρ := mul_le_mul_of_nonneg_right he2.le hρ0.le
+  have heρ' : 2.7182818283 * ρ ≤ e * ρ := mul_le_mul_of_nonneg_right he1.le hρ0.le
   have hmA : MeasurableSet A := measurableSet_annulus s _ _
   have hmA' : MeasurableSet A' := measurableSet_annulus s _ _
   have hmexp : Measurable fun ζ : ℂ => s + Complex.exp ζ := by fun_prop
@@ -308,7 +312,7 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
               have h4 := (abs_le.1 (Complex.abs_re_le_norm (a - s))).1
               rw [Complex.sub_re] at h4
               have h5 := ha.2
-              nlinarith
+              linarith
             refine (hleft a haS h h3).trans ?_
             have : a ∈ {w : ℂ | w.re < 0} := h
             simp only [hV, indicator_of_mem this]
@@ -329,8 +333,8 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
           refine h4.trans ?_
           have h5 : 24 / ρ * ‖w - s‖ ^ 2 ≥ 24 * ‖w - s‖ := by
             rw [ge_iff_le, div_mul_eq_mul_div, le_div_iff₀ hρ0]
-            nlinarith
-          nlinarith
+            linarith only [mul_le_mul_of_nonneg_left ht ht0.le]
+          linarith only [h5, ht, hu]
         · rw [indicator_of_notMem hwAB]; exact bot_le
       calc ∫⁻ w in pbox a, (A ∩ B).indicator (dens2 s) w
           ≤ ∫⁻ w in pbox a, B.indicator (fun _ => ENNReal.ofReal (1 + 24 / ρ) * dens2 s a) w :=
@@ -380,7 +384,7 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
       rw [hνL]; congr 2
       ext w; simp [hA']
     rw [h3]
-    refine (lintegral_annulus_le s (by linarith) (by nlinarith)).trans (ENNReal.ofReal_le_ofReal ?_)
+    refine (lintegral_annulus_le s (by linarith) (by linarith)).trans (ENNReal.ofReal_le_ofReal ?_)
     have h5 : (e * ρ + 8) / (ρ - 8) ≤ e * (1 + 14 / ρ) := by
       rw [div_le_iff₀ (by linarith)]
       have h6 : 14 / ρ * ρ = 14 := by field_simp
@@ -389,9 +393,9 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
         calc e * (1 + 14 / ρ) * (ρ - 8) = e * ρ + e * (14 / ρ * ρ - 8 - 8 * (14 / ρ)) := by ring
           _ = _ := by rw [h6]; ring
       rw [h8]
-      nlinarith
+      linarith only [mul_le_mul_of_nonneg_left h7 (by linarith only [he1] : 0 ≤ e), he1]
     have h9 : Real.log ((e * ρ + 8) / (ρ - 8)) ≤ 1 + 14 / ρ := by
-      refine (Real.log_le_log (div_pos (by nlinarith) (by linarith)) h5).trans ?_
+      refine (Real.log_le_log (div_pos (by linarith) (by linarith)) h5).trans ?_
       rw [Real.log_mul (by linarith) (by positivity), hedef, Real.log_exp]
       have := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + 14 / ρ)
       linarith
@@ -403,7 +407,7 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
       rintro w ⟨⟨_, hw2⟩, hw3⟩
       have h4 := abs_le.1 (Complex.abs_im_le_norm (w - s))
       rw [Complex.sub_im] at h4
-      exact ⟨hw3, by nlinarith [h4.1], by nlinarith [h4.2]⟩
+      exact ⟨hw3, by linarith [h4.1], by linarith [h4.2]⟩
     have hmT : MeasurableSet {w : ℂ | (ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8) ∧ w.re ∈ S} :=
       measurableSet_annulus_inter s _ _ hmS
     calc νS ≤ ∫⁻ _ in {w : ℂ | (ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8) ∧ w.re ∈ S},

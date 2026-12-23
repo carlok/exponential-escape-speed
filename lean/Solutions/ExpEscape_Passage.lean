@@ -116,7 +116,8 @@ theorem passage_log {lam : ℂ} (hlam : lam ≠ 0) {t : ℝ} (n : ℕ)
         simp only [hE]; field_simp
       rw [h2, norm_div, div_le_iff₀ (norm_pos_iff.2 hne)]
       have h3 := Complex.norm_exp_sub_one_sub_id_le (x := Complex.exp (T z)) (by linarith)
-      nlinarith [norm_nonneg (Complex.exp (T z))]
+      rw [sq] at h3
+      linarith only [h3, mul_le_mul_of_nonneg_right h1 (norm_nonneg (Complex.exp (T z)))]
     have hEslit : ∀ z : ℂ, z.re < t → E z ∈ Complex.slitPlane := by
       intro z hz
       refine Complex.mem_slitPlane_of_norm_lt_one (z := E z - 1) ?_ |> fun h => by simpa using h
@@ -224,7 +225,9 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
     have h4 : ‖z - w‖ ≤ δ / 2 * ‖z - w‖ := by
       calc ‖z - w‖ = ‖e z - e w‖ := by rw [h2, norm_neg]
         _ ≤ _ := h1
-    have h5 : ‖z - w‖ = 0 := by nlinarith [norm_nonneg (z - w)]
+    have h5 : ‖z - w‖ = 0 := by
+      have := mul_le_mul_of_nonneg_right (by linarith : δ / 2 ≤ 1 / 2) (norm_nonneg (z - w))
+      linarith only [h4, this, norm_nonneg (z - w)]
     exact sub_eq_zero.1 (norm_eq_zero.1 h5)
   have hfm : Measurable ((expMap lam)^[m + 2]) := by
     have : Measurable (expMap lam) := by unfold expMap; fun_prop
@@ -268,7 +271,8 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
       Real.volume_Icc, Real.volume_Icc, ← ENNReal.ofReal_mul (by linarith),
       ← ENNReal.ofReal_sub _ (by positivity)]
     refine ENNReal.ofReal_le_ofReal ?_
-    nlinarith
+    linarith only [mul_le_mul_of_nonneg_left hpi2.le hδ0.le,
+      mul_le_mul_of_nonneg_left (by linarith : δ ≤ 1 / 2) hδ0.le, hδ0]
   have hvolT : volume (T '' S) ≤ ENNReal.ofReal (2 * Real.pi * p + 9 * δ) := by
     calc volume (T '' S) ≤ volume (G ∩ Z) := measure_mono himage
       _ ≤ volume ((pbox a' ∩ Z) ∪ (G \ pbox a')) := by
@@ -294,7 +298,7 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
       have h3 := norm_sub_norm_le (1 : ℂ) (-deriv e z)
       rw [norm_one, norm_neg, sub_neg_eq_add] at h3
       linarith
-    nlinarith
+    nlinarith only [mul_self_le_mul_self (by linarith : 0 ≤ 1 - δ / 2) h2, sq_nonneg δ]
   have hSfin : volume S ≠ ∞ := ne_top_of_le_ne_top (by rw [volume_pbox]; exact ENNReal.ofReal_ne_top)
     (measure_mono inter_subset_left : volume S ≤ volume (pbox a))
   have hreal : (1 - δ) * (volume S).toReal ≤ 2 * Real.pi * p + 9 * δ := by
@@ -305,13 +309,14 @@ theorem landing_box {lam : ℂ} (h : Escaping lam) : ∃ C : ℝ, 1 ≤ C ∧
   refine ENNReal.ofReal_le_ofReal ?_
   have hpi3 := Real.pi_gt_three
   have h1 : 2 * Real.pi * p + 9 * δ ≤ (1 - δ) * (2 * Real.pi * (p + 6 * δ)) := by
-    have h2 : 2 * Real.pi * p ≤ 6.3 := by nlinarith
+    have h2 : 2 * Real.pi * p ≤ 6.3 := by
+      linarith only [hpi2, mul_le_mul_of_nonneg_left (by linarith : p ≤ 1) hpi.le]
     have h3 : 0 ≤ (1 / 2 - δ) * δ := mul_nonneg (by linarith) hδ0.le
     have h4 : 2 * Real.pi * p * δ ≤ 6.3 * δ := by gcongr
     have h5 : 36 * (δ - δ ^ 2) ≤ 12 * Real.pi * (δ - δ ^ 2) := by
-      have : 0 ≤ δ - δ ^ 2 := by nlinarith
-      nlinarith
-    nlinarith
+      have : 0 ≤ δ - δ ^ 2 := by linarith only [h3, hδ0]
+      linarith only [mul_le_mul_of_nonneg_right hpi3.le this]
+    linarith only [h3, h4, h5, hδ0]
   have h2 : 0 < 1 - δ := by linarith
   exact le_of_mul_le_mul_left (hreal.trans h1) h2
 

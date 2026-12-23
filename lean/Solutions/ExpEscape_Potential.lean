@@ -120,11 +120,14 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
     congr 1; ring
   have hry : y ^ 2 / 8 ≤ r := by
     have := Real.quadratic_le_exp_of_nonneg (by positivity : 0 ≤ y / 2)
-    rw [hrexp]; nlinarith
+    rw [hrexp]; linarith [show (y / 2) ^ 2 / 2 = y ^ 2 / 8 by ring]
   have hr0 : 0 < r := by rw [hrexp]; exact Real.exp_pos _
+  have hyy : 100 * y ≤ y ^ 2 := by
+    rw [sq]; exact mul_le_mul_of_nonneg_right (h100.trans hyh) hy0.le
   have hyr : y / r ≤ 8 / y := by
-    rw [div_le_div_iff₀ hr0 hy0]; nlinarith
-  have hr1 : 100 ≤ r := by nlinarith
+    rw [div_le_div_iff₀ hr0 hy0]; linarith [sq y]
+  have hr1 : 100 ≤ r := by linarith
+  have hr2 : 100 * r ≤ r * r := mul_le_mul_of_nonneg_right hr1 hr0.le
   have hrinv : 1 / r ≤ 8 / y := by
     refine le_trans ?_ hyr
     gcongr
@@ -132,7 +135,7 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
   set Lh := (⌈r⌉₊ : ℝ) with hLh
   have hL1 : r ≤ Lh := Nat.le_ceil r
   have hL2 : Lh ≤ r + 1 := (Nat.ceil_lt_add_one hr0.le).le
-  have ht0 : 0 < tower (h - 2) := by nlinarith
+  have ht0 : 0 < tower (h - 2) := by linarith
   -- heights of numbers below `ρ²`
   have hsq' : ∀ x, 0 ≤ x → x ≤ ρ ^ 2 → height x ≤ h + 6 / tower (h - 2) := by
     intro x hx0 hx
@@ -144,10 +147,11 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
         rw [hy, log_tower (by linarith)]; congr 1; ring
       rw [← h4]
       exact Real.log_le_log hy0 (by linarith)
-    have h5 := height_rpow (x := ρ ^ 2) (a := 1 / 2) (one_lt_pow₀ (by nlinarith) two_ne_zero)
+    have h5 := height_rpow (x := ρ ^ 2) (a := 1 / 2) (one_lt_pow₀ (by linarith) two_ne_zero)
       (by norm_num) (by norm_num) (by
         have : -3 ≤ Real.log (1 / 4 : ℝ) := log_third.2.1
-        exact this.trans (Real.log_le_log (by norm_num) (by norm_num))) (by nlinarith)
+        exact this.trans (Real.log_le_log (by norm_num) (by norm_num)))
+      (by linarith)
     have h6 : (ρ ^ 2) ^ (1 / 2 : ℝ) = ρ := by
       rw [← Real.sqrt_eq_rpow, Real.sqrt_sq hρ0.le]
     rw [h6, hρ, height_tower h h0.le] at h5
@@ -164,7 +168,7 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
       linarith
     refine h1.trans ?_
     gcongr
-    nlinarith
+    rw [sq]; exact mul_le_mul_of_nonneg_left hlogh h0.le
   have ht3 : (0 : ℝ) ≤ 6 / tower (h - 2) := by positivity
   have hstep : leftStep b h + (b' - b) / (h * Real.log h) = leftStep b' h := by
     unfold leftStep; ring
@@ -176,7 +180,8 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
   · unfold leftStep
     have h1 : 1 / h ≤ 1 / 100 := by gcongr
     have h2 : b' / (h * Real.log h) ≤ 1 / 100 := by
-      rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+      linarith [le_mul_of_one_le_right h0.le hlog1.le]
     linarith
   · unfold leftStep
     have h1 : 0 ≤ 1 / h := by positivity
@@ -196,7 +201,8 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
         unfold leftStep
         have h6 : 1 / height x ≤ 1 / 4 := by gcongr
         have h7 : b / (height x * Real.log (height x)) ≤ 1 / 4 := by
-          rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+          rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+          linarith [le_mul_of_one_le_right (by linarith : 0 ≤ height x) hlx.le]
         linarith
       have h8 : h - 1 ≤ leftStep b' h := by
         unfold leftStep
@@ -204,9 +210,9 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
         have h2 : 0 ≤ b' / (h * Real.log h) := div_nonneg (by linarith) (by positivity)
         linarith
       linarith
-  · have h1 : c ≤ y := by nlinarith
-    have h2 : y ≤ r := by nlinarith
-    have h3 : r ≤ ρ := by nlinarith
+  · have h1 : c ≤ y := by linarith [le_mul_of_one_le_right (by linarith : 0 ≤ 800 * (3000 + 50 * c)) hh3]
+    have h2 : y ≤ r := by linarith
+    have h3 : r ≤ ρ := by linarith
     have h4 : 7 ≤ ρ := by linarith
     calc 4 * ρ + Lh + c ≤ 7 * ρ := by linarith
       _ ≤ ρ * ρ := by gcongr
@@ -217,11 +223,12 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
           rw [← mul_div_assoc, div_le_div_iff₀ hy0 (by positivity)]
           linarith
   · have h1 : (Lh + 7) / ρ ≤ 9 * (1 / r) := by
-      rw [← hrr, ← mul_div_assoc, div_le_div_iff₀ (by positivity) hr0]; nlinarith
+      rw [← hrr, ← mul_div_assoc, div_le_div_iff₀ (by positivity) hr0]
+      linarith [mul_le_mul_of_nonneg_right (by linarith : Lh + 7 ≤ 9 * r) hr0.le]
     have h2 : (Lh + c) / ρ ≤ (2 + c) * (1 / r) := by
       rw [← hrr, ← mul_div_assoc, div_le_div_iff₀ (by positivity) hr0]
-      have h3 : Lh + c ≤ (2 + c) * r := by nlinarith
-      nlinarith
+      have h3 : Lh + c ≤ (2 + c) * r := by linarith [le_mul_of_one_le_right hc (by linarith : 1 ≤ r)]
+      linarith [mul_le_mul_of_nonneg_right h3 hr0.le]
     have h3 : (3000 + 50 * c) * (1 / r) ≤ (3000 + 50 * c) * (8 / y) := by gcongr
     have h4 : (3000 + 50 * c) * (8 / y) ≤ 1 / (100 * h ^ 3) := by
       rw [← mul_div_assoc, div_le_div_iff₀ hy0 (by positivity)]
@@ -231,7 +238,7 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
     have h7 : 0 ≤ 1 / r := by positivity
     rw [h5]
     linarith
-  · nlinarith
+  · linarith
   · rw [hlogρ]; linarith
 
 end ExpEscape

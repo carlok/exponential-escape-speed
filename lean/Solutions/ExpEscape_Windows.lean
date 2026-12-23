@@ -93,13 +93,15 @@ theorem average_arith' {x y pR pL n t : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 7)
   have h3 : pR * n + pL * n ≤ (pR + pL) * (Real.pi * (1 + 2 * x)) := by
     rw [← add_mul]; gcongr
   have h4 : 0 ≤ (pR + pL) * Real.pi := by positivity
-  have h5 : (pR + pL) * Real.pi ≤ 26 := by nlinarith
+  have h5 : (pR + pL) * Real.pi ≤ 26 := by
+    linarith only [hpi2, mul_le_mul_of_nonneg_right h2 hpi.le]
   calc (1 + 3 * x) * (pR * n + pL * n + t)
       ≤ (1 + 3 * x) * ((pR + pL) * (Real.pi * (1 + 2 * x)) + 32 * y) := by gcongr
     _ = (pR + pL) * Real.pi * ((1 + 3 * x) * (1 + 2 * x)) + (1 + 3 * x) * (32 * y) := by ring
     _ ≤ (pR + pL) * Real.pi * (1 + 6 * x) + 50 * y :=
-        add_le_add (mul_le_mul_of_nonneg_left (by nlinarith) h4) (by nlinarith)
-    _ ≤ _ := by nlinarith
+        add_le_add (mul_le_mul_of_nonneg_left (by linarith only [mul_le_mul_of_nonneg_left hx1 hx0, hx0]) h4)
+          (by linarith only [mul_le_mul_of_nonneg_right hx1 hy, hy])
+    _ ≤ _ := by linarith only [mul_le_mul_of_nonneg_right h5 hx0, hx0]
 
 set_option maxHeartbeats 1600000 in
 /-- **The averaging step, below the critical speed.** Suppose that `Z` fills at most the fraction `pR` of
@@ -130,6 +132,8 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
   have hx0 : 0 < x := by positivity
   have hx1 : x ≤ 1 / 7 := by rw [hx, div_le_div_iff₀ hρ0 (by norm_num)]; linarith
   have hxρ : x * ρ = D := by rw [hx]; field_simp
+  have heρ : e * ρ ≤ 2.7182818286 * ρ := mul_le_mul_of_nonneg_right he2.le hρ0.le
+  have heρ' : 2.7182818283 * ρ ≤ e * ρ := mul_le_mul_of_nonneg_right he1.le hρ0.le
   set A : Set ℂ := {w | ρ ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ e * ρ} with hA
   set A' : Set ℂ := {w | ρ - D ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ e * ρ + D} with hA'
   have hmA : MeasurableSet A := measurableSet_annulus 0 _ _
@@ -170,20 +174,20 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
           simp only [hV, indicator_of_mem this, mul_add, mul_one]
           exact le_add_self
         · rcases lt_trichotomy a.re 0 with h | h | h
-          · refine (hleft a haS h (by nlinarith [hre.1])).trans ?_
+          · refine (hleft a haS h (by linarith [hre.1])).trans ?_
             have : a ∈ {w : ℂ | w.re < 0} := h
             rw [ENNReal.ofReal_mul (by positivity)]
             simp only [hV, indicator_of_mem this]
             gcongr
             exact le_add_right le_add_self
           · exact absurd (h ▸ h0S) haS
-          · refine (hright a haS h (by nlinarith [hre.2])).trans ?_
+          · refine (hright a haS h (by linarith [hre.2])).trans ?_
             have : a ∈ {w : ℂ | 0 < w.re} := h
             rw [ENNReal.ofReal_mul (by positivity)]
             simp only [hV, indicator_of_mem this, add_assoc]
             gcongr
             exact le_self_add
-      have hr0 : 0 < ‖a - 0‖ := lt_of_lt_of_le (by nlinarith) ha.1
+      have hr0 : 0 < ‖a - 0‖ := lt_of_lt_of_le (by linarith) ha.1
       have hpt : ∀ w ∈ wbox L a, (A ∩ Z).indicator (dens2 0) w
           ≤ Z.indicator (fun _ => ENNReal.ofReal (1 + 3 * x) * dens2 0 a) w := by
         intro w hw
@@ -195,10 +199,11 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
           have ht : ρ ≤ ‖w - 0‖ := hwAB.1.1
           have ht0 : 0 < ‖w - 0‖ := by linarith
           rw [← div_eq_mul_inv, inv_eq_one_div, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
-          have h4 : ‖a - 0‖ ≤ (1 + x) * ‖w - 0‖ := by nlinarith
+          have h4 : ‖a - 0‖ ≤ (1 + x) * ‖w - 0‖ := by
+            linarith only [h3, hxρ, mul_le_mul_of_nonneg_left ht hx0.le]
           calc ‖a - 0‖ ^ 2 ≤ ((1 + x) * ‖w - 0‖) ^ 2 := by gcongr
             _ = (1 + x) ^ 2 * ‖w - 0‖ ^ 2 := by ring
-            _ ≤ (1 + 3 * x) * ‖w - 0‖ ^ 2 := by gcongr; nlinarith
+            _ ≤ (1 + 3 * x) * ‖w - 0‖ ^ 2 := by gcongr; linarith only [mul_le_mul_of_nonneg_left hx1 hx0.le, hx0]
         · rw [indicator_of_notMem hwAB]; exact bot_le
       calc ∫⁻ w in wbox L a, (A ∩ Z).indicator (dens2 0) w
           ≤ ∫⁻ w in wbox L a, Z.indicator (fun _ => ENNReal.ofReal (1 + 3 * x) * dens2 0 a) w :=
@@ -249,17 +254,19 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
       rintro w ⟨hw1, hw2⟩
       exact ⟨hw1, not_lt.2 hw2.le⟩
     rw [hLR] at h3
-    refine h3.trans ((lintegral_annulus_le 0 (by nlinarith) (by nlinarith)).trans
+    refine h3.trans ((lintegral_annulus_le 0 (by linarith) (by linarith)).trans
       (ENNReal.ofReal_le_ofReal ?_))
     have h5 : (e * ρ + D) / (ρ - D) ≤ e * (1 + 2 * x) := by
-      rw [div_le_iff₀ (by nlinarith), ← hxρ]
+      rw [div_le_iff₀ (by linarith), ← hxρ]
       have h6 : e * ρ + x * ρ ≤ e * ((1 + 2 * x) * (1 - x)) * ρ := by
-        have h8 : 0 ≤ e - 1 - 2 * (e * x) := by nlinarith
-        have h7 : e + x ≤ e * ((1 + 2 * x) * (1 - x)) := by nlinarith [mul_nonneg hx0.le h8]
-        nlinarith
+        have h8 : 0 ≤ e - 1 - 2 * (e * x) := by
+          linarith only [he1, mul_le_mul_of_nonneg_left hx1 (by linarith only [he1] : 0 ≤ e)]
+        have h7 : e + x ≤ e * ((1 + 2 * x) * (1 - x)) := by
+          linarith only [mul_nonneg hx0.le h8]
+        linarith only [mul_le_mul_of_nonneg_right h7 hρ0.le]
       linarith [show e * (1 + 2 * x) * (ρ - x * ρ) = e * ((1 + 2 * x) * (1 - x)) * ρ by ring]
     have h9 : Real.log ((e * ρ + D) / (ρ - D)) ≤ 1 + 2 * x := by
-      refine (Real.log_le_log (div_pos (by nlinarith) (by nlinarith)) h5).trans ?_
+      refine (Real.log_le_log (div_pos (by linarith) (by linarith)) h5).trans ?_
       rw [Real.log_mul (by linarith) (by positivity), hedef, Real.log_exp]
       have := Real.log_le_sub_one_of_pos (by positivity : 0 < 1 + 2 * x)
       linarith
@@ -270,16 +277,16 @@ theorem wbox_average {Z : Set ℂ} (hZ : MeasurableSet Z) {a₀ : ℂ} {L : ℝ}
       rintro w ⟨⟨_, hw2⟩, hw3⟩
       have h4 := abs_le.1 (Complex.abs_im_le_norm w)
       rw [sub_zero] at hw2
-      exact ⟨hw3, by nlinarith [h4.1], by nlinarith [h4.2]⟩
+      exact ⟨hw3, by linarith [h4.1], by linarith [h4.2]⟩
     have hmT : MeasurableSet {w : ℂ | (ρ - D ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ e * ρ + D) ∧ w.re ∈ S} :=
       measurableSet_annulus_inter 0 _ _ hmS
     calc νS ≤ ∫⁻ _ in {w : ℂ | (ρ - D ≤ ‖w - 0‖ ∧ ‖w - 0‖ ≤ e * ρ + D) ∧ w.re ∈ S},
           ENNReal.ofReal (4 / ρ ^ 2) := by
           refine setLIntegral_mono' hmT fun w hw => ENNReal.ofReal_le_ofReal ?_
-          have h5 : ρ / 2 ≤ ‖w - 0‖ := by nlinarith [hw.1.1]
+          have h5 : ρ / 2 ≤ ‖w - 0‖ := by linarith [hw.1.1]
           rw [inv_eq_one_div, div_le_div_iff₀ (by have : 0 < ‖w - 0‖ := by linarith
                                                   positivity) (by positivity)]
-          nlinarith
+          nlinarith only [h5, hρ0]
       _ ≤ ENNReal.ofReal (4 / ρ ^ 2) * volume Q := by
           rw [setLIntegral_const]; gcongr
       _ ≤ ENNReal.ofReal (4 / ρ ^ 2) * (ENNReal.ofReal m * ENNReal.ofReal (8 * ρ)) := by
