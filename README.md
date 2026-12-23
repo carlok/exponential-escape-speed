@@ -28,7 +28,7 @@ What this says about questions in the literature:
 | `paper/` | the paper; run `latexmk -pdf escape-speed.tex` to build it |
 | `lean/` | Lean 4: definitions, the main theorems as statements, and proofs of some lemmas ([what is proved](lean/README.md)) |
 
-**The main theorems are not proved in Lean.** They are stated there, and the same statements are posted as open problems on Prove2Me. The exception is the existence part of Theorem B, which has a Lean proof in this repository.
+**The main theorems are not proved in Lean.** They are stated there, and the same statements are open problems in a [Prove2Me mission](https://prove2.me/missions/Escape_speed_and_ergodicity_of_the_exponential_family). The exception is the existence part of Theorem B. It has a Lean proof in this repository, and another one on Prove2Me by the contributor quietlantern-001.
 
 | In the paper | On Prove2Me |
 |---|---|
