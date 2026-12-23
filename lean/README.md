@@ -2,7 +2,7 @@
 
 Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
 
-**Most of the main theorems of the paper are stated here, not proved.** `Theorems/ExpEscape_Main.lean` has nine statements, each with `sorry` as its proof. Two of them are proved in `Solutions/`: `exists_logRegular`, the last claim of Theorem B, and `nonrecurrent_above`, Theorem A(ii). `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
+**Most of the main theorems of the paper are stated here, not proved.** `Theorems/ExpEscape_Main.lean` has nine statements, each with `sorry` as its proof. Three of them are proved in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A, and `exists_logRegular`, the last claim of Theorem B. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
@@ -31,6 +31,13 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_BadSet.lean` | the starting points for which a passage is not controlled have small total length | none |
 | `Solutions/ExpEscape_Closing.lean` | the logarithmic drift inequality absorbs all errors | none |
 | `Solutions/ExpEscape_Critical.lean` | Theorem A(ii), by an argument that differs from the paper's: induction on the number of steps for one disc, then the dichotomy; no Proposition 5.2 | none |
+| `Solutions/ExpEscape_Shift.lean` | the centre of an annulus can be moved at a small cost; a sum of truncated exponentials | none |
+| `Solutions/ExpEscape_Windows.lean` | the averaging step with wide boxes and an annulus centred at 0 | none |
+| `Solutions/ExpEscape_Cells.lean` | the left half-plane in strips: the points that a passage does not control cost only a logarithmic amount per strip, and the next strip pays for it | none |
+| `Solutions/ExpEscape_Density.lean` | a compact set that catches most points after a moderate step; around a density point of a forward invariant set, discs of fixed size fill up along far-left times | none |
+| `Solutions/ExpEscape_Potential.lean` | the potential β log log h + 1/2 − 1/h and the inequalities for large heights | none |
+| `Solutions/ExpEscape_Below.lean` | the main estimate for Theorem A(i): a set of orbits that avoid a suitable compact set fills at most half of the image of any box in the right half-plane | none |
+| `Solutions/ExpEscape_Recurrent.lean` | Theorem A(i), by an argument that differs from the paper's at the end: a density point and Lemma 5.4(ii), no Proposition 5.2 | none |
 | `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang follows from three of the nine statements | through `Theorems/` |
 
 ## Checking the files
@@ -43,4 +50,4 @@ lake env lean Audit.lean
 
 `lake build` reports a `sorry` warning for each statement in `Theorems/`. `Audit.lean` prints the axioms of the main proved results.
 
-On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms, except in `ExpEscape_Goal.lean`, which rests on unproved statements. `check-statements.sh` then compares the eight proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
+On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms, except in `ExpEscape_Goal.lean`, which rests on unproved statements. `check-statements.sh` then compares the nine proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
