@@ -7,6 +7,8 @@ import Solutions.ExpEscape_Critical
 import Solutions.ExpEscape_Recurrent
 import Solutions.ExpEscape_Irrational
 import Solutions.ExpEscape_Goal
+import Solutions.ExpEscape_Rational
+import Solutions.ExpEscape_TheoremB
 
 /-! Axioms of the main proved statements. Run `lake env lean Audit.lean`. Every line should list only
 `propext`, `Classical.choice` and `Quot.sound`. -/
@@ -26,5 +28,8 @@ import Solutions.ExpEscape_Goal
 #print axioms ExpEscape.lemma_11_1
 #print axioms ExpEscape.theorem_A_i
 #print axioms ExpEscape.theorem_A_ii
+#print axioms ExpEscape.theorem_B_i
 #print axioms ExpEscape.theorem_B_ii
+#print axioms ExpEscape.theorem_B
+#print axioms ExpEscape.exists_not_ergodic
 #print axioms ExpEscape.question_2

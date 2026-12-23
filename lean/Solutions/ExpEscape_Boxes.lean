@@ -242,10 +242,10 @@ fraction `pR` of every box in the right half-plane and at most the fraction `pL`
 left half-plane, except for boxes whose real part is in a set `S` of length at most `m`. Then the
 image of a box under `ζ ↦ s + e^ζ` meets `B` in at most the fraction `(pR + pL) / 2`, up to a small
 error. -/
-theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}
+theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}
     (hu : 50 ≤ Real.exp a₀.re) {S : Set ℝ} (hS : MeasurableSet S) {m pR pL : ℝ} (hm0 : 0 ≤ m)
     (hm : volume S ≤ ENNReal.ofReal m) (h0 : 0 ≤ pR) (hRL : pR ≤ pL) (h1 : pL ≤ 1)
-    (hright : ∀ a : ℂ, a.re ∉ S → 0 ≤ a.re →
+    (hright : ∀ a : ℂ, a.re ∉ S → 0 ≤ a.re → a.re ≤ s.re + 3 * Real.exp a₀.re →
       volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pR))
     (hleft : ∀ a : ℂ, a.re ∉ S → a.re < 0 → -(4 * Real.exp a₀.re) ≤ a.re →
       volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pL)) :
@@ -304,7 +304,11 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
           simp only [indicator_of_mem this]
           exact le_add_self
         · rcases le_or_gt 0 a.re with h | h
-          · refine (hright a haS h).trans ?_
+          · have h3 : a.re ≤ s.re + 3 * ρ := by
+              have h4 := (Complex.re_le_norm (a - s)).trans ha.2
+              rw [Complex.sub_re] at h4
+              linarith only [hu, heρ, h4]
+            refine (hright a haS h h3).trans ?_
             have : a ∈ {w : ℂ | 0 ≤ w.re} := h
             simp only [hV, indicator_of_mem this, add_assoc]
             exact le_self_add
@@ -469,5 +473,17 @@ theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s
   rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 * Real.pi)] at hfinal
   exact ((ENNReal.mul_le_mul_iff_right h2pi ENNReal.ofReal_ne_top).1 hfinal).trans
     (ENNReal.ofReal_le_ofReal hreal)
+
+/-- The same without the upper bound on the boxes to the right. -/
+theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}
+    (hu : 50 ≤ Real.exp a₀.re) {S : Set ℝ} (hS : MeasurableSet S) {m pR pL : ℝ} (hm0 : 0 ≤ m)
+    (hm : volume S ≤ ENNReal.ofReal m) (h0 : 0 ≤ pR) (hRL : pR ≤ pL) (h1 : pL ≤ 1)
+    (hright : ∀ a : ℂ, a.re ∉ S → 0 ≤ a.re →
+      volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pR))
+    (hleft : ∀ a : ℂ, a.re ∉ S → a.re < 0 → -(4 * Real.exp a₀.re) ≤ a.re →
+      volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pL)) :
+    volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
+      ≤ ENNReal.ofReal (Real.pi * (pR + pL) + 1000 * (1 + m) / Real.exp a₀.re) :=
+  box_average_bdd hB hs hu hS hm0 hm h0 hRL h1 (fun a h2 h3 _ => hright a h2 h3) hleft
 
 end ExpEscape

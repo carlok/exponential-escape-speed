@@ -2,7 +2,7 @@
 
 Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
 
-**Five of the nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `ergodic_of_irrational`, Theorem B(ii); `exists_logRegular`, the last claim of Theorem B; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. Theorem B(i), Theorem C, Corollary 1.2 and Theorem D are stated but not proved. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
+**Six of the nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. Theorem C, Corollary 1.2 and Theorem D are stated but not proved. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
@@ -48,6 +48,10 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Step.lean` | the same inequality for averages over windows, in the height variable | none |
 | `Solutions/ExpEscape_Climb.lean` | averages over windows of any length converge to one limit L; from this, the fraction itself is at most L + o(1) | none |
 | `Solutions/ExpEscape_Irrational.lean` | Theorem B(ii), by an argument that differs from the paper's: no random walk, no functions of bounded variation, no Proposition 5.2 | none |
+| `Solutions/ExpEscape_Phase.lean` | the phase of a height, and a Green sum that is a supersolution for the walk with steps +1 and −δ | none |
+| `Solutions/ExpEscape_RatHeights.lean` | the heights that occur in one step under condition (G), with a summable error | none |
+| `Solutions/ExpEscape_Rational.lean` | Theorem B(i), by an argument simpler than the paper's: for rational δ the height modulo 1/N changes in a step only by a summable error, N being the denominator of δ, and two disjoint phases give two disjoint invariant sets of positive measure (up to null sets) | none |
+| `Solutions/ExpEscape_TheoremB.lean` | the rest of Theorem B: the hypothesis of (ii) implies (G), the map is non-recurrent under (G), and it is ergodic if and only if δ is irrational | none |
 | `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang: an ergodic, non-recurrent map exists | none |
 
 ## Checking the files
