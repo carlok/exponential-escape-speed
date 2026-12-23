@@ -1,5 +1,5 @@
 import Solutions.ExpEscape_LogDrift
-import Solutions.ExpEscape_HeightGrowth
+import Solutions.ExpEscape_Rescale
 
 /-! The potential of the recurrent case, and the inequalities that hold for large heights. -/
 
@@ -67,50 +67,55 @@ theorem pot_add_le {β u t : ℝ} (hβ : 0 ≤ β) (hβ1 : β ≤ 1) (hu : 4 ≤
   unfold pot
   linarith only [ht, h8, h9]
 
-/-- The inequalities for a large height `h`, with `ρ = T(h)`. Here `c` bounds a few constants and `A`
-is the constant of the strips. -/
-structure Big (b b' A c h : ℝ) : Prop where
-  h100 : 100 ≤ h
-  hA : A ≤ h
+/-- The inequalities for a large height `Θ h`, with `ρ = T(h)`. Here `c` bounds a few constants and
+`A` is the constant of the strips. -/
+structure Big (Θ : ℝ → ℝ) (b b' A c h : ℝ) : Prop where
+  h100 : 100 ≤ Θ h
+  hA : A ≤ Θ h
   drift : ∀ β : ℝ, 0 ≤ β →
-    (pot β (h + 1) + pot β (leftStep b' h)) / 2 ≤ pot β h - 1 / (4 * h ^ 3)
-  left_le : leftStep b' h ≤ h
-  le_left : h - 1 ≤ leftStep b' h
-  slow : height (h ^ 20) + 1 ≤ h / 2
-  hsq : ∀ x, 0 ≤ x → x ≤ tower h ^ 2 → height x ≤ h + 1 / (100 * h ^ 3)
-  left : ∀ x, 0 ≤ x → x ≤ tower h ^ 2 → 4 ≤ height x → leftStep b (height x) ≤ leftStep b' h
+    (pot β (Θ h + 1) + pot β (leftStep b' (Θ h))) / 2 ≤ pot β (Θ h) - 1 / (4 * Θ h ^ 3)
+  left_le : leftStep b' (Θ h) ≤ Θ h
+  le_left : Θ h - 1 ≤ leftStep b' (Θ h)
+  slow : ht Θ (Θ h ^ 20) + 1 ≤ Θ h / 2
+  hsq : ∀ x, 0 ≤ x → x ≤ tower h ^ 2 → ht Θ x ≤ Θ h + 1 / (100 * Θ h ^ 3)
+  left : ∀ x, 0 ≤ x → x ≤ tower h ^ 2 → 4 ≤ ht Θ x → leftStep b (ht Θ x) ≤ leftStep b' (Θ h)
   range : 4 * tower h + ⌈Real.sqrt (tower h)⌉₊ + c ≤ tower h ^ 2
-  err1 : (16 + A) * (Real.log (tower h) / Real.sqrt (tower h)) ≤ 1 / (100 * h ^ 3)
+  err1 : (16 + A) * (Real.log (tower h) / Real.sqrt (tower h)) ≤ 1 / (100 * Θ h ^ 3)
   err2 : 200 * ((⌈Real.sqrt (tower h)⌉₊ + 7) / tower h)
-    + 50 * ((⌈Real.sqrt (tower h)⌉₊ + c) / tower h) ≤ 2 / (100 * h ^ 3)
+    + 50 * ((⌈Real.sqrt (tower h)⌉₊ + c) / tower h) ≤ 2 / (100 * Θ h ^ 3)
   wide : 7 * (⌈Real.sqrt (tower h)⌉₊ + 7) ≤ tower h
   loglen : 1 ≤ Real.log (tower h)
 
 set_option maxHeartbeats 4000000 in
-theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' < 1) (hA : 0 ≤ A)
-    (hc : 0 ≤ c) : ∀ᶠ h : ℝ in atTop, Big b b' A c h := by
-  have hslow : ∀ᶠ h : ℝ in atTop, h ^ 20 ≤ tower (h / 2 - 1) := by
+theorem eventually_big {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' < 1) (hA : 0 ≤ A)
+    (hc : 0 ≤ c) : ∀ᶠ h : ℝ in atTop, Big Θ b b' A c h := by
+  have hK1 := hΘ.one_le
+  have hK0 : 0 < K := by linarith only [hK1]
+  have hslow : ∀ᶠ h : ℝ in atTop, h ^ 20 ≤ tower (h / 2 - 2) := by
     have h1 := (tendsto_id.atTop_div_const (show (0 : ℝ) < 2 by norm_num)).eventually
-      (pow_le_tower 1 20 (2 ^ 20))
+      (pow_le_tower 2 20 (2 ^ 20))
     filter_upwards [h1] with h hh
-    simp only [id, Nat.cast_one] at hh
+    simp only [id, Nat.cast_ofNat] at hh
     refine le_trans (le_of_eq ?_) hh
     rw [div_pow]; ring
-  filter_upwards [eventually_ge_atTop 100, eventually_ge_atTop A, eventually_ge_atTop (1 + 2 * b),
-    drift_recurrent_log hb', hslow, pow_le_tower 2 3 600, pow_le_tower 2 2 (6 / (b' - b)),
-    pow_le_tower 1 3 (800 * (16 + A)), pow_le_tower 1 3 (800 * (3000 + 50 * c)),
-    pow_le_tower 1 1 1] with h h100 hhA hh2b hdr hsl hT2 hT2' hT1 hT1' hT1''
+  filter_upwards [hΘ.tendsto.eventually_ge_atTop 100, hΘ.tendsto.eventually_ge_atTop A,
+    hΘ.tendsto.eventually_ge_atTop (1 + 2 * b), hΘ.tendsto.eventually (drift_recurrent_log hb'),
+    hΘ.tendsto.eventually hslow, hΘ.pow_le 2 3 (600 * K), hΘ.pow_le 2 2 (6 * K / (b' - b)),
+    hΘ.pow_le 1 3 (800 * (16 + A)), hΘ.pow_le 1 3 (800 * (3000 + 50 * c)),
+    hΘ.pow_le 1 1 1, eventually_ge_atTop 100, pow_le_tower 2 0 100]
+    with u h100 hhA hh2b hdr hsl hT2 hT2' hT1 hT1' hT1'' hu hT0
+  set h := Θ u with hh
   have h0 : 0 < h := by linarith only [hb, hbb, hb', h100]
   have hh3 : (1 : ℝ) ≤ h ^ 3 := one_le_pow₀ (by linarith only [hb, hbb, hb', h100])
   have hlog1 : 1 < Real.log h := one_lt_log (by linarith only [hb, hbb, hb', h100])
   have hlogh : Real.log h ≤ h := by linarith only [Real.log_le_sub_one_of_pos h0, hb, hbb, hb', h0]
-  set ρ := tower h with hρ
-  set y := tower (h - 1) with hy
-  simp only [Nat.cast_one, Nat.cast_ofNat, pow_one, one_mul] at hT2 hT2' hT1 hT1' hT1''
+  set ρ := tower u with hρ
+  set y := tower (u - 1) with hy
+  simp only [Nat.cast_one, Nat.cast_ofNat, pow_one, one_mul, pow_zero, mul_one] at hT2 hT2' hT1 hT1' hT1'' hT0
   have hyh : h ≤ y := hT1''
   have hy0 : 0 < y := by linarith only [hb, hbb, hb', h100, hT1'']
   have hρexp : ρ = Real.exp y := by
-    rw [hρ, hy, ← tower_add_one (by linarith only [hb, hbb, hb', h100] : 0 ≤ h - 1)]; congr 1; ring
+    rw [hρ, hy, ← tower_add_one (by linarith only [hu] : 0 ≤ u - 1)]; congr 1; ring
   have hlogρ : Real.log ρ = y := by rw [hρexp, Real.log_exp]
   have hρ0 : 0 < ρ := by rw [hρexp]; exact Real.exp_pos _
   set r := Real.sqrt ρ with hr
@@ -135,41 +140,46 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
   set Lh := (⌈r⌉₊ : ℝ) with hLh
   have hL1 : r ≤ Lh := Nat.le_ceil r
   have hL2 : Lh ≤ r + 1 := (Nat.ceil_lt_add_one hr0.le).le
-  have ht0 : 0 < tower (h - 2) := by linarith only [hb, hbb, hb', hT2, hh3]
+  have ht0 : 0 < tower (u - 2) := by linarith only [hT0]
   -- heights of numbers below `ρ²`
-  have hsq' : ∀ x, 0 ≤ x → x ≤ ρ ^ 2 → height x ≤ h + 6 / tower (h - 2) := by
+  have hsq₀ : ∀ x, 0 ≤ x → x ≤ ρ ^ 2 → height x ≤ u + 6 / tower (u - 2) := by
     intro x hx0 hx
     have h1 : height x ≤ height (ρ ^ 2) := height_mono hx0 hx
     have h2 : Real.log (ρ ^ 2) = 2 * y := by rw [Real.log_pow, hlogρ]; norm_num
-    have h3 : tower (h - 2) ≤ Real.log (Real.log (ρ ^ 2)) := by
+    have h3 : tower (u - 2) ≤ Real.log (Real.log (ρ ^ 2)) := by
       rw [h2]
-      have h4 : Real.log y = tower (h - 2) := by
-        rw [hy, log_tower (by linarith only [hb, hbb, hb', h100])]; congr 1; ring
+      have h4 : Real.log y = tower (u - 2) := by
+        rw [hy, log_tower (by linarith only [hu])]; congr 1; ring
       rw [← h4]
       exact Real.log_le_log hy0 (by linarith only [hb, hbb, hb', h100, hT1''])
     have h5 := height_rpow (x := ρ ^ 2) (a := 1 / 2) (one_lt_pow₀ (by linarith only [hb, hbb, hb', h100, hT1'', hrr, hry, hyy, hr2]) two_ne_zero)
       (by norm_num) (by norm_num) (by
         have : -3 ≤ Real.log (1 / 4 : ℝ) := log_third.2.1
         exact this.trans (Real.log_le_log (by norm_num) (by norm_num)))
-      (by linarith only [hb, hbb, hb', hT2, hh3, h3])
+      (by linarith only [hb, hbb, hb', hT0, h3])
     have h6 : (ρ ^ 2) ^ (1 / 2 : ℝ) = ρ := by
       rw [← Real.sqrt_eq_rpow, Real.sqrt_sq hρ0.le]
-    rw [h6, hρ, height_tower h h0.le] at h5
-    have h7 : 6 / Real.log (Real.log (ρ ^ 2)) ≤ 6 / tower (h - 2) := by gcongr
+    rw [h6, hρ, height_tower u (by linarith only [hu])] at h5
+    have h7 : 6 / Real.log (Real.log (ρ ^ 2)) ≤ 6 / tower (u - 2) := by gcongr
     rw [← hρ] at h5
     linarith only [h1, h5, h7]
-  have ht1 : 6 / tower (h - 2) ≤ 1 / (100 * h ^ 3) := by
-    rw [div_le_div_iff₀ ht0 (by positivity)]; linarith only [hT2]
-  have ht2 : 6 / tower (h - 2) ≤ (b' - b) / (h * Real.log h) := by
+  have hsq' : ∀ x, 0 ≤ x → x ≤ ρ ^ 2 → ht Θ x ≤ h + K * (6 / tower (u - 2)) := by
+    intro x hx0 hx
+    have := hΘ.lower (div_nonneg (by norm_num : (0 : ℝ) ≤ 6) ht0.le)
+      (sub_le_iff_le_add.2 (hsq₀ x hx0 hx))
+    exact sub_le_iff_le_add.1 this
+  have ht1 : K * (6 / tower (u - 2)) ≤ 1 / (100 * h ^ 3) := by
+    rw [← mul_div_assoc, div_le_div_iff₀ ht0 (by positivity)]; linarith only [hT2]
+  have ht2 : K * (6 / tower (u - 2)) ≤ (b' - b) / (h * Real.log h) := by
     have hbb0 : 0 < b' - b := sub_pos.2 hbb
-    have h1 : 6 / tower (h - 2) ≤ (b' - b) / h ^ 2 := by
-      rw [div_le_div_iff₀ ht0 (pow_pos h0 _)]
+    have h1 : K * (6 / tower (u - 2)) ≤ (b' - b) / h ^ 2 := by
+      rw [← mul_div_assoc, div_le_div_iff₀ ht0 (pow_pos h0 _)]
       rw [div_mul_eq_mul_div, div_le_iff₀ hbb0] at hT2'
       linarith only [hT2']
     refine h1.trans ?_
     gcongr
     rw [sq]; exact mul_le_mul_of_nonneg_left hlogh h0.le
-  have ht3 : (0 : ℝ) ≤ 6 / tower (h - 2) := by positivity
+  have ht3 : (0 : ℝ) ≤ K * (6 / tower (u - 2)) := by positivity
   have hstep : leftStep b h + (b' - b) / (h * Real.log h) = leftStep b' h := by
     unfold leftStep; ring
   refine ⟨h100, hhA, fun β hβ => ?_, ?_, ?_, ?_, fun x hx0 hx => (hsq' x hx0 hx).trans (by linarith only [ht1]),
@@ -188,21 +198,23 @@ theorem eventually_big {b b' A c : ℝ} (hb : 0 ≤ b) (hbb : b < b') (hb' : b' 
     have h2 : 0 ≤ b' / (h * Real.log h) := div_nonneg ((hb.trans_lt hbb).le) ((mul_pos h0 (one_pos.trans hlog1)).le)
     linarith only [h1, h2]
   · have h1 := height_mono (by positivity) hsl
-    rw [height_tower _ (by linarith only [hb, hbb, hb', h100])] at h1
-    linarith only [h1]
+    rw [height_tower _ (by linarith only [h100])] at h1
+    have h2 := (hΘ.near (height_nonneg (by positivity : 0 ≤ h ^ 20))).2
+    unfold ht
+    linarith only [h1, h2]
   · have h1 := hsq' x hx0 hx
-    by_cases h2 : 1 + 2 * b ≤ height x
+    by_cases h2 : 1 + 2 * b ≤ ht Θ x
     · have h3 := leftStep_le hb h4 h2 ht3 (ht1.trans (by
-        rw [div_le_one (by positivity)]; linarith only [hb, hbb, hb', hh3])) (by linarith only [h1] : height x - 6 / tower (h - 2) ≤ h)
+        rw [div_le_one (by positivity)]; linarith only [hb, hbb, hb', hh3])) (by linarith only [h1] : ht Θ x - K * (6 / tower (u - 2)) ≤ h)
       linarith
     · push Not at h2
       have hlx := one_lt_log h4
-      have h5 : leftStep b (height x) ≤ height x := by
+      have h5 : leftStep b (ht Θ x) ≤ ht Θ x := by
         unfold leftStep
-        have h6 : 1 / height x ≤ 1 / 4 := by gcongr
-        have h7 : b / (height x * Real.log (height x)) ≤ 1 / 4 := by
+        have h6 : 1 / ht Θ x ≤ 1 / 4 := by gcongr
+        have h7 : b / (ht Θ x * Real.log (ht Θ x)) ≤ 1 / 4 := by
           rw [div_le_div_iff₀ (mul_pos (Nat.ofNat_pos.trans_le h4) (one_pos.trans hlx)) (by norm_num)]
-          linarith [le_mul_of_one_le_right (by linarith : 0 ≤ height x) hlx.le]
+          linarith [le_mul_of_one_le_right (by linarith : 0 ≤ ht Θ x) hlx.le]
         linarith only [hb, hbb, hb', h4, h2]
       have h8 : h - 1 ≤ leftStep b' h := by
         unfold leftStep

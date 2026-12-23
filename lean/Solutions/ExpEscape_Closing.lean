@@ -1,4 +1,4 @@
-import Solutions.ExpEscape_HeightGrowth
+import Solutions.ExpEscape_Rescale
 
 /-! The inequality that closes the induction above the critical speed. -/
 
@@ -56,34 +56,39 @@ theorem leftStep_bounds {b : ℝ} (hb : 0 < b) :
   unfold leftStep
   constructor <;> linarith
 
-theorem closing {b k : ℝ} (hk : 0 < k) (hkb : k < b - 1) {C : ℝ} (hC : 0 ≤ C) :
+theorem closing {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {b k : ℝ} (hk : 0 < k) (hkb : k < b - 1)
+    {C : ℝ} (hC : 0 ≤ C) :
     ∀ᶠ h : ℝ in atTop,
-      3 ≤ leftStep b h ∧ leftStep b h ≤ h + 1 - 6 / tower (h - 2) ∧
-      (Real.log (h + 1 - 6 / tower (h - 2)) ^ (-k) + Real.log (leftStep b h) ^ (-k)) / 2
-        + C / Real.sqrt (tower (h - 2) / 2) ≤ Real.log h ^ (-k) := by
+      3 ≤ leftStep b (Θ h) ∧ leftStep b (Θ h) ≤ Θ h + 1 - K * (6 / tower (h - 2)) ∧
+      (Real.log (Θ h + 1 - K * (6 / tower (h - 2))) ^ (-k) + Real.log (leftStep b (Θ h)) ^ (-k)) / 2
+        + C / Real.sqrt (tower (h - 2) / 2) ≤ Real.log (Θ h) ^ (-k) := by
+  have hK1 := hΘ.one_le
+  have hKp : 0 < K := by linarith
   obtain ⟨m, hm⟩ := exists_nat_ge k
   set d := k * (b - 1 - k) / 4 with hd
   have hd0 : 0 < d := by
     have : 0 < b - 1 - k := by linarith
     positivity
-  set K := (6 * k + 2 * C) / d with hK
-  have hK0 : 0 ≤ K := by positivity
-  filter_upwards [drift_transient_log hk hkb, leftStep_bounds (by linarith : 0 < b),
-    eventually_ge_atTop 4, pow_le_tower 2 0 6, pow_le_tower 2 (2 * (m + 4)) (K ^ 2)]
-    with h h1 h2 h4 h5 h6
-  set T := tower (h - 2) with hT
-  have h5' : 6 ≤ T := by simpa using h5
+  set R := (6 * k * K + 2 * C) / d with hR
+  have hR0 : 0 ≤ R := by positivity
+  filter_upwards [hΘ.tendsto.eventually (drift_transient_log hk hkb),
+    hΘ.tendsto.eventually (leftStep_bounds (by linarith : 0 < b)),
+    hΘ.tendsto.eventually_ge_atTop 4, pow_le_tower 2 0 (6 * K), hΘ.pow_le 2 (2 * (m + 4)) (R ^ 2)]
+    with u h1 h2 h4 h5 h6
+  set h := Θ u with hh
+  set T := tower (u - 2) with hT
+  have h5' : 6 * K ≤ T := by simpa using h5
   have hT0 : 0 < T := by linarith
-  have h7 : 6 / T ≤ 1 := by rw [div_le_one hT0]; exact h5'
-  have h70 : 0 ≤ 6 / T := by positivity
+  have h7 : K * (6 / T) ≤ 1 := by rw [← mul_div_assoc, div_le_one hT0]; linarith
+  have h70 : 0 ≤ K * (6 / T) := by positivity
   have hl1 : (1 : ℝ) ≤ Real.log h := by
     rw [Real.le_log_iff_exp_le (by linarith)]; linarith [Real.exp_one_lt_three]
   have hlh : Real.log h ≤ h := (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
   refine ⟨by linarith [h2.1], by linarith [h2.2], ?_⟩
-  have h8 := log_rpow_neg_sub_le hk (v := h + 1 - 6 / T) (w := h + 1) (by linarith) (by linarith)
+  have h8 := log_rpow_neg_sub_le hk (v := h + 1 - K * (6 / T)) (w := h + 1) (by linarith) (by linarith)
   have hs : 0 < Real.sqrt T := Real.sqrt_pos.2 hT0
   -- the two errors are at most `K d / √T`
-  have h9 : 6 / T ≤ 6 / Real.sqrt T := by
+  have h9 : K * (6 / T) ≤ K * (6 / Real.sqrt T) := by
     gcongr
     calc Real.sqrt T ≤ Real.sqrt (T ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
       _ = T := Real.sqrt_sq hT0.le
@@ -96,9 +101,9 @@ theorem closing {b k : ℝ} (hk : 0 < k) (hkb : k < b - 1) {C : ℝ} (hC : 0 ≤
       rw [this]; linarith
     nlinarith
   -- the gain
-  have h12 : K * h ^ (m + 4) ≤ Real.sqrt T := by
+  have h12 : R * h ^ (m + 4) ≤ Real.sqrt T := by
     refine Real.le_sqrt_of_sq_le ?_
-    calc (K * h ^ (m + 4)) ^ 2 = K ^ 2 * h ^ (2 * (m + 4)) := by ring
+    calc (R * h ^ (m + 4)) ^ 2 = R ^ 2 * h ^ (2 * (m + 4)) := by ring
       _ ≤ T := h6
   have h13 : 1 / h ^ (m + 4) ≤ Real.log h ^ (-k) / (h * Real.log h) ^ 2 := by
     have h14 : 1 / h ^ m ≤ Real.log h ^ (-k) := by
@@ -112,17 +117,17 @@ theorem closing {b k : ℝ} (hk : 0 < k) (hkb : k < b - 1) {C : ℝ} (hC : 0 ≤
         _ = h ^ 4 := by ring
     calc 1 / h ^ (m + 4) = 1 / h ^ m / h ^ 4 := by rw [pow_add]; field_simp
       _ ≤ Real.log h ^ (-k) / (h * Real.log h) ^ 2 := by gcongr
-  have h16 : (6 * k + 2 * C) / Real.sqrt T ≤ d * (Real.log h ^ (-k) / (h * Real.log h) ^ 2) := by
+  have h16 : (6 * k * K + 2 * C) / Real.sqrt T ≤ d * (Real.log h ^ (-k) / (h * Real.log h) ^ 2) := by
     refine le_trans ?_ (mul_le_mul_of_nonneg_left h13 hd0.le)
     rw [mul_one_div, div_le_div_iff₀ hs (by positivity)]
-    calc (6 * k + 2 * C) * h ^ (m + 4) = d * (K * h ^ (m + 4)) := by rw [hK]; field_simp
+    calc (6 * k * K + 2 * C) * h ^ (m + 4) = d * (R * h ^ (m + 4)) := by rw [hR]; field_simp
       _ ≤ d * Real.sqrt T := by gcongr
   have h17 : Real.log h ^ (-k) * (1 - k * (b - 1 - k) / 4 / (h * Real.log h) ^ 2)
       = Real.log h ^ (-k) - d * (Real.log h ^ (-k) / (h * Real.log h) ^ 2) := by rw [hd]; ring
   rw [h17] at h1
-  have h18 : (6 * k + 2 * C) / Real.sqrt T = k * (6 / Real.sqrt T) + 2 * C / Real.sqrt T := by ring
-  have h19 : k * (h + 1 - (h + 1 - 6 / T)) ≤ k * (6 / Real.sqrt T) := by gcongr; linarith
-  have h20 : 0 ≤ k * (6 / Real.sqrt T) := by positivity
+  have h18 : (6 * k * K + 2 * C) / Real.sqrt T = k * (K * (6 / Real.sqrt T)) + 2 * C / Real.sqrt T := by ring
+  have h19 : k * (h + 1 - (h + 1 - K * (6 / T))) ≤ k * (K * (6 / Real.sqrt T)) := by gcongr; linarith
+  have h20 : 0 ≤ k * (K * (6 / Real.sqrt T)) := by positivity
   linarith
 
 end ExpEscape

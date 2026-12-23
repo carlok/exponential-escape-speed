@@ -11,6 +11,7 @@ import Solutions.ExpEscape_Rational
 import Solutions.ExpEscape_TheoremB
 import Solutions.ExpEscape_Polynomial
 import Solutions.ExpEscape_GoldenMap
+import Solutions.ExpEscape_OtherHeights
 
 /-! Axioms of the main proved statements. Run `lake env lean Audit.lean`. Every line should list only
 `propext`, `Classical.choice` and `Quot.sound`. -/
@@ -38,4 +39,8 @@ import Solutions.ExpEscape_GoldenMap
 #print axioms ExpEscape.nonrecurrent_of_fast
 #print axioms ExpEscape.corollary_1_2
 #print axioms ExpEscape.theorem_D
+#print axioms ExpEscape.theorem_A_i_smooth
+#print axioms ExpEscape.theorem_A_ii_smooth
+#print axioms ExpEscape.corollary_periodic_below
+#print axioms ExpEscape.corollary_periodic_above
 #print axioms ExpEscape.question_2

@@ -29,5 +29,9 @@ check ExpEscape_Visits    ExpEscape_Lemmas lemma_5_4_ii      ergodic_of_compact_
 check ExpEscape_Omega     ExpEscape_Lemmas lemma_5_3         postSing_subset_omegaSet
 check ExpEscape_Dichotomy ExpEscape_Lemmas dichotomy         ergodic_or_nonrecurrent
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_11_1        exists_orbit_prescribed
+check ExpEscape_OtherHeights ExpEscape_Main theorem_A_i_smooth       recurrent_below_height
+check ExpEscape_OtherHeights ExpEscape_Main theorem_A_ii_smooth      nonrecurrent_above_height
+check ExpEscape_OtherHeights ExpEscape_Main corollary_periodic_below recurrent_below_periodic
+check ExpEscape_OtherHeights ExpEscape_Main corollary_periodic_above nonrecurrent_above_periodic
 
 exit $status

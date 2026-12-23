@@ -1,13 +1,13 @@
 # Lean files
 
-Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
+Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height H is H₀ of the paper. Theorem A is also proved for the other heights of the paper.
 
-**All nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; `not_ergodic_of_fast`, Theorem C; `not_ergodic_of_iterated_exp`, Corollary 1.2; `golden_example`, Theorem D; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
+**All thirteen main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists them, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `recurrent_below_height` and `nonrecurrent_above_height`, the same for the other heights; `recurrent_below_periodic` and `nonrecurrent_above_periodic`, Corollary 1.1; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; `not_ergodic_of_fast`, Theorem C; `not_ergodic_of_iterated_exp`, Corollary 1.2; `golden_example`, Theorem D; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
 | `Definitions/Def_ExpEscape.lean` | the map, its singular orbit, ergodicity, non-recurrence, ω-limit set, height H and its inverse T | none |
-| `Theorems/ExpEscape_Main.lean` | the nine statements | all |
+| `Theorems/ExpEscape_Main.lean` | the thirteen statements | all |
 | `Theorems/ExpEscape_Lemmas.lean` | Lemma 2.2, Proposition 5.2, Lemmas 5.3, 5.4(i), 5.4(ii) and 11.1, and the dichotomy that 5.3 and 5.4 give together, as statements | all |
 | `Solutions/ExpEscape_Height.lean` | functional equations, monotonicity and inverse relation for H and T; the first inequality of Lemma 2.2 | none |
 | `Solutions/ExpEscape_Nonsingular.lean` | f pulls null sets back to null sets | none |
@@ -25,7 +25,8 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Expansion.lean` | an orbit that stays away from 0 and accumulates only on the singular orbit and at ∞ is expanding, and discs of any fixed size can be pulled back along it | none |
 | `Solutions/ExpEscape_Omega.lean` | Lemma 5.3, by an argument that differs from the paper's: no averages over circles, no Proposition 5.2 | none |
 | `Solutions/ExpEscape_Dichotomy.lean` | Lemmas 5.3 and 5.4 combined: every escaping map is either ergodic and recurrent, or non-recurrent with ω(z) = P(f) ∪ {∞} for almost every z | none |
-| `Solutions/ExpEscape_HeightGrowth.lean` | how the height changes under square roots and small powers; the heights after a step to the right and after a passage near the singular orbit | none |
+| `Solutions/ExpEscape_HeightGrowth.lean` | how the height changes under square roots and small powers; the height after a step to the right | none |
+| `Solutions/ExpEscape_Rescale.lean` | the other heights Θ ∘ H, where Θ is increasing, Lipschitz and commutes with x ↦ x + 1; their values after a step to the right and after a passage near the singular orbit | none |
 | `Solutions/ExpEscape_Boxes.lean` | the averaging step: an annulus is covered by boxes, half of its weight at most lies in the left half-plane | none |
 | `Solutions/ExpEscape_Passage.lean` | the passage near the singular orbit as a perturbed translation in the logarithmic coordinate, and where it lands | none |
 | `Solutions/ExpEscape_BadSet.lean` | the starting points for which a passage is not controlled have small total length | none |
@@ -38,6 +39,7 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Potential.lean` | the potential β log log h + 1/2 − 1/h and the inequalities for large heights | none |
 | `Solutions/ExpEscape_Below.lean` | the main estimate for Theorem A(i): a set of orbits that avoid a suitable compact set fills at most half of the image of any box in the right half-plane | none |
 | `Solutions/ExpEscape_Recurrent.lean` | Theorem A(i), by an argument that differs from the paper's at the end: a density point and Lemma 5.4(ii), no Proposition 5.2 | none |
+| `Solutions/ExpEscape_OtherHeights.lean` | Theorem A for the other heights of the paper, and Corollary 1.1: the height that belongs to a periodic p, and the comparison with the critical curve | none |
 | `Solutions/ExpEscape_HeightDeriv.lean` | H is continuously differentiable, with a positive, decreasing and slowly varying derivative; the maps that add a constant to the height | none |
 | `Solutions/ExpEscape_Walk.lean` | a bounded Lipschitz function that is harmonic up to summable errors, for steps +1 and −δ with δ irrational, has a limit; the potentials used later | none |
 | `Solutions/ExpEscape_Frac.lean` | the fraction of a box that eᶻ maps into an invariant set; it depends only on the real part of the box and is 1-Lipschitz | none |
@@ -71,4 +73,4 @@ lake env lean Audit.lean
 
 `lake build` reports a `sorry` warning for each statement in `Theorems/`. `Audit.lean` prints the axioms of the main proved results.
 
-On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms. `check-statements.sh` then compares the fifteen proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
+On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms. `check-statements.sh` then compares the nineteen proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.

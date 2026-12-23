@@ -212,44 +212,45 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
   refine absurd h2 (not_lt.2 (ENNReal.ofReal_le_ofReal (by linarith only)))
 
 /-- Below the critical speed the singular orbit is tame from some index on. -/
-theorem exists_tame {lam : ℂ} (h : Escaping lam) {b A : ℝ}
-    (hH : ∀ᶠ n : ℕ in atTop, height ‖orb lam n‖ ≤ leftStep b (height n)) : ∃ N, Tame lam b A N := by
+theorem exists_tame {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {lam : ℂ} (h : Escaping lam) {b A : ℝ}
+    (hH : ∀ᶠ n : ℕ in atTop, ht Θ ‖orb lam n‖ ≤ leftStep b (ht Θ n)) : ∃ N, Tame Θ lam b A N := by
   have hcast : Tendsto (fun m : ℕ => ((m + 1 : ℕ) : ℝ)) atTop atTop :=
     tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)
-  have hslow : ∀ᶠ x : ℝ in atTop, 3 * A * max 4 (height x) ≤ Real.sqrt (Real.log x) := by
-    filter_upwards [height_tendsto.eventually (pow_le_tower 1 2 (9 * A ^ 2)),
-      height_tendsto.eventually_ge_atTop 4, eventually_ge_atTop 0] with x h1 h2 h3
+  have hslow : ∀ᶠ x : ℝ in atTop, 3 * A * max 4 (ht Θ x) ≤ Real.sqrt (Real.log x) := by
+    filter_upwards [height_tendsto.eventually (hΘ.pow_le 1 2 (9 * A ^ 2)),
+      hΘ.ht_tendsto.eventually_ge_atTop 4, eventually_ge_atTop 0,
+      height_tendsto.eventually_ge_atTop 1] with x h1 h2 h3 h5
     rw [max_eq_right h2]
     refine Real.le_sqrt_of_sq_le ?_
     have h4 : Real.log x = tower (height x - 1) := by
-      rw [← log_tower (by linarith only [h2]), tower_height h3]
+      rw [← log_tower h5, tower_height h3]
     rw [h4]
     rw [Nat.cast_one] at h1
-    calc (3 * A * height x) ^ 2 = 9 * A ^ 2 * height x ^ 2 := by ring
+    calc (3 * A * ht Θ x) ^ 2 = 9 * A ^ 2 * ht Θ x ^ 2 := by ring
       _ ≤ _ := h1
   obtain ⟨N, hN⟩ := eventually_atTop.1 (((tendsto_ylen h).eventually_ge_atTop 1).and
-    (((height_tendsto.comp hcast).eventually_ge_atTop 4).and
+    (((hΘ.ht_tendsto.comp hcast).eventually_ge_atTop 4).and
     (((tendsto_add_atTop_nat 1).eventually hH).and
       ((h.2.comp (tendsto_add_atTop_nat 1)).eventually hslow))))
   exact ⟨N, fun m hm => (hN m hm).1, fun m hm => (hN m hm).2.1, fun m hm => (hN m hm).2.2.1,
     fun m hm => (hN m hm).2.2.2⟩
 
-/-- Theorem A(i), for `0 ≤ b`: almost every orbit visits every set of positive measure infinitely
+/-- Theorem A(i), for the height `Θ ∘ H` and `0 ≤ b`: almost every orbit visits every set of positive measure infinitely
 often. -/
-theorem visits_of_below {lam : ℂ} (h : Escaping lam) {b : ℝ} (hb0 : 0 ≤ b) (hb : b < 1)
-    (hH : ∀ᶠ n : ℕ in atTop, height ‖orb lam n‖ ≤ leftStep b (height n)) :
+theorem visits_of_below {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {lam : ℂ} (h : Escaping lam) {b : ℝ} (hb0 : 0 ≤ b) (hb : b < 1)
+    (hH : ∀ᶠ n : ℕ in atTop, ht Θ ‖orb lam n‖ ≤ leftStep b (ht Θ n)) :
     ∀ A : Set ℂ, MeasurableSet A → 0 < volume A →
       ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ A := by
   have hpi := Real.pi_pos
   obtain ⟨C, hC1, hland⟩ := landing_box h
   obtain ⟨A, hA1, hA⟩ := exists_cell_const h hC1
-  obtain ⟨N, hN⟩ := exists_tame h (A := A) hH
+  obtain ⟨N, hN⟩ := exists_tame hΘ h (A := A) hH
   set c := |Real.log ‖lam‖| + |bsum lam N| + N + 2 with hc
   have hc0 : 0 ≤ c := by positivity
-  obtain ⟨w₁, hw₁⟩ := eventually_atTop.1 (eventually_big (b := b) (b' := (1 + b) / 2) (A := A) (c := c)
+  obtain ⟨w₁, hw₁⟩ := eventually_atTop.1 (eventually_big hΘ (b := b) (b' := (1 + b) / 2) (A := A) (c := c)
     hb0 (by linarith only [hb]) (by linarith only [hb]) (zero_le_one.trans hA1) hc0)
   have hw₁0 : 0 ≤ max w₁ 0 := le_max_right _ _
-  obtain ⟨B, hBc, hBd, hB⟩ := exists_catching_set h (tower (max w₁ 0))
+  obtain ⟨B, hBc, hBd, hB⟩ := exists_catching_set h (tower (max w₁ 0 + 2))
     (show 0 < 2 * Real.pi * (1 / 4) by positivity)
   set Z : Set ℂ := {z | ∀ j : ℕ, (expMap lam)^[j + 1] z ∉ B} with hZdef
   have hmeas : Measurable (expMap lam) := (differentiable_expMap lam).continuous.measurable
@@ -267,15 +268,17 @@ theorem visits_of_below {lam : ℂ} (h : Escaping lam) {b : ℝ} (hb0 : 0 ≤ b)
     have : ∀ j : ℕ, (expMap lam)^[j + 1] z = (expMap lam)^[j + 1] w := fun j => by
       rw [Function.iterate_succ_apply, Function.iterate_succ_apply, hzw]
     simp only [hZdef, mem_ofPred_eq, this]
-  have hbound := recur_bound h hC1 hland hA hA1 hZ hfZ hper hN le_rfl
-    (w₁ := max w₁ 0) (fun v hv => hw₁ v ((le_max_left _ _).trans hv)) fun a ha hlow => by
-      have h1 : a.re ≤ tower (max w₁ 0) := by
-        have h2 : Real.exp a.re ≤ tower (max w₁ 0) := by
+  have hbound := recur_bound hΘ h hC1 hland hA hA1 hZ hfZ hper hN le_rfl
+    (w₁ := max w₁ 0 + 1) (fun v hv => hw₁ v ((le_max_left _ _).trans (hΘ.le_of_le (by linarith) hv))) fun a ha hlow => by
+      have h1 : a.re ≤ tower (max w₁ 0 + 2) := by
+        have h2 : Real.exp a.re ≤ tower (max w₁ 0 + 2) := by
           by_contra hcon
-          have h3 := height_strictMonoOn (mem_Ici.2 (tower_nonneg hw₁0)) (mem_Ici.2 (Real.exp_pos _).le)
+          have h3 := height_strictMonoOn (mem_Ici.2 (tower_nonneg (by linarith))) (mem_Ici.2 (Real.exp_pos _).le)
             (not_le.1 hcon)
-          rw [height_tower _ hw₁0] at h3
-          linarith only [hlow, h3]
+          rw [height_tower _ (by linarith)] at h3
+          have h4 := (hΘ.near (height_nonneg (Real.exp_pos a.re).le)).1
+          unfold ht at hlow
+          linarith only [hlow, h3, h4]
         linarith only [Real.add_one_le_exp a.re, h2]
       refine (measure_mono (inter_subset_inter_right _ fun ζ hζ => ?_)).trans (hB a ha h1)
       exact hζ 0
@@ -296,6 +299,28 @@ theorem visits_of_below {lam : ℂ} (h : Escaping lam) {b : ℝ} (hb0 : 0 ≤ b)
     exact ⟨j + 1 + k, by omega, hj⟩
   exact (lemma_5_4_ii lam h B hBc hBd hvis).2
 
+/-- Theorem A(i) for the height `Θ ∘ H`. -/
+theorem theorem_A_i_height {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) (lam : ℂ) (b : ℝ)
+    (h : Escaping lam) (hb : b < 1)
+    (hH : ∀ᶠ n : ℕ in atTop, ht Θ ‖orb lam n‖ ≤
+      ht Θ n - 1 + 1 / ht Θ n + b / (ht Θ n * Real.log (ht Θ n))) :
+    IsErgodic (expMap lam) ∧ ¬ DynNonrecurrent (expMap lam) ∧
+      (∀ A : Set ℂ, MeasurableSet A → 0 < volume A →
+        ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ A) ∧
+      ∀ᵐ z : ℂ, omegaSet (expMap lam) z = univ := by
+  have hH' : ∀ᶠ n : ℕ in atTop, ht Θ ‖orb lam n‖ ≤ leftStep (max b 0) (ht Θ n) := by
+    filter_upwards [hH, (hΘ.ht_tendsto.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 4]
+      with n h1 h2
+    have h3 : 4 ≤ ht Θ (n : ℝ) := h2
+    have h4 := one_lt_log h3
+    refine h1.trans ?_
+    unfold leftStep
+    gcongr
+    exact le_max_left _ _
+  have hvis := visits_of_below hΘ h (le_max_right b 0) (max_lt hb one_pos) hH'
+  obtain ⟨h1, h2, h3⟩ := conclusions_of_visits hvis
+  exact ⟨h1, h2, hvis, h3⟩
+
 /-- **Theorem A(i).** Below the critical speed `f` is ergodic and recurrent, almost every orbit visits
 every set of positive measure infinitely often, and almost every orbit is dense in the sphere. -/
 theorem theorem_A_i (lam : ℂ) (b : ℝ) (h : Escaping lam) (hb : b < 1)
@@ -304,18 +329,7 @@ theorem theorem_A_i (lam : ℂ) (b : ℝ) (h : Escaping lam) (hb : b < 1)
     IsErgodic (expMap lam) ∧ ¬ DynNonrecurrent (expMap lam) ∧
       (∀ A : Set ℂ, MeasurableSet A → 0 < volume A →
         ∀ᵐ z : ℂ, ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ A) ∧
-      ∀ᵐ z : ℂ, omegaSet (expMap lam) z = univ := by
-  have hH' : ∀ᶠ n : ℕ in atTop, height ‖orb lam n‖ ≤ leftStep (max b 0) (height n) := by
-    filter_upwards [hH, (height_tendsto.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop 4]
-      with n h1 h2
-    have h3 : 4 ≤ height (n : ℝ) := h2
-    have h4 := one_lt_log h3
-    refine h1.trans ?_
-    unfold leftStep
-    gcongr
-    exact le_max_left _ _
-  have hvis := visits_of_below h (le_max_right b 0) (max_lt hb one_pos) hH'
-  obtain ⟨h1, h2, h3⟩ := conclusions_of_visits hvis
-  exact ⟨h1, h2, hvis, h3⟩
+      ∀ᵐ z : ℂ, omegaSet (expMap lam) z = univ :=
+  theorem_A_i_height rescaling_id lam b h hb hH
 
 end ExpEscape

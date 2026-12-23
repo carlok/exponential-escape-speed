@@ -44,9 +44,9 @@ theorem visits_shift {lam : ℂ} {D : Set ℂ} {k n : ℕ} {z : ℂ} (hz : z ∈
   rwa [Nat.sub_add_cancel (by omega)]
 
 /-- The bound for the probability of a visit. -/
-noncomputable def prob (k h₀ u : ℝ) : ℝ :=
+noncomputable def prob (Θ : ℝ → ℝ) (k h₀ u : ℝ) : ℝ :=
   open Classical in
-  if h₀ ≤ height (Real.exp u) then Real.log h₀ ^ k * Real.log (height (Real.exp u)) ^ (-k) else 1
+  if h₀ ≤ ht Θ (Real.exp u) then Real.log h₀ ^ k * Real.log (ht Θ (Real.exp u)) ^ (-k) else 1
 
 theorem one_le_log {v : ℝ} (hv : 3 ≤ v) : 1 ≤ Real.log v := by
   rw [Real.le_log_iff_exp_le (by linarith)]; linarith [Real.exp_one_lt_three]
@@ -55,8 +55,8 @@ theorem prob_const {k h₀ : ℝ} (hh : 3 ≤ h₀) : Real.log h₀ ^ k * Real.l
   have := one_le_log hh
   rw [← Real.rpow_add (by linarith), add_neg_cancel, Real.rpow_zero]
 
-theorem prob_le {k h₀ u v : ℝ} (hk : 0 < k) (hh : 3 ≤ h₀) (hv : 3 ≤ v)
-    (h : v ≤ height (Real.exp u)) : prob k h₀ u ≤ Real.log h₀ ^ k * Real.log v ^ (-k) := by
+theorem prob_le {Θ : ℝ → ℝ} {k h₀ u v : ℝ} (hk : 0 < k) (hh : 3 ≤ h₀) (hv : 3 ≤ v)
+    (h : v ≤ ht Θ (Real.exp u)) : prob Θ k h₀ u ≤ Real.log h₀ ^ k * Real.log v ^ (-k) := by
   have h1 := one_le_log hh
   have h2 := one_le_log hv
   have h3 : 0 ≤ Real.log h₀ ^ k := by positivity
@@ -69,7 +69,7 @@ theorem prob_le {k h₀ u v : ℝ} (hk : 0 < k) (hh : 3 ≤ h₀) (hv : 3 ≤ v)
     exact Real.rpow_le_rpow_of_nonpos (by linarith)
       (Real.log_le_log (by linarith) (by linarith)) (by linarith)
 
-theorem prob_nonneg {k h₀ u : ℝ} (hh : 3 ≤ h₀) : 0 ≤ prob k h₀ u := by
+theorem prob_nonneg {Θ : ℝ → ℝ} {k h₀ u : ℝ} (hh : 3 ≤ h₀) : 0 ≤ prob Θ k h₀ u := by
   have h1 := one_le_log hh
   unfold prob
   split_ifs with h4
@@ -77,8 +77,8 @@ theorem prob_nonneg {k h₀ u : ℝ} (hh : 3 ≤ h₀) : 0 ≤ prob k h₀ u := 
     positivity
   · exact zero_le_one
 
-theorem prob_le_one {k h₀ u : ℝ} (hk : 0 < k) (hh : 3 ≤ h₀) : prob k h₀ u ≤ 1 := by
-  by_cases h4 : h₀ ≤ height (Real.exp u)
+theorem prob_le_one {Θ : ℝ → ℝ} {k h₀ u : ℝ} (hk : 0 < k) (hh : 3 ≤ h₀) : prob Θ k h₀ u ≤ 1 := by
+  by_cases h4 : h₀ ≤ ht Θ (Real.exp u)
   · exact (prob_le hk hh hh h4).trans_eq (prob_const hh)
   · unfold prob; rw [if_neg h4]
 
@@ -124,36 +124,39 @@ theorem ceil_mul_le {ρ : ℝ} (hρ : 1 ≤ ρ) :
         mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hρ (by norm_num)) (by norm_num)
     _ = _ := by rw [Real.sqrt_eq_rpow]
 
-/-- Everything that is needed of a large height `h`. Here `ρ = tower h` and `Y = tower (h - 2) / 2`. -/
-structure Large (lam : ℂ) (b b' κ C C₀ M r : ℝ) (h : ℝ) : Prop where
-  close : 3 ≤ leftStep b' h ∧ leftStep b' h ≤ h + 1 - 6 / tower (h - 2) ∧
-    (Real.log (h + 1 - 6 / tower (h - 2)) ^ (-κ) + Real.log (leftStep b' h) ^ (-κ)) / 2
-      + (4 * C + 1000 * (C₀ + 20)) / Real.sqrt (tower (h - 2) / 2) ≤ Real.log h ^ (-κ)
-  right : h + 1 - 6 / tower (h - 2) ≤ height (Real.exp (Real.sqrt (tower h) + Real.log ‖lam‖))
-  left : ∀ (n : ℕ) (A : ℝ), 0 < A → leftStep b (height n) ≤ height A →
+/-- Everything that is needed of a large height `Θ h`. Here `ρ = tower h` and
+`Y = tower (h - 2) / 2`. -/
+structure Large (Θ : ℝ → ℝ) (K : ℝ) (lam : ℂ) (b b' κ C C₀ M r : ℝ) (h : ℝ) : Prop where
+  close : 3 ≤ leftStep b' (Θ h) ∧ leftStep b' (Θ h) ≤ Θ h + 1 - K * (6 / tower (h - 2)) ∧
+    (Real.log (Θ h + 1 - K * (6 / tower (h - 2))) ^ (-κ) + Real.log (leftStep b' (Θ h)) ^ (-κ)) / 2
+      + (4 * C + 1000 * (C₀ + 20)) / Real.sqrt (tower (h - 2) / 2) ≤ Real.log (Θ h) ^ (-κ)
+  right : Θ h + 1 - K * (6 / tower (h - 2)) ≤
+    ht Θ (Real.exp (Real.sqrt (tower h) + Real.log ‖lam‖))
+  left : ∀ (n : ℕ) (A : ℝ), 0 < A → leftStep b (ht Θ n) ≤ ht Θ A →
     (tower h ^ (1 / 8 : ℝ) ≤ n ∨ tower h ^ (1 / 4 : ℝ) ≤ Real.log A) →
       tower (h - 2) / 2 ≤ Real.log A ∧
-      leftStep b' h ≤ height (Real.exp (Real.sqrt (Real.log A) + Real.log ‖lam‖))
+      leftStep b' (Θ h) ≤ ht Θ (Real.exp (Real.sqrt (Real.log A) + Real.log ‖lam‖))
   small : 1 ≤ tower (h - 2) / 2 ∧ C * Real.exp (-Real.sqrt (tower (h - 2) / 2)) ≤ 1 / 2 ∧
     C * Real.exp (-Real.sqrt (tower (h - 2) / 2)) ≤ r / 2
   big : 50 ≤ tower h ∧ C₀ ≤ tower h ∧ M + 1 < Real.sqrt (tower h) ∧ tower (h - 2) / 2 ≤ tower h
-  three : 3 ≤ h
+  three : 3 ≤ Θ h
 
-theorem eventually_large (lam : ℂ) {b b' κ C C₀ r : ℝ} (M : ℝ) (hb' : 1 < b') (hbb : b' < b)
+theorem eventually_large {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) (lam : ℂ) {b b' κ C C₀ r : ℝ} (M : ℝ) (hb' : 1 < b') (hbb : b' < b)
     (hκ : 0 < κ) (hκb : κ < b' - 1) (hC : 0 ≤ C) (hC₀ : 0 ≤ C₀) (hr : 0 < r) :
-    ∀ᶠ h : ℝ in atTop, Large lam b b' κ C C₀ M r h := by
+    ∀ᶠ h : ℝ in atTop, Large Θ K lam b b' κ C C₀ M r h := by
   have hY : Tendsto (fun h : ℝ => tower (h - 2) / 2) atTop atTop :=
     (tower_tendsto.comp (tendsto_atTop_add_const_right _ _ tendsto_id)).atTop_div_const two_pos
   have hsq : Tendsto Real.sqrt atTop atTop := Real.tendsto_sqrt_atTop
   have he : Tendsto (fun h : ℝ => C * Real.exp (-Real.sqrt (tower (h - 2) / 2))) atTop (𝓝 0) := by
     simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp (hsq.comp hY)).const_mul C)
-  filter_upwards [closing hκ hκb (by positivity : 0 ≤ 4 * C + 1000 * (C₀ + 20)),
-    right_height (Real.log ‖lam‖), left_height hb' hbb (Real.log ‖lam‖), hY.eventually_ge_atTop 1,
+  filter_upwards [closing hΘ hκ hκb (by positivity : 0 ≤ 4 * C + 1000 * (C₀ + 20)),
+    hΘ.right_height (Real.log ‖lam‖), hΘ.left_height hb' hbb (Real.log ‖lam‖), hY.eventually_ge_atTop 1,
     he.eventually_le_const (by norm_num : (0 : ℝ) < 1 / 2), he.eventually_le_const (half_pos hr),
     tower_tendsto.eventually_ge_atTop 50, tower_tendsto.eventually_ge_atTop C₀,
-    (hsq.comp tower_tendsto).eventually_gt_atTop (M + 1), eventually_ge_atTop 3]
-    with h h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
-  refine ⟨h1, h2, h3, ⟨h4, h5, h6⟩, ⟨h7, h8, h9, ?_⟩, h10⟩
+    (hsq.comp tower_tendsto).eventually_gt_atTop (M + 1), eventually_ge_atTop 3,
+    hΘ.tendsto.eventually_ge_atTop 3]
+    with h h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h12
+  refine ⟨h1, h2, h3, ⟨h4, h5, h6⟩, ⟨h7, h8, h9, ?_⟩, h12⟩
   have h11 := tower_strictMonoOn.monotoneOn (a := h - 2) (b := h) (by simp; linarith)
     (by simp; linarith) (by linarith)
   linarith
@@ -177,7 +180,7 @@ theorem step_arith {c g₁ g₂ δ F E Z L : ℝ} (hc : 1 ≤ c) (hF : 0 ≤ F) 
 
 set_option maxHeartbeats 1600000 in
 /-- One step of the induction. -/
-theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w : ℂ} {N : ℕ}
+theorem visits_step {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w : ℂ} {N : ℕ}
     (hκ : 0 < κ) (hh₀ : 3 ≤ h₀) (hC1 : 1 ≤ C)
     (hland : ∀ (m : ℕ) (a : ℂ) (B : Set ℂ) (p : ℝ), MeasurableSet B → 0 ≤ p → p ≤ 1 →
       C * Real.exp (a.re + bsum lam m) ≤ 1 / 2 →
@@ -187,14 +190,14 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
           ≤ ENNReal.ofReal (2 * Real.pi * (p + 6 * (C * Real.exp (a.re + bsum lam m)))) ∧
       ∀ z ∈ pbox a, ∀ i ≤ m, ‖(expMap lam)^[i + 1] z - orb lam i‖ ≤ C * Real.exp (a.re + bsum lam m))
     (hw : ∀ i, 2 * r ≤ ‖orb lam i - w‖)
-    (hN : ∀ n ≥ N, 0 ≤ (orb lam n).re ∧ 3 ≤ ‖orb lam n‖ ∧ leftStep b (height n) ≤ height ‖orb lam n‖)
-    (hlarge : ∀ h' ≥ h₀, Large lam b b' κ C |bsum lam N| (‖w‖ + r) r h') {k : ℕ}
+    (hN : ∀ n ≥ N, 0 ≤ (orb lam n).re ∧ 3 ≤ ‖orb lam n‖ ∧ leftStep b (ht Θ n) ≤ ht Θ ‖orb lam n‖)
+    (hlarge : ∀ h', h₀ ≤ Θ h' → Large Θ K lam b b' κ C |bsum lam N| (‖w‖ + r) r h') {k : ℕ}
     (ih : ∀ s : ℂ, (s = 0 ∨ ∃ n ≥ N, s = orb lam n) → ∀ a : ℂ,
       volume (pbox a ∩ {ζ | s + Complex.exp ζ ∈ visits lam (closedBall w r) k})
-        ≤ ENNReal.ofReal (2 * Real.pi * prob κ h₀ a.re))
+        ≤ ENNReal.ofReal (2 * Real.pi * prob Θ κ h₀ a.re))
     {s : ℂ} (hs : s = 0 ∨ ∃ n ≥ N, s = orb lam n) (a₀ : ℂ) :
     volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ visits lam (closedBall w r) (k + 1)})
-      ≤ ENNReal.ofReal (2 * Real.pi * prob κ h₀ a₀.re) := by
+      ≤ ENNReal.ofReal (2 * Real.pi * prob Θ κ h₀ a₀.re) := by
   have hpi := Real.pi_pos
   set D := closedBall w r with hD
   have hDm : MeasurableSet D := isClosed_closedBall.measurableSet
@@ -203,7 +206,7 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
     have h1 := norm_le_norm_add_norm_sub' z w
     have h2 := mem_closedBall_iff_norm.1 hz
     linarith
-  by_cases hcase : h₀ ≤ height (Real.exp a₀.re)
+  by_cases hcase : h₀ ≤ ht Θ (Real.exp a₀.re)
   swap
   · refine (measure_mono inter_subset_left).trans ?_
     rw [volume_pbox]
@@ -214,6 +217,7 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
   set h' := height ρ with hh'
   have hL := hlarge h' hcase
   have hTρ : tower h' = ρ := tower_height (Real.exp_nonneg _)
+  set v' := Θ h' with hv'
   set T := tower (h' - 2) with hT
   set Y := T / 2 with hY
   obtain ⟨⟨hc1, hc2, hc3⟩, hright, hleft, ⟨hY1, hδ1, hδ2⟩, ⟨hb1, hb2, hb3, hb4⟩, hh3⟩ := hL
@@ -224,8 +228,8 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
   have hc1' : 1 ≤ c := Real.one_le_rpow (one_le_log hh₀) hκ.le
   set δ := C * Real.exp (-Real.sqrt Y) with hδ
   have hδ0 : 0 < δ := by positivity
-  set g₁ := Real.log (h' + 1 - 6 / T) ^ (-κ) with hg₁
-  set g₂ := Real.log (leftStep b' h') ^ (-κ) with hg₂
+  set g₁ := Real.log (v' + 1 - K * (6 / T)) ^ (-κ) with hg₁
+  set g₂ := Real.log (leftStep b' v') ^ (-κ) with hg₂
   have hl2 := one_le_log hc1
   have hl1 := one_le_log (hc1.trans hc2)
   have hg₁0 : 0 ≤ g₁ := by positivity
@@ -241,7 +245,7 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
   set P : ℕ → Prop := fun j => ρ ^ (1 / 8 : ℝ) ≤ ((N + j + 1 : ℕ) : ℝ) ∨
     ρ ^ (1 / 4 : ℝ) ≤ Real.log ‖orb lam (N + j + 1)‖ with hP
   have hPleft : ∀ j, P j → Y ≤ Real.log ‖orb lam (N + j + 1)‖ ∧
-      leftStep b' h' ≤ height (Real.exp (Real.sqrt (Real.log ‖orb lam (N + j + 1)‖) + Real.log ‖lam‖)) := by
+      leftStep b' v' ≤ ht Θ (Real.exp (Real.sqrt (Real.log ‖orb lam (N + j + 1)‖) + Real.log ‖lam‖)) := by
     intro j hj
     obtain ⟨_, h2, h3⟩ := hN (N + j + 1) (by omega)
     exact hleft (N + j + 1) _ (by linarith) h3 hj
@@ -278,8 +282,8 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
     (min_le_left _ _) ?_ ?_
   · refine key.trans (ENNReal.ofReal_le_ofReal ?_)
     have e1 := error_arith hY1 hb4 hC₀0 hb2 (ceil_mul_le (by linarith : 1 ≤ ρ))
-    have e2 : prob κ h₀ a₀.re = c * Real.log h' ^ (-κ) := by
-      unfold prob; rw [if_pos hcase]
+    have e2 : prob Θ κ h₀ a₀.re = c * Real.log v' ^ (-κ) := by
+      unfold prob; rw [if_pos hcase]; rfl
     have hsY : 0 < Real.sqrt Y := Real.sqrt_pos.2 (by linarith)
     have e3 : δ ≤ C / Real.sqrt Y := by
       rw [hδ, le_div_iff₀ hsY, mul_assoc]
@@ -318,7 +322,7 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
     have h3 := h2.trans (ih 0 (Or.inl rfl) (a + Complex.log lam))
     refine h3.trans (ENNReal.ofReal_le_ofReal ?_)
     refine mul_le_mul_of_nonneg_left (le_min (prob_le_one hκ hh₀) ?_) (by positivity)
-    refine prob_le hκ hh₀ (hc1.trans hc2) (hright.trans (height_mono (Real.exp_nonneg _) ?_))
+    refine prob_le hκ hh₀ (hc1.trans hc2) (hright.trans (hΘ.ht_mono (Real.exp_nonneg _) ?_))
     rw [Complex.add_re, Complex.log_re]
     exact Real.exp_le_exp.2 (by linarith)
   · -- boxes on the left
@@ -339,7 +343,7 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
     have hδa : C * Real.exp (a.re + bsum lam (N + j)) ≤ δ := by
       rw [hδ]; gcongr
     obtain ⟨h1, h2⟩ := hland (N + j) a (visits lam D k)
-      (prob κ h₀ (a.re + (Real.log ‖lam‖ + bsum lam (N + j + 1)))) (measurableSet_visits lam hDm k)
+      (prob Θ κ h₀ (a.re + (Real.log ‖lam‖ + bsum lam (N + j + 1)))) (measurableSet_visits lam hDm k)
       (prob_nonneg hh₀) (prob_le_one hκ hh₀) (hδa.trans hδ1)
       (fun a' ha' => by rw [← ha']; exact ih _ (Or.inr ⟨N + j + 1, by omega, rfl⟩) a')
     have hsub : pbox a ∩ visits lam D (k + 1) ⊆
@@ -362,15 +366,16 @@ theorem visits_step {lam : ℂ} (h : Escaping lam) {b b' κ C h₀ r : ℝ} {w :
       exact (measure_mono inter_subset_left).trans_eq (volume_pbox a)
     · rw [min_eq_right h7]
       refine ((measure_mono hsub).trans h1).trans (ENNReal.ofReal_le_ofReal ?_)
-      have h8 : prob κ h₀ (a.re + (Real.log ‖lam‖ + bsum lam (N + j + 1))) ≤ c * g₂ := by
-        refine prob_le hκ hh₀ hc1 (hp2.trans (height_mono (Real.exp_nonneg _) ?_))
+      have h8 : prob Θ κ h₀ (a.re + (Real.log ‖lam‖ + bsum lam (N + j + 1))) ≤ c * g₂ := by
+        refine prob_le hκ hh₀ hc1 (hp2.trans (hΘ.ht_mono (Real.exp_nonneg _) ?_))
         exact Real.exp_le_exp.2 (by linarith)
       gcongr
 
-/-- Theorem A(ii). -/
-theorem theorem_A_ii (lam : ℂ) (b : ℝ) (h : Escaping lam) (hb : 1 < b)
+/-- Theorem A(ii) for the height `Θ ∘ H`. -/
+theorem theorem_A_ii_height {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) (lam : ℂ) (b : ℝ)
+    (h : Escaping lam) (hb : 1 < b)
     (hH : ∀ᶠ n : ℕ in atTop,
-      height n - 1 + 1 / height n + b / (height n * Real.log (height n)) ≤ height ‖orb lam n‖) :
+      ht Θ n - 1 + 1 / ht Θ n + b / (ht Θ n * Real.log (ht Θ n)) ≤ ht Θ ‖orb lam n‖) :
     DynNonrecurrent (expMap lam) ∧
       ∀ᵐ z : ℂ, omegaSet (expMap lam) z =
         ((↑) : ℂ → OnePoint ℂ) '' postSing lam ∪ {OnePoint.infty} := by
@@ -407,14 +412,14 @@ theorem theorem_A_ii (lam : ℂ) (b : ℝ) (h : Escaping lam) (hb : 1 < b)
   set κ := (b' - 1) / 2 with hκ
   have hb'1 : 1 < b' := by linarith
   have hκ0 : 0 < κ := by linarith
-  obtain ⟨h₁, hh₁⟩ := eventually_atTop.1 (eventually_large lam (b := b) (C := C) (C₀ := |bsum lam N|)
+  obtain ⟨h₁, hh₁⟩ := eventually_atTop.1 (eventually_large hΘ lam (b := b) (C := C) (C₀ := |bsum lam N|)
     (‖w‖ + r) hb'1 (by linarith) hκ0 (by linarith : κ < b' - 1) (by linarith) (abs_nonneg _) hr0)
-  set h₀ := max h₁ 3 with hh₀
+  set h₀ := max (h₁ + 1) 3 with hh₀
   have hh₀3 : 3 ≤ h₀ := le_max_right _ _
   -- the induction
   have hall : ∀ k : ℕ, ∀ s : ℂ, (s = 0 ∨ ∃ n ≥ N, s = orb lam n) → ∀ a : ℂ,
       volume (pbox a ∩ {ζ | s + Complex.exp ζ ∈ visits lam (closedBall w r) k})
-        ≤ ENNReal.ofReal (2 * Real.pi * prob κ h₀ a.re) := by
+        ≤ ENNReal.ofReal (2 * Real.pi * prob Θ κ h₀ a.re) := by
     intro k
     induction k with
     | zero =>
@@ -425,21 +430,23 @@ theorem theorem_A_ii (lam : ℂ) (b : ℝ) (h : Escaping lam) (hb : 1 < b)
       exact bot_le
     | succ k ih =>
       intro s hs a
-      exact visits_step h hκ0 hh₀3 hC1 hland hw (fun n hn => ⟨(hN n hn).1, (hN n hn).2.1, (hN n hn).2.2⟩)
-        (fun h' hh' => hh₁ h' ((le_max_left _ _).trans hh')) ih hs a
+      exact visits_step hΘ h hκ0 hh₀3 hC1 hland hw (fun n hn => ⟨(hN n hn).1, (hN n hn).2.1, (hN n hn).2.2⟩)
+        (fun h' hh' => hh₁ h' (hΘ.le_of_le (by linarith) ((le_max_left _ _).trans hh'))) ih hs a
   -- a box where the bound is less than one
-  set a : ℂ := ((tower h₀ : ℝ) : ℂ) with ha
-  have hheight : height (Real.exp a.re) = h₀ + 1 := by
-    rw [ha, Complex.ofReal_re, height_exp (tower_nonneg (by linarith)), height_tower _ (by linarith)]
-  have hlt : prob κ h₀ a.re < 1 := by
+  set a : ℂ := ((tower (h₀ + 1) : ℝ) : ℂ) with ha
+  have hheight : h₀ + 1 ≤ ht Θ (Real.exp a.re) := by
+    rw [ha, Complex.ofReal_re, hΘ.ht_exp (tower_nonneg (by linarith)), hΘ.ht_tower (by linarith),
+      hΘ.add_one]
+    linarith [(hΘ.near (by linarith : 0 ≤ h₀)).1]
+  have hlt : prob Θ κ h₀ a.re < 1 := by
     unfold prob
-    rw [hheight, if_pos (by linarith)]
+    rw [if_pos (by linarith)]
     have h1 := one_le_log hh₀3
     refine lt_of_lt_of_eq (mul_lt_mul_of_pos_left ?_ (by positivity)) (prob_const (k := κ) hh₀3)
     exact Real.rpow_lt_rpow_of_neg (by linarith) (Real.log_lt_log (by linarith) (by linarith)) (by linarith)
   set A : ℕ → Set ℂ := fun k => pbox a ∩ {ζ | (0 : ℂ) + Complex.exp ζ ∈ visits lam (closedBall w r) k} with hA
   have hAmono : Monotone A := fun k l hkl z hz => ⟨hz.1, visits_mono lam _ hkl hz.2⟩
-  have hAvol : volume (⋃ k, A k) ≤ ENNReal.ofReal (2 * Real.pi * prob κ h₀ a.re) := by
+  have hAvol : volume (⋃ k, A k) ≤ ENNReal.ofReal (2 * Real.pi * prob Θ κ h₀ a.re) := by
     rw [hAmono.measure_iUnion]
     exact iSup_le fun k => hall k 0 (Or.inl rfl) a
   -- but almost every point visits the disc
@@ -461,5 +468,14 @@ theorem theorem_A_ii (lam : ℂ) (b : ℝ) (h : Escaping lam) (hb : 1 < b)
   rw [volume_pbox, ENNReal.ofReal_le_ofReal_iff
     (mul_nonneg (by positivity) (prob_nonneg hh₀3))] at hfin
   nlinarith [Real.pi_pos]
+
+/-- Theorem A(ii). -/
+theorem theorem_A_ii (lam : ℂ) (b : ℝ) (h : Escaping lam) (hb : 1 < b)
+    (hH : ∀ᶠ n : ℕ in atTop,
+      height n - 1 + 1 / height n + b / (height n * Real.log (height n)) ≤ height ‖orb lam n‖) :
+    DynNonrecurrent (expMap lam) ∧
+      ∀ᵐ z : ℂ, omegaSet (expMap lam) z =
+        ((↑) : ℂ → OnePoint ℂ) '' postSing lam ∪ {OnePoint.infty} :=
+  theorem_A_ii_height rescaling_id lam b h hb hH
 
 end ExpEscape

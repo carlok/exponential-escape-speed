@@ -40,38 +40,40 @@ theorem bsum_ge {lam : ℂ} {N : ℕ} (hy : ∀ m ≥ N, 1 ≤ ylen lam m) (j : 
     rw [← add_assoc, h1]; push_cast; linarith only [ih, h2]
 
 /-- What we need of the singular orbit from the index `N` on. -/
-structure Tame (lam : ℂ) (b A : ℝ) (N : ℕ) : Prop where
+structure Tame (Θ : ℝ → ℝ) (lam : ℂ) (b A : ℝ) (N : ℕ) : Prop where
   len : ∀ m ≥ N, 1 ≤ ylen lam m
-  four : ∀ m ≥ N, 4 ≤ height ((m + 1 : ℕ) : ℝ)
-  speed : ∀ m ≥ N, height ‖orb lam (m + 1)‖ ≤ leftStep b (height ((m + 1 : ℕ) : ℝ))
-  slow : ∀ m ≥ N, 3 * A * max 4 (height ‖orb lam (m + 1)‖) ≤ Real.sqrt (ylen lam m)
+  four : ∀ m ≥ N, 4 ≤ ht Θ ((m + 1 : ℕ) : ℝ)
+  speed : ∀ m ≥ N, ht Θ ‖orb lam (m + 1)‖ ≤ leftStep b (ht Θ ((m + 1 : ℕ) : ℝ))
+  slow : ∀ m ≥ N, 3 * A * max 4 (ht Θ ‖orb lam (m + 1)‖) ≤ Real.sqrt (ylen lam m)
 
 set_option maxHeartbeats 4000000 in
 /-- One step of the induction. -/
-theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : ℕ} (hC : 1 ≤ C)
+theorem recur_step {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : ℕ} (hC : 1 ≤ C)
     (hland : Lands lam C)
     (hA : ∀ (m : ℕ) (p : ℝ), p ≤ 3 → 1 ≤ ylen lam (m + 1) →
       p + 3 * Real.log (1 + Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖))
         + 3 * Real.log (1 + Real.exp 1 * (6 * C + ‖lam‖)) ≤ A * Real.sqrt (ylen lam (m + 1)))
     (hA1 : 1 ≤ A) {Z : Set ℂ} (hZ : MeasurableSet Z) (hfZ : ∀ z ∈ Z, expMap lam z ∈ Z)
     (hper : ∀ z w, expMap lam z = expMap lam w → (z ∈ Z ↔ w ∈ Z))
-    (hβ : 0 ≤ β) (hβ1 : β ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) (hN : Tame lam b A N)
+    (hβ : 0 ≤ β) (hβ1 : β ≤ 1) (hμ0 : 0 ≤ μ) (hμ1 : μ ≤ 1) (hN : Tame Θ lam b A N)
     (hc : |Real.log ‖lam‖| + |bsum lam N| + N + 2 ≤ c)
     (hIH : ∀ a : ℂ, 0 ≤ a.re → volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z})
-      ≤ ENNReal.ofReal (2 * Real.pi * (pot β (max 4 (height (Real.exp a.re))) + μ)))
-    {a₀ : ℂ} (hbig : Big b b' A c (height (Real.exp a₀.re)))
-    (hM : β * Real.log (Real.log (height (Real.exp a₀.re))) ≤ 1) :
+      ≤ ENNReal.ofReal (2 * Real.pi * (pot β (max 4 (ht Θ (Real.exp a.re))) + μ)))
+    {a₀ : ℂ} (hbig : Big Θ b b' A c (height (Real.exp a₀.re)))
+    (hM : β * Real.log (Real.log (ht Θ (Real.exp a₀.re))) ≤ 1) :
     volume (pbox a₀ ∩ {ζ | Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi *
-      (pot β (height (Real.exp a₀.re)) + μ - 1 / (8 * height (Real.exp a₀.re) ^ 3))) := by
+      (pot β (ht Θ (Real.exp a₀.re)) + μ - 1 / (8 * ht Θ (Real.exp a₀.re) ^ 3))) := by
   have hpi := Real.pi_pos
   have hpi3 := Real.pi_gt_three
   set ρ := Real.exp a₀.re with hρ
   have hρ0 : 0 < ρ := Real.exp_pos _
-  set v := height ρ with hv
+  set v := ht Θ ρ with hv
   obtain ⟨h100, hAv, hdrift, hleft_le, hle_left, hslow, hsq, hleft, hrange, herr1, herr2, hwide,
     hloglen⟩ := hbig
-  have htow : tower v = ρ := tower_height hρ0.le
+  have htow : tower (height ρ) = ρ := tower_height hρ0.le
+  have hΘv : Θ (height ρ) = v := rfl
   rw [htow] at hsq hleft hrange herr1 herr2 hwide hloglen
+  simp only [hΘv] at h100 hAv hdrift hleft_le hle_left hslow hsq hleft herr1 herr2
   have hv0 : 0 < v := by linarith only [h100]
   set η := 1 / (100 * v ^ 3) with hη
   have hη0 : 0 < η := by positivity
@@ -152,11 +154,11 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
       have hre : a'.re = a.re + j + Real.log ‖lam‖ := by rw [ha', Complex.add_re, Complex.log_re]
       have h3 : 0 ≤ a'.re := by rw [hre]; linarith only [h1, hneg]
       refine (right_unit h.1 hfZ _).trans ((hIH a' h3).trans (ENNReal.ofReal_le_ofReal ?_))
-      have h4 : height (Real.exp a'.re) ≤ v + 1 + η := by
-        rw [height_exp h3]
+      have h4 : ht Θ (Real.exp a'.re) ≤ v + 1 + η := by
+        rw [hΘ.ht_exp h3]
         have := hsq a'.re h3 (by rw [hre]; linarith only [hc, hη0, hη1, hrange, habs2, ha4, hpos, hjL])
         linarith only [this]
-      have h5 : pot β (max 4 (height (Real.exp a'.re))) ≤ pot β (v + 1) + η :=
+      have h5 : pot β (max 4 (ht Θ (Real.exp a'.re))) ≤ pot β (v + 1) + η :=
         (pot_mono hβ (le_max_left _ _) (max_le (by linarith only [h100, hη0, hη1]) h4)).trans
           (pot_add_le hβ hβ1 (by linarith only [h100, hη0, hη1]) hη0.le)
       exact mul_le_mul_of_nonneg_left (by rw [hpR]; linarith only [h5]) (by positivity)
@@ -172,7 +174,7 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
     have hbN := le_abs_self (bsum lam N)
     have hbN' := neg_abs_le (bsum lam N)
     -- the heights of the points of the singular orbit that matter
-    have hidx : ∀ m ≥ N, bsum lam m ≤ -a.re → ∀ i ≤ 1, height ‖orb lam (m + i + 1)‖ ≤ lst := by
+    have hidx : ∀ m ≥ N, bsum lam m ≤ -a.re → ∀ i ≤ 1, ht Θ ‖orb lam (m + i + 1)‖ ≤ lst := by
       intro m hm hbm i hi
       obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
       have h2 := bsum_ge hN.len j
@@ -180,22 +182,22 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
       refine (hN.speed _ (by omega)).trans (hleft _ (Nat.cast_nonneg _) ?_ (hN.four _ (by omega)))
       push_cast
       linarith only [hc, hη0, hη1, hrange, hL1, habs1, ha4, hbN', hbm, h2, hi']
-    have hnorm : ∀ m, height ‖orb lam (m + 1)‖ ≤ lst → ylen lam m ≤ Y := by
+    have hnorm : ∀ m, ht Θ ‖orb lam (m + 1)‖ ≤ lst → ylen lam m ≤ Y := by
       intro m hm
       have h2 : ‖orb lam (m + 1)‖ ≤ ρ := by
         by_contra hcon
-        have := height_strictMonoOn (mem_Ici.2 hρ0.le) (mem_Ici.2 (norm_nonneg _)) (not_le.1 hcon)
+        have := hΘ.ht_strictMonoOn (mem_Ici.2 hρ0.le) (mem_Ici.2 (norm_nonneg _)) (not_le.1 hcon)
         linarith only [hleft_le, hm, this]
       exact Real.log_le_log (norm_pos_iff.2 (orb_succ_ne_zero h.1 m)) h2
     refine (wide_left h hC hland hA (by linarith only [hA1, hη0, hη1]) hZ hfZ hper
-      (P := fun m => pot β (max 4 (height ‖orb lam (m + 1)‖)) + μ) (pL := pL) (Y := Y)
+      (P := fun m => pot β (max 4 (ht Θ ‖orb lam (m + 1)‖)) + μ) (pL := pL) (Y := Y)
       (by linarith only [hμ0, hη0, hη1, hpotl0]) (by linarith only [hη0, hη1, hL1]) hN.len (a := a) (by linarith only [h1, hbN]) ?_).trans
         (ENNReal.ofReal_le_ofReal ?_)
     · intro m hm hbm
       have h2 := hidx m hm hbm 0 (by norm_num)
       have h3 := hidx m hm hbm 1 le_rfl
       rw [add_zero] at h2
-      set u := max 4 (height ‖orb lam (m + 1)‖) with hu
+      set u := max 4 (ht Θ ‖orb lam (m + 1)‖) with hu
       have hu4 : 4 ≤ u := le_max_left _ _
       have hul : u ≤ lst := max_le hlst4 h2
       have hpu := pot_ge hβ hu4
@@ -214,8 +216,8 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
             refine max_le (by linarith only [h100, hη0, hη1]) ?_
             have h6 : ‖orb lam (m + 1)‖ = Real.exp y := by
               rw [hy, ylen, Real.exp_log (norm_pos_iff.2 (orb_succ_ne_zero h.1 m))]
-            rw [h6, height_exp (by linarith only [hη0, hη1, hy1])]
-            have := height_mono (by linarith only [hη0, hη1, hy1] : 0 ≤ y) hcase
+            rw [h6, hΘ.ht_exp (by linarith only [hη0, hη1, hy1])]
+            have := hΘ.ht_mono (by linarith only [hη0, hη1, hy1] : 0 ≤ y) hcase
             linarith only [hslow, this]
           have h7 : 1 / (3 * u) ≤ 1 / u - 1 / lst := by
             have h8 : 1 / lst ≤ 2 / (3 * u) := by
@@ -247,7 +249,7 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
             _ ≤ _ := by gcongr; linarith only [hpu']
       · intro a' ha' hle
         refine (hIH a' ha').trans (ENNReal.ofReal_le_ofReal ?_)
-        have h5 := height_mono (Real.exp_pos a'.re).le hle
+        have h5 := hΘ.ht_mono (Real.exp_pos a'.re).le hle
         have h6 := pot_mono hβ (le_max_left _ _) (max_le_max (le_refl (4 : ℝ)) h5)
         gcongr
     · calc 2 * Real.pi * (L * pL + (2 * Y * pL + A * Real.sqrt Y))
@@ -256,21 +258,21 @@ theorem recur_step {lam : ℂ} (h : Escaping lam) {b b' A C c β μ : ℝ} {N : 
 
 set_option maxHeartbeats 1000000 in
 /-- The bound for all boxes in the right half-plane. -/
-theorem recur_bound {lam : ℂ} (h : Escaping lam) {b b' A C c w₁ : ℝ} {N : ℕ} (hC : 1 ≤ C)
+theorem recur_bound {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {lam : ℂ} (h : Escaping lam) {b b' A C c w₁ : ℝ} {N : ℕ} (hC : 1 ≤ C)
     (hland : Lands lam C)
     (hA : ∀ (m : ℕ) (p : ℝ), p ≤ 3 → 1 ≤ ylen lam (m + 1) →
       p + 3 * Real.log (1 + Real.exp 1 * ((1 + 8 * (|(orb lam (m + 1)).re| + 7)) / ‖lam‖))
         + 3 * Real.log (1 + Real.exp 1 * (6 * C + ‖lam‖)) ≤ A * Real.sqrt (ylen lam (m + 1)))
     (hA1 : 1 ≤ A) {Z : Set ℂ} (hZ : MeasurableSet Z) (hfZ : ∀ z ∈ Z, expMap lam z ∈ Z)
-    (hper : ∀ z w, expMap lam z = expMap lam w → (z ∈ Z ↔ w ∈ Z)) (hN : Tame lam b A N)
+    (hper : ∀ z w, expMap lam z = expMap lam w → (z ∈ Z ↔ w ∈ Z)) (hN : Tame Θ lam b A N)
     (hc : |Real.log ‖lam‖| + |bsum lam N| + N + 2 ≤ c)
-    (hbig : ∀ v ≥ w₁, Big b b' A c v)
-    (hlow : ∀ a : ℂ, 0 ≤ a.re → height (Real.exp a.re) ≤ w₁ →
+    (hbig : ∀ v, w₁ ≤ Θ v → Big Θ b b' A c v)
+    (hlow : ∀ a : ℂ, 0 ≤ a.re → ht Θ (Real.exp a.re) ≤ w₁ →
       volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * (1 / 4)))
     (a : ℂ) (ha : 0 ≤ a.re) :
     volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z}) ≤ ENNReal.ofReal (2 * Real.pi * (1 / 2)) := by
   have hpi := Real.pi_pos
-  set v := max 4 (height (Real.exp a.re)) with hv
+  set v := max 4 (ht Θ (Real.exp a.re)) with hv
   have hv4 : 4 ≤ v := le_max_left _ _
   set q := max 1 (v * Real.log (Real.log v)) with hq
   have hq1 : 1 ≤ q := le_max_left _ _
@@ -282,50 +284,50 @@ theorem recur_bound {lam : ℂ} (h : Escaping lam) {b b' A C c w₁ : ℝ} {N : 
   set δ := 1 / (8 * M ^ 3) with hδ
   have hδ0 : 0 < δ := by positivity
   have hall : ∀ k : ℕ, ∀ a : ℂ, 0 ≤ a.re → volume (pbox a ∩ {ζ | Complex.exp ζ ∈ Z})
-      ≤ ENNReal.ofReal (2 * Real.pi * (pot β (max 4 (height (Real.exp a.re))) + max 0 (1 - k * δ))) := by
+      ≤ ENNReal.ofReal (2 * Real.pi * (pot β (max 4 (ht Θ (Real.exp a.re))) + max 0 (1 - k * δ))) := by
     intro k
     induction k with
     | zero =>
       intro a _
       refine (volume_pbox_inter_le a _).trans (ENNReal.ofReal_le_ofReal ?_)
-      have h1 := pot_ge hβ0 (le_max_left 4 (height (Real.exp a.re)))
+      have h1 := pot_ge hβ0 (le_max_left 4 (ht Θ (Real.exp a.re)))
       have h2 : (1 : ℝ) ≤ max 0 (1 - ((0 : ℕ) : ℝ) * δ) := by simp
       exact le_mul_of_one_le_right (by positivity) (by linarith only [h1, h2])
     | succ k ih =>
       intro a ha
       have hμ0 : 0 ≤ max 0 (1 - ((k + 1 : ℕ) : ℝ) * δ) := le_max_left _ _
-      have h1 := pot_ge hβ0 (le_max_left 4 (height (Real.exp a.re)))
-      rcases le_or_gt (height (Real.exp a.re)) w₁ with hlo | hlo
+      have h1 := pot_ge hβ0 (le_max_left 4 (ht Θ (Real.exp a.re)))
+      rcases le_or_gt (ht Θ (Real.exp a.re)) w₁ with hlo | hlo
       · refine (hlow a ha hlo).trans (ENNReal.ofReal_le_ofReal ?_)
         gcongr
         linarith only [hμ0, h1]
       · have hB := hbig _ hlo.le
-        have h100 := hB.h100
-        have hmax : max 4 (height (Real.exp a.re)) = height (Real.exp a.re) :=
+        have h100 : 100 ≤ ht Θ (Real.exp a.re) := hB.h100
+        have hmax : max 4 (ht Θ (Real.exp a.re)) = ht Θ (Real.exp a.re) :=
           max_eq_right (by linarith only [h100])
         rw [hmax] at h1 ⊢
-        have hl1 := one_lt_log (by linarith only [h100] : 4 ≤ height (Real.exp a.re))
-        rcases le_or_gt M (height (Real.exp a.re)) with hhi | hhi
+        have hl1 := one_lt_log (by linarith only [h100] : 4 ≤ ht Θ (Real.exp a.re))
+        rcases le_or_gt M (ht Θ (Real.exp a.re)) with hhi | hhi
         · refine (volume_pbox_inter_le a _).trans (ENNReal.ofReal_le_ofReal ?_)
-          have h2 : q ≤ Real.log (Real.log (height (Real.exp a.re))) := by
+          have h2 : q ≤ Real.log (Real.log (ht Θ (Real.exp a.re))) := by
             rw [Real.le_log_iff_exp_le (zero_lt_one.trans hl1), Real.le_log_iff_exp_le (by linarith only [h100])]
             exact hhi
-          have h3 : 1 ≤ β * Real.log (Real.log (height (Real.exp a.re))) := by
+          have h3 : 1 ≤ β * Real.log (Real.log (ht Θ (Real.exp a.re))) := by
             rw [hβ, one_div_mul_eq_div, le_div_iff₀ (zero_lt_one.trans_le hq1)]; linarith only [h2]
-          have h4 : 1 / height (Real.exp a.re) ≤ 1 / 100 := by gcongr
-          have h5 : 1 ≤ pot β (height (Real.exp a.re)) := by unfold pot; linarith only [h3, h4]
+          have h4 : 1 / ht Θ (Real.exp a.re) ≤ 1 / 100 := by gcongr
+          have h5 : 1 ≤ pot β (ht Θ (Real.exp a.re)) := by unfold pot; linarith only [h3, h4]
           exact le_mul_of_one_le_right (by positivity) (by linarith only [hμ0, h5])
         · have hkδ : 0 ≤ (k : ℝ) * δ := mul_nonneg (Nat.cast_nonneg _) hδ0.le
-          refine (recur_step h hC hland hA hA1 hZ hfZ hper hβ0 hβ1 (le_max_left _ _)
+          refine (recur_step hΘ h hC hland hA hA1 hZ hfZ hper hβ0 hβ1 (le_max_left _ _)
             (max_le zero_le_one (sub_le_self _ hkδ)) hN hc ih hB ?_).trans (ENNReal.ofReal_le_ofReal ?_)
-          · have h2 : Real.log (Real.log (height (Real.exp a.re))) ≤ q := by
+          · have h2 : Real.log (Real.log (ht Θ (Real.exp a.re))) ≤ q := by
               rw [Real.log_le_iff_le_exp (zero_lt_one.trans hl1), Real.log_le_iff_le_exp (by linarith only [h100])]
               exact hhi.le
             rw [hβ, one_div_mul_eq_div, div_le_one (zero_lt_one.trans_le hq1)]
             exact h2
-          · have h2 : δ ≤ 1 / (8 * height (Real.exp a.re) ^ 3) := by
+          · have h2 : δ ≤ 1 / (8 * ht Θ (Real.exp a.re) ^ 3) := by
               rw [hδ]
-              have : 0 < height (Real.exp a.re) := by linarith only [h100]
+              have : 0 < ht Θ (Real.exp a.re) := by linarith only [h100]
               gcongr
             have h3 : max 0 (1 - (k : ℝ) * δ) ≤ max 0 (1 - ((k + 1 : ℕ) : ℝ) * δ) + δ := by
               refine max_le (add_nonneg hμ0 hδ0.le) ?_
