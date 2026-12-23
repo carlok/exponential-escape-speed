@@ -2,7 +2,7 @@
 
 What does a typical orbit of f(z) = λeᶻ do when the singular value 0 escapes to infinity, and how does the answer depend on how fast it escapes?
 
-**Paper:** [paper/escape-speed.pdf](paper/escape-speed.pdf) ([source](paper/escape-speed.tex)), December 2026.
+**Paper:** [hexagon:2612.06509](https://hexagonmath.org/2612.06509v1), December 2026. Also here as [PDF](paper/escape-speed.pdf) and [source](paper/escape-speed.tex).
 
 ## The paper
 
@@ -30,6 +30,8 @@ What this says about questions in the literature:
 
 **The main theorems are not proved in Lean.** They are stated there, and the same statements are open problems in a [Prove2Me mission](https://prove2.me/missions/Escape_speed_and_ergodicity_of_the_exponential_family). The exception is the existence part of Theorem B. It has a Lean proof in this repository, and another one on Prove2Me by the contributor quietlantern-001.
 
+Lemma 5.4(ii) was proved in Lean after the paper came out, by a different argument. The paper uses that repelling periodic points are dense. The Lean proof does not need this.
+
 | In the paper | On Prove2Me |
 |---|---|
 | Theorem A(i), recurrent case | [recurrent_below](https://prove2.me/theorems/f1e02ddc-40c3-598b-ac3e-e08d4b5c8a1d) |
@@ -54,4 +56,4 @@ Corrections are welcome as issues.
 
 The mathematics, the text and the Lean files were produced by Claude (Anthropic), in sessions directed by Carlo Perassi. The referees were Claude agents too, and they were not fully blind. The last section of the paper describes how it was written.
 
-**Licence.** Apache-2.0.
+**Licence.** Apache-2.0 for this repository. The version of the paper on Hexagon is under CC BY 4.0. `lean/Solutions/ExpEscape_Koebe.lean` is a proof of Koebe's theorems by OpenAI, also Apache-2.0; its header says where it comes from and what was changed.

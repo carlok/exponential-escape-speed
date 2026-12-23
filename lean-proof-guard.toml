@@ -1,0 +1,25 @@
+# Configuration of the lean-proof-guard checks (.github/workflows/lean-proof-guard.yml);
+# every key and default: https://github.com/carlok/lean-proof-guard/blob/a971190cdf4d5f727f3fbd7a7e44608f48c46d2a/examples/lean-proof-guard.toml
+
+[project]
+lake_package_directory = "lean"
+
+[env_audit]
+# Every declaration of the definitions and of the proofs is audited, the imported Koebe file
+# included. Two parts of the project are left out on purpose, because they contain or use `sorry`:
+# Theorems/, which holds the statements, and Solutions/ExpEscape_Goal.lean, which derives one
+# statement from three unproved ones. A new file in Solutions/ is audited only if a root imports it.
+roots = [
+    "Solutions.ExpEscape_Drift", "Solutions.ExpEscape_LogDrift", "Solutions.ExpEscape_Existence",
+    "Solutions.ExpEscape_Slow", "Solutions.ExpEscape_Lemmas", "Solutions.ExpEscape_Visits",
+]
+module_prefixes = ["Definitions", "Solutions"]
+headline_audit_file = "Audit.lean"
+
+# Both need Lean v4.35 or later. This project stays on v4.33.1, the version Prove2Me uses.
+# check-statements.sh compares the proved statements with the ones in Theorems/ instead.
+[comparator]
+enabled = false
+
+[kernel_check]
+enabled = false

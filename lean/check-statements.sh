@@ -1,0 +1,23 @@
+#!/bin/sh
+# Check that each proof proves exactly the statement in Theorems/, with standard axioms only.
+# Uses lean-gate from https://github.com/carlok/lean-proof-guard. Run from this directory after
+# `lake build`:  sh check-statements.sh path/to/lean-proof-guard/src/lean_proof_guard/gate.py
+set -u
+gate=${1:?usage: sh check-statements.sh path/to/gate.py}
+status=0
+
+check() { # proof file, statement file, proof name, statement name
+  python3 "$gate" --project . --no-stubs \
+    --allow-import Mathlib --allow-import Definitions --allow-import Solutions \
+    --lean-option autoImplicit=false \
+    --proof "Solutions/$1.lean" --stmt "Theorems/$2.lean" \
+    --decl "ExpEscape.$3" --stmt-decl "ExpEscape.$4" || status=1
+}
+
+check ExpEscape_Existence ExpEscape_Main   exists_logRegular exists_logRegular
+check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_2_2         tower_sub_le_exp_sqrt
+check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_5_4_i       nonrecurrent_of_omegaSet_subset
+check ExpEscape_Visits    ExpEscape_Lemmas lemma_5_4_ii      ergodic_of_compact_visits
+check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_11_1        exists_orbit_prescribed
+
+exit $status

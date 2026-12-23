@@ -2,7 +2,7 @@
 
 Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
 
-**The main theorems of the paper are stated here, not proved.** `Theorems/ExpEscape_Main.lean` has nine statements, each with `sorry` as its proof. One of them, `exists_logRegular`, is proved in `Solutions/`. `Theorems/ExpEscape_Lemmas.lean` states six lemmas in the same way, and three of those are proved in `Solutions/`.
+**The main theorems of the paper are stated here, not proved.** `Theorems/ExpEscape_Main.lean` has nine statements, each with `sorry` as its proof. One of them, `exists_logRegular`, is proved in `Solutions/`. `Theorems/ExpEscape_Lemmas.lean` states six lemmas in the same way, and four of those are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
@@ -18,6 +18,10 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Existence.lean` | the last claim of Theorem B (`exists_logRegular`), and a map with n ≤ aₙ ≤ n² | none |
 | `Solutions/ExpEscape_Slow.lean` | a map with aₙ ≤ log n; so the hypotheses of `recurrent_below` can be satisfied | none |
 | `Solutions/ExpEscape_Lemmas.lean` | Lemmas 2.2, 5.4(i) and 11.1 as stated in the paper | none |
+| `Solutions/ExpEscape_Koebe.lean` | Koebe's distortion and quarter theorems. **Not ours:** from OpenAI's Lean library, in the port that dbenbenn published on Prove2Me (sources in the file) | none |
+| `Solutions/ExpEscape_Univalent.lean` | inverse branches of the iterates on discs that the singular orbit avoids; Koebe's theorems on an arbitrary disc; a three circles bound | none |
+| `Solutions/ExpEscape_Pullback.lean` | iterates of f do not converge to the identity near a point off the singular orbit; a forward invariant set with density point z fills a disc about every point that z is pulled back from | none |
+| `Solutions/ExpEscape_Visits.lean` | Lemma 5.4(ii), by an argument that differs from the paper's: no density of repelling periodic points, no topological exactness | none |
 | `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang follows from three of the nine statements | through `Theorems/` |
 
 ## Checking the files
@@ -29,3 +33,5 @@ lake env lean Audit.lean
 ```
 
 `lake build` reports a `sorry` warning for each statement in `Theorems/`. `Audit.lean` prints the axioms of the main proved results.
+
+On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms, except in `ExpEscape_Goal.lean`, which rests on unproved statements. `check-statements.sh` then compares the five proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
