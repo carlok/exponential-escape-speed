@@ -195,6 +195,24 @@ theorem lintegral_left_le {s : ℂ} (hs : 0 ≤ s.re) (r₁ r₂ : ℝ) :
   simp only [Complex.sub_re, Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat]
   linarith only [hs, hw2]
 
+/-- The part of an annulus to the right of `Re w = 2 Re s` carries at most the mass of the left part. -/
+theorem lintegral_right_le (s : ℂ) (r₁ r₂ : ℝ) :
+    ∫⁻ w in {w : ℂ | (r₁ ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ r₂) ∧ 2 * s.re < w.re}, dens2 s w
+      ≤ ∫⁻ w in {w : ℂ | (r₁ ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ r₂) ∧ w.re < 0}, dens2 s w := by
+  have hmp : MeasurePreserving (fun w : ℂ => (2 * s) - w) := Measure.measurePreserving_sub_left volume (2 * s)
+  have hn : ∀ w : ℂ, ‖2 * s - w - s‖ = ‖w - s‖ := by
+    intro w; rw [← norm_neg]; congr 1; ring
+  have hms : MeasurableSet {w : ℂ | (r₁ ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ r₂) ∧ w.re < 0} :=
+    measurableSet_annulus_inter s _ _ (measurableSet_lt Complex.measurable_re measurable_const)
+  rw [← hmp.setLIntegral_comp_preimage hms (measurable_dens2 s)]
+  have h1 : ∀ w, dens2 s (2 * s - w) = dens2 s w := by intro w; simp [dens2, hn]
+  simp_rw [h1]
+  refine lintegral_mono_set ?_
+  rintro w ⟨hw1, hw2⟩
+  refine ⟨by simpa [hn] using hw1, ?_⟩
+  simp only [Complex.sub_re, Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat]
+  linarith only [hw2]
+
 /-- The arithmetic at the end of the averaging step. -/
 theorem average_arith {ρ m pR pL r l t : ℝ} (hu : 50 ≤ ρ) (hm0 : 0 ≤ m) (h0 : 0 ≤ pR)
     (hRL : pR ≤ pL) (h1 : pL ≤ 1) (hlr : l ≤ r) (hrl : r + l ≤ 2 * Real.pi * (1 + 14 / ρ))
@@ -237,20 +255,19 @@ theorem average_arith {ρ m pR pL r l t : ℝ} (hu : 50 ≤ ρ) (hm0 : 0 ≤ m) 
         linarith only [this, hx0, mul_le_mul_of_nonneg_right h5 hx0.le]
 
 set_option maxHeartbeats 1000000 in
-/-- **The averaging step.** Suppose that `s` is in the right half-plane, and that `B` fills at most the
-fraction `pR` of every box in the right half-plane and at most the fraction `pL` of every box in the
-left half-plane, except for boxes whose real part is in a set `S` of length at most `m`. Then the
-image of a box under `ζ ↦ s + e^ζ` meets `B` in at most the fraction `(pR + pL) / 2`, up to a small
-error. -/
-theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}
+/-- The averaging step before the final arithmetic. Here `r`, `l` and `t` are the masses of the right
+half of the annulus, of its left half, and of the exceptional boxes. -/
+theorem box_average_core {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}
     (hu : 50 ≤ Real.exp a₀.re) {S : Set ℝ} (hS : MeasurableSet S) {m pR pL : ℝ} (hm0 : 0 ≤ m)
-    (hm : volume S ≤ ENNReal.ofReal m) (h0 : 0 ≤ pR) (hRL : pR ≤ pL) (h1 : pL ≤ 1)
+    (hm : volume S ≤ ENNReal.ofReal m) (h0 : 0 ≤ pR) (hpL : 0 ≤ pL)
     (hright : ∀ a : ℂ, a.re ∉ S → 0 ≤ a.re → a.re ≤ s.re + 3 * Real.exp a₀.re →
       volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pR))
     (hleft : ∀ a : ℂ, a.re ∉ S → a.re < 0 → -(4 * Real.exp a₀.re) ≤ a.re →
       volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pL)) :
-    volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
-      ≤ ENNReal.ofReal (Real.pi * (pR + pL) + 1000 * (1 + m) / Real.exp a₀.re) := by
+    ∃ r l t : ℝ, l ≤ r ∧ r ≤ l + 64 * s.re / Real.exp a₀.re ∧
+      r + l ≤ 2 * Real.pi * (1 + 14 / Real.exp a₀.re) ∧ t ≤ 32 * m / Real.exp a₀.re ∧
+      volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
+        ≤ ENNReal.ofReal ((1 + 24 / Real.exp a₀.re) * (pR * r + pL * l + t)) := by
   set ρ := Real.exp a₀.re with hρ
   have hρ0 : 0 < ρ := by linarith only [hu]
   have he1 := Real.exp_one_gt_d9
@@ -405,7 +422,10 @@ theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 �
       linarith only [this]
     gcongr
   have hLR : νL ≤ νR := lintegral_left_le hs _ _
-  have hνSle : νS ≤ ENNReal.ofReal (32 * m / ρ) := by
+  have hstrip : ∀ (S : Set ℝ) (m : ℝ), MeasurableSet S → 0 ≤ m → volume S ≤ ENNReal.ofReal m →
+      ∫⁻ w in {w : ℂ | (ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8) ∧ w.re ∈ S}, dens2 s w
+        ≤ ENNReal.ofReal (32 * m / ρ) := by
+    intro S m hS hm0 hm
     set Q : Set ℂ := {z : ℂ | z.re ∈ S ∧ z.im ∈ Icc (s.im - 4 * ρ) (s.im + 4 * ρ)} with hQ
     have h3 : {w : ℂ | (ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8) ∧ w.re ∈ S} ⊆ Q := by
       rintro w ⟨⟨_, hw2⟩, hw3⟩
@@ -413,8 +433,8 @@ theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 �
       rw [Complex.sub_im] at h4
       exact ⟨hw3, by linarith only [h4.1, hu, heρ, hw2], by linarith only [h4.2, hu, heρ, hw2]⟩
     have hmT : MeasurableSet {w : ℂ | (ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8) ∧ w.re ∈ S} :=
-      measurableSet_annulus_inter s _ _ hmS
-    calc νS ≤ ∫⁻ _ in {w : ℂ | (ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8) ∧ w.re ∈ S},
+      measurableSet_annulus_inter s _ _ (Complex.measurable_re hS)
+    calc _ ≤ ∫⁻ _ in {w : ℂ | (ρ - 8 ≤ ‖w - s‖ ∧ ‖w - s‖ ≤ e * ρ + 8) ∧ w.re ∈ S},
           ENNReal.ofReal (4 / ρ ^ 2) := by
           refine setLIntegral_mono' hmT fun w hw => ENNReal.ofReal_le_ofReal ?_
           have h5 : ρ / 2 ≤ ‖w - s‖ := by linarith only [hw.1.1, hu]
@@ -430,6 +450,18 @@ theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 �
       _ = ENNReal.ofReal (32 * m / ρ) := by
           rw [← ENNReal.ofReal_mul hm0, ← ENNReal.ofReal_mul (by positivity)]
           congr 1; field_simp; ring
+  have hνSle : νS ≤ ENNReal.ofReal (32 * m / ρ) := hstrip S m hS hm0 hm
+  -- the right half has the mass of the left half, up to a strip
+  have hRL' : νR ≤ νL + ENNReal.ofReal (64 * s.re / ρ) := by
+    have h3 := hstrip (Icc 0 (2 * s.re)) (2 * s.re) measurableSet_Icc (by linarith only [hs])
+      (by rw [Real.volume_Icc, sub_zero])
+    rw [show 32 * (2 * s.re) / ρ = 64 * s.re / ρ by ring] at h3
+    refine le_trans ?_ (add_le_add (lintegral_right_le s (ρ - 8) (e * ρ + 8)) h3)
+    refine (lintegral_mono_set ?_).trans (lintegral_union_le _ _ _)
+    rintro w ⟨hw1, hw2⟩
+    rcases le_or_gt w.re (2 * s.re) with h4 | h4
+    · exact Or.inr ⟨hw1, hw2, h4⟩
+    · exact Or.inl ⟨hw1, h4⟩
   -- Step 4: to real numbers
   have hRt : νR ≠ ∞ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top (le_self_add.trans hsum)
   have hLt : νL ≠ ∞ := ne_top_of_le_ne_top hRt hLR
@@ -450,7 +482,6 @@ theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 �
   have hts : t ≤ 32 * m / ρ := by
     rw [et] at hνSle
     exact (ENNReal.ofReal_le_ofReal_iff (div_nonneg (mul_nonneg Nat.ofNat_pos.le hm0) hρ0.le)).1 hνSle
-  have hpL : 0 ≤ pL := h0.trans hRL
   have hfinal : ENNReal.ofReal (2 * Real.pi) * volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
       ≤ ENNReal.ofReal (2 * Real.pi * ((1 + 24 / ρ) * (pR * r + pL * l + t))) := by
     have hmi : Measurable ((A ∩ B).indicator (dens2 s)) := (measurable_dens2 s).indicator (hmA.inter hB)
@@ -467,12 +498,60 @@ theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 �
             ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le h0) hr0) (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hpL) hl0),
             ← ENNReal.ofReal_add (add_nonneg (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le h0) hr0) (mul_nonneg (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le hpL) hl0)) (mul_nonneg (mul_pos Nat.ofNat_pos hpi).le ht0), ← ENNReal.ofReal_mul (by positivity)]
           congr 1; ring
-  have hreal := average_arith hu hm0 h0 hRL h1 hlr hrl hts
   have h2pi : ENNReal.ofReal (2 * Real.pi) ≠ 0 := by
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]; positivity
   rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 * Real.pi)] at hfinal
-  exact ((ENNReal.mul_le_mul_iff_right h2pi ENNReal.ofReal_ne_top).1 hfinal).trans
-    (ENNReal.ofReal_le_ofReal hreal)
+  refine ⟨r, l, t, hlr, ?_, hrl, hts, (ENNReal.mul_le_mul_iff_right h2pi ENNReal.ofReal_ne_top).1 hfinal⟩
+  have h3 : 0 ≤ 64 * s.re / ρ := div_nonneg (mul_nonneg Nat.ofNat_pos.le hs) hρ0.le
+  rw [er, el, ← ENNReal.ofReal_add hl0 h3] at hRL'
+  exact (ENNReal.ofReal_le_ofReal_iff (add_nonneg hl0 h3)).1 hRL'
+
+/-- **The averaging step.** Suppose that `s` is in the right half-plane, and that `B` fills at most the
+fraction `pR` of every box in the right half-plane and at most the fraction `pL` of every box in the
+left half-plane, except for boxes whose real part is in a set `S` of length at most `m`. Then the
+image of a box under `ζ ↦ s + e^ζ` meets `B` in at most the fraction `(pR + pL) / 2`, up to a small
+error. -/
+theorem box_average_bdd {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}
+    (hu : 50 ≤ Real.exp a₀.re) {S : Set ℝ} (hS : MeasurableSet S) {m pR pL : ℝ} (hm0 : 0 ≤ m)
+    (hm : volume S ≤ ENNReal.ofReal m) (h0 : 0 ≤ pR) (hRL : pR ≤ pL) (h1 : pL ≤ 1)
+    (hright : ∀ a : ℂ, a.re ∉ S → 0 ≤ a.re → a.re ≤ s.re + 3 * Real.exp a₀.re →
+      volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pR))
+    (hleft : ∀ a : ℂ, a.re ∉ S → a.re < 0 → -(4 * Real.exp a₀.re) ≤ a.re →
+      volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pL)) :
+    volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
+      ≤ ENNReal.ofReal (Real.pi * (pR + pL) + 1000 * (1 + m) / Real.exp a₀.re) := by
+  obtain ⟨r, l, t, hlr, -, hrl, hts, h⟩ :=
+    box_average_core hB hs hu hS hm0 hm h0 (h0.trans hRL) hright hleft
+  exact h.trans (ENNReal.ofReal_le_ofReal (average_arith hu hm0 h0 hRL h1 hlr hrl hts))
+
+/-- The averaging step for bounds `pR` and `pL` in any order. The error now contains the distance of the
+centre from the imaginary axis. -/
+theorem box_average_sym {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}
+    (hu : 50 ≤ Real.exp a₀.re) {S : Set ℝ} (hS : MeasurableSet S) {m pR pL : ℝ} (hm0 : 0 ≤ m)
+    (hm : volume S ≤ ENNReal.ofReal m) (h0 : 0 ≤ pR) (hpL : 0 ≤ pL) (hR1 : pR ≤ 1) (h1 : pL ≤ 1)
+    (hright : ∀ a : ℂ, a.re ∉ S → 0 ≤ a.re → a.re ≤ s.re + 3 * Real.exp a₀.re →
+      volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pR))
+    (hleft : ∀ a : ℂ, a.re ∉ S → a.re < 0 → -(4 * Real.exp a₀.re) ≤ a.re →
+      volume (pbox a ∩ B) ≤ ENNReal.ofReal (2 * Real.pi * pL)) :
+    volume (pbox a₀ ∩ {ζ | s + Complex.exp ζ ∈ B})
+      ≤ ENNReal.ofReal (Real.pi * (pR + pL) + 1000 * (1 + (m + 2 * s.re)) / Real.exp a₀.re) := by
+  obtain ⟨r, l, t, hlr, hrl', hrl, hts, h⟩ := box_average_core hB hs hu hS hm0 hm h0 hpL hright hleft
+  refine h.trans (ENNReal.ofReal_le_ofReal ?_)
+  have hρ0 : 0 < Real.exp a₀.re := Real.exp_pos _
+  have hs' : 0 ≤ 64 * s.re / Real.exp a₀.re := div_nonneg (mul_nonneg Nat.ofNat_pos.le hs) hρ0.le
+  have hts' : t + 64 * s.re / Real.exp a₀.re ≤ 32 * (m + 2 * s.re) / Real.exp a₀.re := by
+    have : 32 * (m + 2 * s.re) / Real.exp a₀.re = 32 * m / Real.exp a₀.re + 64 * s.re / Real.exp a₀.re := by ring
+    linarith only [this, hts]
+  rcases le_total pR pL with hRL | hRL
+  · exact average_arith hu (by linarith only [hm0, hs]) h0 hRL h1 hlr hrl (by linarith only [hts', hs'])
+  · -- exchange the two halves, at the cost of the strip
+    have h2 := average_arith (t := t + 64 * s.re / Real.exp a₀.re) hu (by linarith only [hm0, hs] : 0 ≤ m + 2 * s.re)
+      hpL hRL hR1 hlr hrl hts'
+    rw [add_comm pL pR] at h2
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (by positivity)) h2
+    have h3 : (pR - pL) * (r - l) ≤ 1 * (64 * s.re / Real.exp a₀.re) :=
+      mul_le_mul (by linarith only [hR1, hpL]) (by linarith only [hrl']) (sub_nonneg.2 hlr) zero_le_one
+    linarith only [h3, mul_nonneg (sub_nonneg.2 hRL) (sub_nonneg.2 hlr)]
 
 /-- The same without the upper bound on the boxes to the right. -/
 theorem box_average {B : Set ℂ} (hB : MeasurableSet B) {s : ℂ} (hs : 0 ≤ s.re) {a₀ : ℂ}

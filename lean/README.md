@@ -2,7 +2,7 @@
 
 Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
 
-**Eight of the nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; `not_ergodic_of_fast`, Theorem C; `not_ergodic_of_iterated_exp`, Corollary 1.2; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. Theorem D is stated but not proved. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
+**All nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; `not_ergodic_of_fast`, Theorem C; `not_ergodic_of_iterated_exp`, Corollary 1.2; `golden_example`, Theorem D; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
@@ -55,6 +55,10 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Fast.lean` | Theorem C, by the same argument with δ = −1: under fast escape every step raises the height by about 1 | none |
 | `Solutions/ExpEscape_TheoremB.lean` | the rest of Theorem B: the hypothesis of (ii) implies (G), the map is non-recurrent under (G), and it is ergodic if and only if δ is irrational | none |
 | `Solutions/ExpEscape_Polynomial.lean` | Corollary 1.2, polynomial speeds and their iterated exponentials: from Theorem B(i) with δ = 0 and from Theorem C | none |
+| `Solutions/ExpEscape_Golden.lean` | the golden shift δ = (√5 − 1)/2, labels ι/2 + r − lδ, and why a height is close to at most one label with a small coefficient | none |
+| `Solutions/ExpEscape_SnapSpeed.lean` | a map whose singular orbit follows the labels, up to an error smaller than any power of e^(−H(n)) | none |
+| `Solutions/ExpEscape_Labels.lean` | the bound for the probability of leaving the labels, and its change in one step | none |
+| `Solutions/ExpEscape_GoldenMap.lean` | Theorem D: labels of two types give two invariant sets of positive measure whose intersection is a null set | none |
 | `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang: an ergodic, non-recurrent map exists | none |
 
 ## Checking the files
@@ -67,4 +71,4 @@ lake env lean Audit.lean
 
 `lake build` reports a `sorry` warning for each statement in `Theorems/`. `Audit.lean` prints the axioms of the main proved results.
 
-On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms. `check-statements.sh` then compares the eleven proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
+On every push that changes the Lean files, GitHub Actions runs [lean-proof-guard](https://github.com/carlok/lean-proof-guard). It audits every declaration of the definitions and proofs for `sorry` and for non-standard axioms. `check-statements.sh` then compares the fifteen proved statements with the ones in `Theorems/`, term by term. Neither check can tell whether a statement says what the paper means. For that, compare `Theorems/` and `Definitions/` with the paper.
