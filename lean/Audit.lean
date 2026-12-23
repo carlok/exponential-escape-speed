@@ -1,0 +1,18 @@
+import Solutions.ExpEscape_Existence
+import Solutions.ExpEscape_Slow
+import Solutions.ExpEscape_LogDrift
+import Solutions.ExpEscape_Lemmas
+
+/-! Axioms of the main proved statements. Run `lake env lean Audit.lean`. Every line should list only
+`propext`, `Classical.choice` and `Quot.sound`. -/
+
+#print axioms ExpEscape.exists_logRegular
+#print axioms ExpEscape.exists_linear_speed
+#print axioms ExpEscape.exists_slow_speed
+#print axioms ExpEscape.exists_below_critical
+#print axioms ExpEscape.exists_orbit_near_half
+#print axioms ExpEscape.drift_recurrent_log
+#print axioms ExpEscape.drift_transient_log
+#print axioms ExpEscape.lemma_2_2
+#print axioms ExpEscape.lemma_5_4_i
+#print axioms ExpEscape.lemma_11_1

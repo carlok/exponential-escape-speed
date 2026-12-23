@@ -1,0 +1,1204 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,amsthm,mathtools,booktabs,enumitem}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}[proposition]{Corollary}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Ht}{\mathsf{H}}
+\newcommand{\Tw}{\mathsf{T}}
+\newcommand{\err}{\mathfrak{e}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\Post}{P(f)}
+\newcommand{\nxt}{\mathcal{N}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\Log}{Log}
+\DeclareMathOperator{\dens}{dens}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\law}{law}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+
+\title[Escape speed of exponential maps]{Escape speed, recurrence and ergodicity of exponential maps}
+\author{Carlo Perassi}
+\date{December 2026}
+\subjclass[2020]{Primary 37F10; Secondary 30D05, 37A25, 60G50}
+\keywords{exponential map, escaping singular value, ergodicity, recurrence, $\omega$-limit set, random walk}
+
+\begin{document}
+
+\begin{abstract}
+Let $f(z)=\lambda e^z$, and suppose that $f^n(0)\to\infty$. We ask how the speed of escape decides the behaviour of
+almost every orbit. Speed is measured by a height $\Ht$ with $\Ht(e^x)=\Ht(x)+1$. First, for every such height there is a sharp threshold at
+$\Ht(|f^n(0)|)=\Ht(n)-1+1/\Ht(n)$, slightly above the speed $\log n$. At or below it, $f$ is ergodic and recurrent. If
+$\Ht(|f^n(0)|)\ge\Ht(n)-1+c/\Ht(n)$ for some $c>1$, then almost every orbit accumulates exactly on the closed
+singular orbit and at $\infty$, and $f$ is dynamically non-recurrent. Second, above the threshold ergodicity is arithmetic: if
+$|f^n(0)|$ follows the speed of height $\Ht(n)-\delta$ regularly, with $-1<\delta<1$, then $f$ is ergodic if and only if
+$\delta$ is irrational. Third, $f$ is not ergodic if $|f^n(0)|$ lies between two powers of $n$, or between $\exp(n^\alpha)$ and $\exp(n^\beta)$, or
+if it grows regularly at a faster rate, for example with $\Ht(|f^n(0)|)=n^\kappa$ and $0<\kappa<\frac12$. It follows that there are escaping
+exponential maps which are ergodic and dynamically non-recurrent. These results answer two questions of Cui, Huang and Wang, one of them for
+speeds that stay on one side of the threshold with a small margin, and bear on a question of Bergweiler and Rempe.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The questions}
+Let $f(z)=\lambda e^z$ with $\lambda\in\C\setminus\{0\}$. Put $s_n=f^n(0)$, so $s_0=0$, and let $\Post$ be the closure of
+$\{s_n:n\ge0\}$. The map is \emph{escaping} if $s_n\to\infty$. Then $\Post=\{s_n:n\ge0\}$, the Julia set is the whole plane
+\cite{BakerRippon,EL}, and one asks what a typical point does, in the sense of Lebesgue measure.
+
+We call $f$ \emph{ergodic} if $f^{-1}(E)=E$ implies that $E$ or $\C\setminus E$ has measure zero. Following
+\cite{CHW}, $f$ is \emph{dynamically non-recurrent} if there is a set $A$ of positive measure with
+$A\cap f^n(A)=\emptyset$ for all $n\ge1$, and \emph{dynamically recurrent} otherwise.
+
+For $f(z)=e^z$, Lyubich \cite{Lyubich} and Rees \cite{Rees} showed that $\omega(z)=\Post\cup\{\infty\}$ for almost every
+$z$, and Lyubich showed that $f$ is not ergodic. The $\omega$-limit statement holds for escaping maps
+under a sector condition on $(s_n)$ (Urba\'nski and Zdunik \cite{UZ}), and when $\re s_n\ge\abs{s_n}^{\kappa}$ for some
+$\kappa>0$ and all large $n$ (Hemke \cite{Hemke,HemkeThesis}). Both conditions force $\abs{s_n}$ to grow like an
+iterated exponential. By a theorem of Bock \cite{Bock} (see \cite[Theorem~2.24]{HemkeThesis} and \cite[Lemma~2.4]{CHW}), either
+almost every orbit visits every set of positive measure infinitely often, or $\omega(z)\subset\Post\cup\{\infty\}$ for almost every $z$. In
+the first case $f$ is ergodic and dynamically recurrent, and in the second case it is dynamically non-recurrent; so an escaping map that is not ergodic is
+non-recurrent \cite[Theorem~4]{CHW}. For recurrence the question is therefore which side of the dichotomy holds, and in the second case it remains to decide about ergodicity. In the first direction, Cui and Wang \cite{CW} found escaping maps that are ergodic, and Cui,
+Huang and Wang \cite{CHW} found some that are recurrent and others that are not. The following questions were asked.
+\begin{enumerate}[label=(Q\arabic*)]
+\item\label{Q1} \cite[Question~1]{CHW} What is the optimal escape speed for $f$ to be dynamically non-recurrent?
+\item\label{Q2} \cite[Question~2]{CHW} Is there an escaping $f$ that is ergodic and dynamically non-recurrent?
+\item\label{Q3} \cite[Question~5.12]{BR} Which growth rate of $(s_n)$ ensures that $f$ is not ergodic, and which one ensures
+$\omega(z)=\Post$ in $\C$ for almost every $z$?
+\item\label{Q4} \cite[Remark~2.2]{CW} Is there a slowly escaping $f$ that is not ergodic?
+\end{enumerate}
+
+\subsection{Results}
+Define $\Ht_0\colon[0,\infty)\to[0,\infty)$ by $\Ht_0(x)=x$ on $[0,1]$ and $\Ht_0(e^x)=\Ht_0(x)+1$. It is an increasing $C^1$
+bijection. A \emph{height} is a function $\Ht=\Theta\circ\Ht_0$, where $\Theta$ is an increasing $C^2$ bijection of $[0,\infty)$ with $\Theta'>0$ and
+$\Theta(x+1)=\Theta(x)+1$. Then $\Ht(e^x)=\Ht(x)+1$, and $\Ht$ is as good as $\Ht_0$; there is no canonical choice. We fix a height $\Ht$. The
+reader may take $\Ht=\Ht_0$. Let $\Tw=\Ht^{-1}$, so that $\Tw(h+1)=e^{\Tw(h)}$. Put
+\[
+ a_n=\abs{s_n},\qquad y_n=\log a_n,\qquad b_n=y_1+\dots+y_n,\qquad \sigma_n=\re s_n .
+\]
+
+\begin{theorem}[Critical speed]\label{thmA}
+Let $f$ be escaping and let $b\in\R$. Put $\Gamma_b(x)=x-1+\dfrac1x+\dfrac b{x\log x}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $b<1$ and $\Ht(a_n)\le\Gamma_b(\Ht(n))$ for all large $n$, then $f$ is ergodic, and for every set $A$ of positive
+measure almost every orbit visits $A$ infinitely often. In particular $f$ is dynamically recurrent and
+$\omega(z)=\C\cup\{\infty\}$ for almost every $z$.
+\item If $b>1$ and $\Ht(a_n)\ge\Gamma_b(\Ht(n))$ for all large $n$, then $\omega(z)=\Post\cup\{\infty\}$ for almost every $z$, and
+$f$ is dynamically non-recurrent.
+\end{enumerate}
+\end{theorem}
+
+So $\Ht(n)-1+c/\Ht(n)$ belongs to case (i) for $c\le1$ and to case (ii) for $c>1$. As $\Ht(\log n)=\Ht(n)-1$, the critical speed is slightly above $\log n$. For every $b$ there are maps with $\Ht(a_n)=\Gamma_b(\Ht(n))+O((\log n)^{-1/2})$, see Section~\ref{sec:existence}, so the threshold is sharp. Part (i) covers $a_n\le(\log n)^C$ and even
+$a_n\le\exp((\log\log n)^C)$, for every $C$. Part (ii) covers $a_n\ge\exp((\log n)^{\eps})$, for every $\eps>0$. These examples follow from Lemma~\ref{H1}, which gives the heights of the three bounds up to errors smaller than any power of $1/\Ht(n)$. No regularity of
+$(a_n)$ is assumed. Sequences that cross the threshold infinitely often, or whose height is within $o(1/(x\log x))$ of $\Gamma_1(x)$ at $x=\Ht(n)$, are not covered in general, but the freedom in the choice of $\Ht$ gives the following.
+
+\begin{corollary}\label{corper}
+Let $p\colon\R\to(0,\infty)$ be continuous with period $1$, and let $p^*=\bigl(\int_0^1\dd x/p(x)\bigr)^{-1}$ be its harmonic mean. If $p^*<1$, or if $p^*=1$ and $p$ is $C^1$, and if
+$\Ht(a_n)\le\Ht(n)-1+p(\Ht(n))/\Ht(n)$ for large $n$, then the conclusions of Theorem~\ref{thmA}\textup{(i)} hold. If $p^*>1$ and the reverse
+inequality holds for large $n$, then the conclusions of Theorem~\ref{thmA}\textup{(ii)} hold.
+\end{corollary}
+
+The curve $\Gamma_1$ depends on the height. Up to terms of order $1/\Ht(n)^2$, the critical curves of the other heights are $\Ht(n)-1+p(\Ht(n))/\Ht(n)$ with $p^*=1$.
+
+Above the threshold $f$ may or may not be ergodic. Let $-1<\delta<1$ and consider
+\begin{equation}\tag{G}\label{G}
+ \abs{\Ht(a_n)-\Ht(n)+\delta}\le\eps'_n\ \text{ for large }n,\qquad
+ \sum_{k\in\N}\eps'(k)<\infty,\quad \eps'(k):=\sup_{\Ht(n)\ge k}\eps'_n .
+\end{equation}
+Here and below such suprema are taken over large $n$ only.
+
+\begin{theorem}[Dichotomy]\label{thmB}
+Let $-1<\delta<1$ and let $f$ be escaping.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If \eqref{G} holds and $\delta$ is rational, then $f$ is not ergodic.
+\item Let $m(n)=\Tw(\Ht(n)-1-\delta)$, and suppose that $\log a_n=(1+\eps_n)m(n)$ for large $n$, where
+$\bar\eps(k)=\sup_{\Ht(n)\ge k}\abs{\eps_n}$ satisfies $\sum_k\bar\eps(k)<\infty$. If $\delta$ is irrational, then $f$ is
+ergodic.
+\end{enumerate}
+The hypothesis of \textup{(ii)} implies \eqref{G}. Under \eqref{G} the conclusions of Theorem~\ref{thmA}\textup{(ii)} hold. For every
+$\delta\in(-1,1)$ there are maps satisfying the hypothesis of \textup{(ii)}.
+\end{theorem}
+
+So, under the hypothesis of (ii), $f$ is ergodic if and only if $\delta$ is irrational, and it is dynamically non-recurrent in both cases.
+The hypothesis holds, for example, when $a_n$ is within a constant factor of
+$\Tw(\Ht(n)-\delta)=e^{m(n)}$, because then $\eps_n=O(1/m(n))$. For $\delta>0$ such a sequence grows more slowly than any power of $n$ and faster than any power of
+$\log n$. For $\delta<0$ it grows faster than any power of $n$ and more slowly than $\exp(n^{\eps})$ for every $\eps>0$; see Lemma~\ref{H2}.
+
+For faster escape the dependence on $\delta$ disappears.
+
+\begin{theorem}[Fast escape]\label{thmF}
+Let $f$ be escaping. Suppose that there are a non-decreasing sequence $(g_n)$ and a non-increasing function $\omega_*\colon[0,\infty)\to[0,\infty)$ with
+$\sum_{k\in\N}\omega_*(k)<\infty$ such that for all large $n$
+\begin{equation}\tag{F}\label{F}
+ g_n\ge\Ht(n)+1-\omega_*(g_n),\qquad g_{n+1}-g_n\le\omega_*(g_n),\qquad\abs{\Ht(a_n)-g_n}\le\omega_*(g_n).
+\end{equation}
+Then $f$ is not ergodic, and the conclusions of Theorem~\ref{thmA}\textup{(ii)} hold.
+\end{theorem}
+
+This covers $\Ht(a_n)=\Ht(n)+c$ for every real $c\ge1$: take $g_n=\Ht(n)+c$ and $\omega_*(x)=C/\Tw(x-c)$, where $\Tw=1$ on $(-\infty,1]$, and note that $\Ht(n+1)-\Ht(n)\le C/n$. If
+the condition in \eqref{G} holds with some $\delta\le-1$, take $c=-\delta$ and add $\sup\{\eps'_n:\Ht(n)+c\ge x\}$ to $\omega_*(x)$, where $n$ runs over large integers. The theorem also covers $\Ht(a_n)=n^{\kappa}$ with
+$0<\kappa<\frac12$, where $a_n$ grows faster than every fixed iterate of $\exp$ applied to $n$; take $\omega_*(x)=\max(x,1)^{1-1/\kappa}$. Such maps exist, by Lemma~\ref{exist}. For
+$f(z)=e^z$ the height $\Ht(a_n)$ is $n$ up to a bounded error, and \eqref{F} fails.
+
+\begin{corollary}\label{corpoly}
+Let $j\ge0$ be an integer and $0<\alpha\le\beta$. If $\exp^{\circ j}(n^{\alpha})\le a_n\le\exp^{\circ j}(n^{\beta})$ for large $n$, then $f$ is not ergodic.
+\end{corollary}
+
+The regularity condition in Theorem~\ref{thmB}(ii) cannot be replaced by closeness in height of order $e^{-\Ht(n)}$.
+
+\begin{theorem}\label{thmC}
+Let $\delta=(\sqrt5-1)/2$. There is an escaping $f$ with $\Ht(a_n)=\Ht(n)-\delta+O(e^{-\Ht(n)})$ that is not ergodic.
+\end{theorem}
+
+\subsection{What this says about the questions}
+\ref{Q2} has a positive answer, by Theorem~\ref{thmB}(ii). \ref{Q4} has a positive answer, by Corollary~\ref{corpoly} with $j=0$; for instance
+$a_n$ may be of order $n$. Theorem~\ref{thmA} answers \ref{Q1} for speeds that stay on one side of the threshold, with the margin given by $b\ne1$. It also answers
+the second half of \ref{Q3} in the same sense.
+
+For the first half of \ref{Q3} we get a partial answer. If $a_n$ grows at least like $\exp(n^{\alpha})$ for some $\alpha>0$ and is regular in the sense of \eqref{F}, then $f$ is not
+ergodic. Below that, no threshold in the speed decides ergodicity: rational and irrational $\delta$ are both dense in $(-1,1)$, so
+ergodic and non-ergodic speeds interlace, both below and above all powers of $n$. By
+Theorem~\ref{thmC}, knowing $\Ht(a_n)$ up to an error $O(e^{-\Ht(n)})$ does not decide ergodicity either. We do not know what happens for irregular sequences, or for speeds between those in \eqref{F} and that of~$e^z$.
+
+The parameters considered here form a null set, since the set of all escaping parameters has measure zero \cite{AC}.
+
+\subsection{The mechanism}
+Let $z$ lie on a circle of large radius $R$ about $0$, and put $h=\Ht(R)$. If $\re z>0$, then
+$\abs{f(z)}=\abs\lambda e^{\re z}$ has height about $h+1$. If $\re z=-x<0$, then $f(z)$ is close to $0$, and the orbit
+follows $s_0,s_1,s_2,\dots$ until the product $a_1\cdots a_n$ is about $e^x$. For the speeds in Theorem~\ref{thmB} this happens for $n$ equal to $R$ up to
+a factor $R^{o(1)}$. The orbit then leaves $s_n$, at a distance $\rho$ with $\log\rho$ nearly uniform on $(0,\log a_n)$, and the
+new height is about $\Ht(a_n)$. Each case has probability about $\frac12$. So the height performs a random
+walk with steps $+1$ and $\Ht(a_n)-\Ht(n)$.
+
+If $\Ht(a_n)=\Ht(n)-1+c/\Ht(n)$, the steps are $+1$ and $-1+c/h$. The drift is $c/(2h)$ and the variance is about $1$, which is the critical
+case of Lamperti's criterion \cite{Lamperti}: the walk is recurrent for $c\le1$ and transient for $c>1$. If $\Ht(a_n)=\Ht(n)-\delta$ the steps are
+$+1$ and $-\delta$, and the walk is transient. If $\delta=p/q$, the height modulo $1/q$ converges along the orbit, and this gives an
+invariant function. If $\delta$ is irrational, the steps generate a dense
+subgroup of $\R$, and the walk forgets its starting point in total variation once it is averaged. For the speeds in Theorem~\ref{thmF} the orbit
+leaves $s_n$ when $\log a_n$ has about the height of $R$. So both turns raise the height by about $1$, and the height modulo $1$ converges.
+
+For $e^z$ the fair coin is due to Lyubich \cite[Theorem~1.5, Lemmas~5.1 and~5.2]{Lyubich}. In that case the level only
+goes up.
+
+The proofs avoid Markov partitions. For a function $F$ that is $2\pi i$-periodic, we consider its averages over
+circles about $0$ and about the points $s_n$. One step of the dynamics gives an identity, or an inequality, between these averages, with a small error.
+For Theorem~\ref{thmA} we compare the averages with explicit potentials, such as $h\mapsto-1/h$ and $h\mapsto(\log h)^{-\kappa}$.
+For Theorem~\ref{thmB}(ii) let $E$ be invariant and let $a(h)$ be the average of $\one_E$ over the circle of radius $\Tw(h)$. Then
+\[
+ a(h)=\tfrac12\bigl(\text{average of }a\text{ near }h+1\bigr)+\tfrac12\bigl(\text{average of }a\text{ near }h-\delta\bigr)
+ +O(\err(h)),
+\]
+with $\err$ summable over integer heights. We dualise this and follow densities in the height variable. The variation of a density does not grow
+along the recursion, and the errors that multiply it decay like the reciprocal of an iterated exponential. The remaining errors are summable.
+
+\subsection{Conventions}
+$C$ and $c$ denote positive constants that may change from line to line and depend only on $f$ and $\Ht$, unless a further
+dependence is indicated. $D(w,r)$ is an open disc, $\abs E$ is the area of $E\subset\C$ or the length of $E\subset\R$, and $\dens(E,D)=\abs{E\cap D}/\abs D$.
+$\Var$ is total variation; a function given on an interval is extended by $0$ when its variation on $\R$ is taken.
+Functions of bounded variation on $\R$ will have compact support, so that
+$\sup\abs q\le\Var q$. For $\psi\in BV(\C)$, $\norm{\nabla\psi}$ and $\norm{\partial_y\psi}$ are the masses of the
+derivative measures. ``$h$ large'' means $h\ge h_1$ with $h_1$ depending only on $f$ and on the constants named in the statement.
+
+We use the following standard facts for escaping $f$; see \cite{Baker,Bergweiler,EL,BR}.
+\begin{enumerate}[label=(S\arabic*)]
+\item\label{S1} $J(f)=\C$, and repelling periodic points are dense in $J(f)$. The only exceptional value of $f$ is $0$: if $U\neq\emptyset$ is open and $K$ is
+compact with $0\notin K$, then $f^j(U)\supset K$ for all large $j$.
+\item\label{S2} The finite singular values of $f^m$ are $s_0,\dots,s_{m-1}$.
+\item\label{S3} Koebe's distortion theorem \cite{Pommerenke}.
+\end{enumerate}
+We also use that $f$ and its local inverse branches map null sets to null sets.
+
+\section{The height}
+
+For $x\ge1$ we have $\Ht_0'(x)=1/(x\Lambda(x))$, where $\Lambda(x)$ is the product of those iterated logarithms
+$\log x,\log\log x,\dots$ that are $\ge1$. The function $\Lambda$ is continuous and non-decreasing, and for $x\ge e$
+\begin{equation}\label{Lam}
+ \log x\le\Lambda(x)\le(\log x)^2,\qquad x(\log\Lambda)'(x)\le\frac{2}{\log x}\ \text{ where the derivative exists.}
+\end{equation}
+Let $\Ht=\Theta\circ\Ht_0$. The derivative $\Theta'$ has period $1$, so $\Theta'$ and $1/\Theta'$ are bounded and $\log\Theta'$ is Lipschitz. Put $\Lambda_*(x)=\Lambda(x)/\Theta'(\Ht_0(x))$, so that
+$\Ht'(x)=1/(x\Lambda_*(x))$. Since $\Theta(k)=k$ for $k\in\N$, we have $\Tw(1)=1$ and $\Tw(2)=e$.
+
+\begin{lemma}\label{H1}
+For $x$ large and $x^{-1/2}\le v\le x$,
+\[
+ \abs{\Ht(vx)-\Ht(x)}\le C\frac{\abs{\log v}}{\log x},\qquad\abs[\Big]{\log\frac{\Lambda_*(vx)}{\Lambda_*(x)}}\le C\frac{\abs{\log v}}{\log x}.
+\]
+For fixed $\alpha>0$ and $x$ large, $\abs{\Ht(x^\alpha)-\Ht(x)}\le C_\alpha/\log\log x$.
+\end{lemma}
+\begin{proof}
+Between $vx$ and $x$ we have $1/\Lambda_*\le C/\log x$ and $\abs{\dd\log\Lambda}\le(C/\log x)\,\abs{\dd\log x}$, by \eqref{Lam}. This gives the first bound for $\Ht$ and for $\Ht_0$, and then the second one. The last claim is the first one at
+$\log x$.
+\end{proof}
+
+\begin{lemma}\label{H2}
+Let $\gamma>0$. For $h$ large, $\Tw(h-\gamma)\le\exp\bigl((\log\Tw(h))^{1/2}\bigr)\le\Tw(h)^{1/2}$.
+\end{lemma}
+\begin{proof}
+We may assume $\gamma<1$.
+Let $\theta(h)=\Tw(h-\gamma)/\Tw(h)$. Then $\theta(h+1)=\exp(-(1-\theta(h))\Tw(h))$, and $\theta\le\theta_0<1$ on
+$[1,2]$. Since $1-e^{-s}\ge\min(\frac12,\frac s2)$, each step multiplies $1-\theta$ by at least $\Tw(h)/2$ until it is
+$\ge\frac12$, and after that it stays $\ge\frac12$. Here $\Tw(h)\ge e$ for $h\ge2$. So for large $h$,
+$\theta(h)\le\exp(-\frac12\Tw(h-1))=\Tw(h)^{-1/2}$, that is, $\Tw(h-\gamma)\le\Tw(h)^{1/2}$. Apply this at $h-1$ and exponentiate.
+\end{proof}
+
+\begin{lemma}\label{H3}
+Let $\delta>-1$ and $m(x)=\Tw(\Ht(x)-1-\delta)$. For $x$ large, $\log m(x)\le(\log x)^{1/16}$, and if
+$\abs{\log x'-\log x}\le(\log x)^{1/4}$ then $\abs{\log m(x')-\log m(x)}\le(\log x)^{-1/2}$.
+\end{lemma}
+\begin{proof}
+We have $\log m(x)=\Tw(\Ht(\log x)-1-\delta)\le\exp((\log\log x)^{1/2})$ by Lemma~\ref{H2} with $\gamma=1+\delta$. This gives the first
+claim, and also $\log m\le2(\log x)^{1/16}$ between $x$ and $x'$. On that interval
+\[
+ \frac{\dd\log m}{\dd\log x}=\frac{\Lambda_*(m)}{\Lambda_*(x)}\le C\frac{(\log m)^2}{\log x}\le C(\log x)^{1/8-1}.
+\]
+Multiply by $(\log x)^{1/4}$.
+\end{proof}
+
+\section{Passages and good scales}
+
+\begin{lemma}\label{passage}
+There is $c_0\in(0,\frac14)$ such that for all $j\ge0$ and $i\ge1$ some neighbourhood of $s_j$ is mapped univalently by
+$f^i$ onto $D(s_{j+i},c_0a_{j+i})$.
+\end{lemma}
+\begin{proof}
+For $r\le a_l/2$, the inverse branch $w\mapsto s_{l-1}+\Log(w/s_l)$ maps $D(s_l,r)$ into $D(s_{l-1},2r/a_l)$. Choose
+$l_0$ with $a_l\ge2$ for $l\ge l_0$. Put $r_0=1$ and $r_l=\min(a_l/2,a_lr_{l-1}/2)$ for $1\le l\le l_0$, so that the
+branch maps $D(s_l,r_l)$ into $D(s_{l-1},r_{l-1})$. Take $c_0$ with $c_0a_l\le r_l$ for $1\le l\le l_0$ and
+$2c_0\le r_{l_0}$. For $l>l_0$ the branch maps $D(s_l,c_0a_l)$ into
+$D(s_{l-1},2c_0)$, which lies in $D(s_{l-1},c_0a_{l-1})$, and for $l-1=l_0$ also in $D(s_{l_0},r_{l_0})$. Now compose.
+\end{proof}
+
+We have $\abs{(f^n)'(0)}=e^{b_n}$. By Koebe's theorem, if $\abs\zeta=\kappa e^{-b_n}a_n$ with $\kappa$ small, then
+\begin{equation}\label{passageeq}
+ \log(f^n(\zeta)-s_n)=\log\zeta+\log(f^n)'(0)+O(\kappa),
+\end{equation}
+where the error is holomorphic in $\log\zeta$ and has derivative $O(\kappa)$. Moreover
+\begin{equation}\label{shadow}
+ \abs{f^i(\zeta)-s_i}\le C\kappa\qquad(0\le i<n).
+\end{equation}
+To see this, pull back from $s_n$. At each step the distance is multiplied by at most $2/a_l$, and only finitely many of
+these factors exceed~$1$.
+
+\begin{lemma}\label{goodscales}
+Let $z$ be a point with $f^m(z)\notin\Post$ for all $m$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Let $r>0$, and suppose that $\dist(f^m(z),\Post)\ge2r$ for infinitely many $m$. For these $m$ the branch of $f^{-m}$ taking $f^m(z)$ to $z$ is
+univalent on $D(f^m(z),2r)$, and the images of $D(f^m(z),r)$ shrink to $z$.
+\item There is $\delta_0\in(0,\frac12)$, depending only on $f$, with the following property. For infinitely many $m$ the branch of $f^{-m}$ taking $f^m(z)$ to $z$ is
+univalent on $D(f^m(z),2\delta_0)$, and the images $V_m$ of $D(f^m(z),\delta_0)$ shrink to $z$ along these $m$.
+\end{enumerate}
+Consequently, if $f^{-1}(E)\subset E$ and $\inf_{w\in\C}\dens(E,D(w,\delta_0))>0$, then $E$ has full measure.
+\end{lemma}
+\begin{proof}
+\emph{The consequence.} The excluded points form a countable set. By bounded distortion, $V_m$ contains and is contained
+in discs about $z$ of comparable radii. Since $f^m(V_m\setminus E)\cap E=\emptyset$, also $\dens(E,V_m)\ge c>0$. So $z$ is not a density point of $\C\setminus E$.
+
+\emph{Part \textup{(i)}.} By \ref{S2} all branches of $f^{-m}$ exist on
+$D(f^m(z),2r)$. If the images did not shrink, then by bounded distortion a fixed disc about $z$ would lie in infinitely many of them,
+and $(f^m)'$ would be bounded on a smaller disc for these $m$. This is impossible, because that disc
+contains a repelling periodic point.
+
+\emph{Part \textup{(ii)}.} Let $C_K$ be such that every univalent $g$ on $D(s,\varrho)$ satisfies
+$\abs{g'(w)}\le C_K\abs{g(w_1)-g(s)}/\abs{w_1-s}$ for $w,w_1\in D(s,\varrho/4)$, $w_1\ne s$. Put $K_1=12C_K$ and
+$r_1=K_1\delta_0$, with $\delta_0$ so small that $r_1\le c_0/16$. By (i) we may assume that there is $m_0$ with
+$\dist(f^m(z),\Post)<2\delta_0$ for $m\ge m_0$. Let $w_0=f^{m_0}(z)$ and choose $j$ with
+$d_0:=\abs{w_0-s_j}<2\delta_0$. Then $d_0>0$. While $\abs{f^i(w_0)-s_{j+i}}<r_1$, the next distance is at least
+$\frac12a_{j+i+1}$ times this one. So there is a first $i\ge1$ with $\abs{w_1-s_{j+i}}\ge r_1$, where $w_1=f^i(w_0)$, and
+\[
+ \abs{w_1-s_{j+i}}\le2r_1a_{j+i}\le\tfrac18c_0a_{j+i}.
+\]
+Let $g$ be the branch of $f^{-i}$ on $D(s_{j+i},c_0a_{j+i})$ given by Lemma~\ref{passage}. We have $g(w_1)=w_0$, because
+$\abs{f^l(w_0)-s_{j+l}}<r_1<\pi$ for $l<i$, and so the principal logarithms return exactly $f^l(w_0)$. By assumption
+$\abs{w_1-s_k}<2\delta_0$ for some $k$. Hence $D(s_k,4\delta_0)\subset D(w_1,6\delta_0)$. As
+$6\delta_0\le(6/K_1)\abs{w_1-s_{j+i}}$, the latter disc lies in $D(s_{j+i},\frac14c_0a_{j+i})$, and
+\[
+ g(D(s_k,4\delta_0))\subset D(w_0,6C_Kd_0/K_1)=D(w_0,d_0/2)\subset D(s_j,3\delta_0).
+\]
+Repeat the argument from $w_1$, and so on. This gives times $m_0<m_1<\cdots$, points $w_l=f^{m_l}(z)$ with
+$\abs{w_l-s_{j_l}}<2\delta_0$, and branches $D(s_{j_{l+1}},4\delta_0)\to D(s_{j_l},3\delta_0)$. These are uniform
+contractions for the hyperbolic metrics of the discs of radius $4\delta_0$. The first of them maps
+$D(w_l,2\delta_0)\subset D(s_{j_l},4\delta_0)$ into $D(s_{j_{l-1}},3\delta_0)$, whose hyperbolic diameter in
+$D(s_{j_{l-1}},4\delta_0)$ is an absolute constant. The remaining $l-1$ branches shrink this image to $w_0$ as
+$l\to\infty$. Finally compose with the local inverse of $f^{m_0}$ at $z$, which exists since $(f^{m_0})'(z)\ne0$.
+\end{proof}
+
+\section{Averages, right turns and landings}\label{sec:averages}
+
+Let $M_0\ge1$. Let $\PP$ be the set of measurable $F\colon\C\to[0,1]$ with $F(z+2\pi i)=F(z)$ for
+$\abs{\re z}>M_0$. The value of $M_0$ may be increased later; constants may depend on it. For $F\in\PP$, $\sigma\in\R$ and $\rho>0$ put
+\[
+ \bar F(t)=\frac1{2\pi}\int_0^{2\pi}F(t+iy)\dd y,\qquad
+ A_F(\sigma,\rho)=\frac1{2\pi}\int_0^{2\pi}\bar F(\sigma+\rho\cos\theta)\dd\theta=\int\bar F(t)k_\rho(t-\sigma)\dd t,
+\]
+where $k_\rho(t)=\pi^{-1}(\rho^2-t^2)^{-1/2}$ on $(-\rho,\rho)$. For a set $E$ we write $\bar E$ and $A_E$ for the functions belonging to $\one_E$. We use
+\begin{equation}\label{arcsine}
+ \int_Bk_\rho(t-\sigma)\dd t\le C\Bigl(\frac{\abs B}\rho\Bigr)^{1/2},\qquad
+ \norm{k_\rho(\cdot-\sigma)-k_\rho}_1\le C\Bigl(\frac\sigma\rho\Bigr)^{1/2}\quad(0\le\sigma\le\rho/2)
+\end{equation}
+for Borel sets $B\subset\R$.
+
+\begin{lemma}\label{equi}
+For $\psi\in L^1\cap BV(\C)$ and $F\in\PP$,
+\[
+ \abs[\Big]{\int F\psi\dd A-\iint\bar F(t)\psi(t+iy)\dd y\dd t}
+ \le2\pi\norm{\partial_y\psi}+\int_{\abs{\re z}\le M_0}\abs\psi\dd A .
+\]
+\end{lemma}
+\begin{proof}
+For $\abs t>M_0$ the function $y\mapsto\int_0^y(F(t+iy')-\bar F(t))\dd y'$ is bounded by $2\pi$. Integrate by parts in
+$y$.
+\end{proof}
+
+\begin{lemma}[Right turns]\label{right}
+Let $F,F_r\in\PP$ with $F(z)=F_r(f(z))$ for $\re z>M_0$. Let $\tau$ be large, and let $q\ge0$ be a function of bounded variation with compact support in $[\tau,\infty)$. Then
+\[
+ \int\bar Fq\dd t=\int A_{F_r}(0,\abs\lambda e^t)q(t)\dd t+O\bigl(e^{-\tau}(\sup q+\Var q)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+$\bar F(t)$ is the mean of $F_r$ over the circle of radius $\abs\lambda e^t$ about $0$.
+Hence $\int\bar Fq=\int F_r\psi\dd A$ with $\psi(w)=q(\log\abs{w/\lambda})/(2\pi\abs w^2)$, and
+$\norm{\nabla\psi}\le C\int e^{-t}(\abs{\dd q}+q\dd t)\le Ce^{-\tau}(\sup q+\Var q)$. The strip $\abs{\re w}\le M_0$ has
+$\psi$-mass at most $C\int e^{-t}q\dd t$. Apply Lemma~\ref{equi}.
+\end{proof}
+
+\emph{Landings.} For $x$ large let $n(x)$ be the least $n$ with $b_n\ge x$, and let $I_n=(b_{n-1},b_n]$. Since $y_n\to\infty$, there is $n_1$ such that $y_n\ge e$ and $\sigma_n>0$ for $n\ge n_1$, and
+$n(x)=n$ for $x\in I_n$, $n\ge n_1$. We only use $n\ge n_1$, and we increase $n_1$ when necessary.
+
+\begin{lemma}[Landings]\label{landing}
+There is $\ell_0$ such that the following holds. Let $n\ge n_1$, let $J\subset I_n\cap(M_0,\infty)$ be an interval, and let $\ell,\ell'\ge\ell_0$ satisfy
+$\ell'\le b_n-x\le y_n-\ell$ for $x\in J$. Let $F,F_l\in\PP$ with $F(z)=F_l(f^{n+1}(z))$ when $-\re z\in J$. Let $\hat q\ge0$ have bounded variation on $J$. Then
+\[
+ \int_J\bar F(-x)\hat q(x)\dd x=\int_JA_{F_l}\bigl(\sigma_n,\abs\lambda e^{b_n-x}\bigr)\hat q(x)\dd x
+ +O\Bigl(\bigl(e^{-\ell}+e^{-\ell'/2}\bigr)\bigl(\sup_J\hat q+\Var_J\hat q\bigr)\Bigr).
+\]
+Moreover, if $-\re z\in J$ then $\abs{f^{i+1}(z)-s_i}\le Ce^{-\ell}$ for $0\le i<n$.
+\end{lemma}
+\begin{proof}
+Let $z=-x+iy$ with $x\in J$, and $\zeta=f(z)$. Then $\abs\zeta=\kappa e^{-b_n}a_n$ with $\kappa=\kappa(x)=\abs\lambda e^{b_n-x-y_n}\le\abs\lambda e^{-\ell}$, which is small if $\ell_0$ is large. The last claim is \eqref{shadow}. By
+\eqref{passageeq} the map $(x,y)\mapsto u+i\varphi=\log(f^{n+1}(z)-s_n)$ differs by $O(\kappa(x))$ in $C^1$ from
+$(x,y)\mapsto(b_n+\log\abs\lambda-x,\,y+\mathrm{const})$. So the image of the measure $(2\pi)^{-1}\hat q\one_J\dd x\dd y$ has a density in $(u,\varphi)$ which differs in $L^1$ from
+$(2\pi)^{-1}\hat q(b_n+\log\abs\lambda-u)$ by at most
+\[
+ C\int_J\kappa\,(\hat q\dd x+\abs{\dd\hat q})+Ce^{-\ell}\sup_J\hat q\le Ce^{-\ell}(\sup_J\hat q+\Var_J\hat q),
+\]
+because $\int_J\kappa\dd x\le Ce^{-\ell}$. Now apply Lemma~\ref{equi} to $F_l$ and
+$\psi(s_n+e^{u+i\varphi})=\hat q(b_n+\log\abs\lambda-u)/(2\pi e^{2u})$. Here $e^u\ge\abs\lambda e^{\ell'}$. So $\norm{\nabla\psi}\le Ce^{-\ell'}(\sup_J\hat q+\Var_J\hat q)$. By \eqref{arcsine} the strip
+$\abs{\re w}\le M_0$ has mass at most $C\int e^{-u/2}\hat q\dd u\le Ce^{-\ell'/2}\sup_J\hat q$. The main term is $\int\hat q\,A_{F_l}(\sigma_n,e^u)$.
+\end{proof}
+
+In both lemmas the error does not depend on $F$. If $F(z)\le F_r(f(z))$ or $F(z)\le F_l(f^{n+1}(z))$ only, the identity becomes the
+inequality ``$\le$'' with the same error, and similarly for ``$\ge$''.
+
+\begin{definition}\label{admissible}
+Let $C_1\ge1$ and $R\ge1$. A function $q\ge0$ on $\R$ is \emph{$R$-admissible} (with constant $C_1$) if it is supported in $[-C_1R,C_1R]$, $\int q\le1$,
+$\Var q\le C_1R^{-3/4}$, and $\int_Bq\le C_1(\abs B/R)^{1/2}$ for all Borel sets $B$. We write $q_-=\int_{-\infty}^0q$, $q_+=\int_0^\infty q$ and $\hat q(x)=q(-x)$. Constants may depend on $C_1$.
+\end{definition}
+
+Let $k_\rho^\circ=k_\rho\one_{\{\abs t\le\rho-\sqrt\rho\}}$. For $0\le\sigma\le2\rho$ the function $k_\rho^\circ(\cdot-\sigma)$ is $\rho$-admissible with an absolute constant, and by \eqref{arcsine}
+\begin{equation}\label{cut}
+ \norm{k_\rho-k_\rho^\circ}_1\le C\rho^{-1/4}.
+\end{equation}
+
+\section{From discs to full measure}
+
+For $w\in\C$ with $\re w$ large we put $h_w=\Ht(\abs\lambda e^{\re w})$.
+
+\begin{lemma}\label{start}
+Let $0<r\le1$, let $\re w$ be large, and put $R=\abs\lambda e^{\re w}$, so that $h_w=\Ht(R)$. If $F=F_1\circ f$ on $D(w,r)$ with
+$F_1\in\PP$, then the mean of $F$ over $D(w,r)$ is $\int\bar F_1q\dd t+O_r(1/R)$, where $q\ge0$, $\int q=1$,
+$\supp q\subset[-eR,eR]$, $\sup q\le C_r/R$ and $\Var q\le C_r/R$. In particular $q$ is $R$-admissible with a constant depending on $r$. The function $q$ depends only on $w$ and $r$.
+\end{lemma}
+\begin{proof}
+The map $f$ is univalent on $D(w,r)$. The mean is
+\[
+ \int F_1\psi\dd A,\qquad\psi(\zeta)=\frac{\one_{f(D(w,r))}(\zeta)}{\pi r^2\abs\zeta^2},\qquad\norm{\nabla\psi}\le C_r/R .
+\]
+Use Lemma~\ref{equi}, with $q(t)=\int\psi(t+iy)\dd y$.
+\end{proof}
+
+\begin{proposition}\label{fullmeasure}
+Let $E$ be a measurable set with $E+2\pi i=E$ and $f^{-1}(E)\subset E$. Suppose that
+\begin{enumerate}[label=\textup{(D\arabic*)}]
+\item\label{D1} for each $r\in(0,1]$ there are $\kappa_r>0$ and $t_r$ with $\dens(E,D(w,r))\ge\kappa_r$ whenever $\re w\ge t_r$;
+\item\label{D2} for each $c\in(0,\frac12]$ there are $\kappa'>0$ and $\varrho_*$ with $\dens(E,D(w,r))\ge\kappa'$ whenever $\varrho:=-\re w\ge\varrho_*$ and $c\varrho\le r\le\varrho/2$.
+\end{enumerate}
+Then $E$ has full measure.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{goodscales} it suffices to bound $\dens(E,D(w,\delta_0))$ from below, uniformly in $w$. For
+$\re w\ge t_{\delta_0}$ this is \ref{D1}. If $g=f^i$ is univalent with bounded distortion on $D(w,\delta_0)$, then $\dens(E,D(w,\delta_0))$ is at least a constant times the density of $E$ in
+$g(D(w,\delta_0))$, since $f^{-1}(E)\subset E$.
+
+\emph{Far to the left.} Let $\re w=-x$ with $x$ large. Let $n$ be largest with $b_{n-1}\le x-K_0$, where
+$K_0=1+\log(8\abs\lambda/c_0)$. Then
+$f(D(w,1))\subset D(0,\abs\lambda e^{1-x})\subset D(0,\frac18c_0e^{-b_{n-1}})$. By Koebe's theorem the domain of $f^n$ in
+Lemma~\ref{passage} contains the disc of twice this radius. So $f^{n+1}$ is univalent on $D(w,1)$ and has bounded
+distortion on $D(w,\delta_0)$. Put $\rho_0=\abs\lambda e^{b_n-x}$. By the choice of $n$, $\rho_0>c_1:=c_0/(8e)$. The image
+of $D(w,\delta_0)$ contains $D(w_1,c_2\rho_0)$ and is contained in $D(w_1,C\rho_0)$, where $w_1=f^{n+1}(w)$ and $\abs{w_1-s_n}\le C\rho_0$. So we need a lower
+bound for $\dens(E,D(w_1,c_2\rho_0))$. We may assume $c_2\le\frac12$. Let $\rho_*$ be a large constant.
+\begin{itemize}
+\item If $\rho_0\le\rho_*$, then $\re w_1\ge\sigma_n-C\rho_*$ is large. The disc contains the disc of radius
+$r=\min(1,c_1c_2)$ about $w_1$, so the density is at least $\kappa_r(r/(c_2\rho_*))^2$.
+\item If $\rho_0>\rho_*$ and $\re w_1\ge0$, the disc $D(w_1+\frac12c_2\rho_0,\frac14c_2\rho_0)$ lies in
+$\{\re z\ge\frac14c_2\rho_*\}$. Pack it with unit discs.
+\item If $\rho_0>\rho_*$ and $\re w_1<0$, then $\re w_1\ge-C\rho_0$, because $\sigma_n>0$. The disc $D(w_1-\frac12c_2\rho_0,\frac14c_2\rho_0)$ has a centre of real part $-\varrho$ with
+$\frac12c_2\rho_0\le\varrho\le C\rho_0$, and \ref{D2} applies to it.
+\end{itemize}
+
+\emph{Bounded real part.} The function $w\mapsto\abs{E\cap D(w,\delta_0)}$ is continuous and $2\pi i$-periodic. It is
+positive. Indeed, by \ref{S1} some $f^j(D(w,\delta_0))$ contains a closed unit disc $K$ centred at real part
+$\ge t_1+2$, and $\abs{E\cap K}>0$. The set of points of $D(w,\delta_0)$ that $f^j$ maps into $E\cap K$ is contained in $E$ and has positive measure.
+By compactness there is a positive minimum on the remaining range of $\re w$.
+\end{proof}
+
+The next two lemmas hold for all escaping maps. Lemma~\ref{conclusions} is known: part (i) is the argument of \cite[Theorem~4]{CHW}, and part (ii) is one side of Bock's
+dichotomy. We include the short proofs, because the lemma is used in this form and we did not have access to \cite{Bock}.
+
+\begin{lemma}\label{omega}
+If $f$ is escaping, then $\Post\cup\{\infty\}\subset\omega(z)$ for almost every $z$.
+\end{lemma}
+\begin{proof}
+Let $X\ge1$ and let $E$ be the set of $z$ with $\re f^j(z)<-X$ for some $j\ge0$. Then $E+2\pi i=E$ and $f^{-1}(E)\subset E$. The set $E$ contains the half-plane $\{\re z<-X\}$, so \ref{D2} holds. Let
+$G=\one_{\{\re z<-X\}}$, and take $M_0\ge X$. Then $\one_E\ge G\circ f$, and $A_G(0,\rho)\to\frac12$ as $\rho\to\infty$. If $q$ is $R$-admissible with $\int q=1$, then Lemma~\ref{right} on $[\sqrt R,\infty)$ gives $\int\bar Eq\ge\frac12-o(1)$ as $R\to\infty$,
+since $\bar E(t)=1$ for $t<-X$ and $\int_{\abs t\le\sqrt R}q\le CR^{-1/4}$. As $\one_E\ge\one_E\circ f$, Lemma~\ref{start} gives $\dens(E,D(w,r))\ge\frac14$ for $\re w\ge t_r$. By Proposition~\ref{fullmeasure}, $E$ has full measure.
+
+So for almost every $z$, all $m\in\N$ and all $X\in\N$, there is $j\ge m$ with $\re f^j(z)<-X$. Then $0\in\omega(z)$. As $f$ is continuous, $s_i\in\omega(z)$ for all $i$, and
+$\infty\in\omega(z)$ since $s_i\to\infty$.
+\end{proof}
+
+\begin{lemma}\label{conclusions}
+Let $f$ be escaping.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $\omega(z)\subset\Post\cup\{\infty\}$ for almost every $z$, then $f$ is dynamically non-recurrent.
+\item If there is a compact set $B$ with $B\cap\Post=\emptyset$ that almost every orbit visits infinitely often, then $f$ is ergodic, and for every set $A$ of positive measure
+almost every orbit visits $A$ infinitely often.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) Let $D$ be a closed disc disjoint from $\Post$, and let $A=\{z\in D:f^n(z)\notin D\text{ for all }n\ge1\}$. Almost every orbit
+visits $D$ only finitely often. So almost every $z\in D$ has a last visit, and $D\subset\bigcup_{m\ge0}f^{-m}(A)$ up to a null
+set. Hence $\abs A>0$, and $A\cap f^n(A)=\emptyset$ for all $n\ge1$.
+
+(ii) We claim that a set $X$ with $f(X)\subset X$ and $\abs X>0$ has full measure. Let $2r=\dist(B,\Post)$, and let $z\in X$ be a density point of $X$ whose orbit visits $B$ infinitely often and avoids $\Post$. There are $m_k\to\infty$ with
+$f^{m_k}(z)\to w\in B$ and $f^{m_k}(z)\in B$. By Lemma~\ref{goodscales}(i) the inverse images $V_k$ of $D(f^{m_k}(z),r)$ shrink to $z$, with bounded distortion. So $\dens(\C\setminus X,V_k)\to0$. Since $f^{m_k}(V_k\cap X)\subset X$, also
+$\dens(\C\setminus X,D(f^{m_k}(z),r))\to0$, and so $\abs{D(w,r)\setminus X}=0$. If $K$ is compact and $0\notin K$, then $K\subset f^j(D(w,r))$ for some $j$, and $K\setminus X\subset f^j(D(w,r)\setminus X)$ is a null set. This proves the claim.
+
+If $f^{-1}(E)=E$ and $\abs E>0$, take $X=E$; so $f$ is ergodic. If $\abs A>0$, let $X$ be the set of points whose orbits never visit $A$, starting with the point itself. Then $f(X)\subset X$ and $A\cap X=\emptyset$, so $\abs X=0$. Since preimages of null
+sets are null sets, almost every orbit visits $A$ infinitely often.
+\end{proof}
+
+\section{The critical speed: proof of Theorem~\ref{thmA}}\label{sec:critical}
+
+\subsection{One step when $a_n\ge\log n$}
+For $n\ge n_1$ let
+\begin{equation}\label{Jn}
+ J_n=\Bigl\{x\in I_n:\frac{y_n}{\log y_n}\le b_n-x\le y_n-\log\log y_n\Bigr\}.
+\end{equation}
+
+\begin{definition}\label{station}
+Let $\abs{\re z}>M_0$. If $\re z>0$ (a \emph{right turn}), put $\nxt(z)=f(z)$ and $s(z)=0$. If $\re z=-x<0$ (a \emph{left
+turn}) and $x\in J_n$ with $n=n(x)$, put $\nxt(z)=f^{n+1}(z)$ and $s(z)=s_n$. Otherwise $\nxt(z)$ is undefined.
+\end{definition}
+This depends only on $\re z$ and $e^z$. By Lemma~\ref{landing}, after a left turn
+\begin{equation}\label{shadow2}
+ \abs{f^{i+1}(z)-s_i}\le C/\log y_n\qquad(0\le i<n).
+\end{equation}
+Here $C$ depends only on $f$.
+
+\begin{lemma}\label{stepL}
+Suppose that $a_n\ge\log n$ for all large $n$. Let $F,F_r,F_l\in\PP$ with $F(z)=F_r(\nxt(z))$ for $\re z>M_0$, and $F(z)=F_l(\nxt(z))$ for
+$\re z<-M_0$ whenever $\nxt(z)$ is defined. Let $q$ be $R$-admissible, let $h=\Ht(R)$ be large, and put $\beta=1/\Tw(h-3)$. Then
+\begin{equation}\label{stepLeq}
+ \int\bar Fq\dd t=\int_{\sqrt R}^\infty A_{F_r}(0,\abs\lambda e^t)q(t)\dd t
+ +\sum_n\int_{J_n^*}A_{F_l}\bigl(\sigma_n,\abs\lambda e^{b_n-x}\bigr)\hat q(x)\dd x+O(\beta^{1/2}),
+\end{equation}
+where $J_n^*=J_n\cap[\sqrt R,C_1R]$ if $n\ge R^{1/8}$ or $y_n\ge R^{1/4}$, and $J_n^*=\emptyset$ otherwise. The sets $J_n^*$ cover $[\sqrt R,C_1R]$ up to a set of length at most $C\beta R$. There is
+$\vartheta(h)=C\,\Tw(h-4)/\Tw(h-3)$ such that the radii in \eqref{stepLeq} satisfy the following.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\Ht(\abs\lambda e^t)\ge h+1-\vartheta(h)$ for $\sqrt R\le t\le C_1R$.
+\item For $x\in J_n^*$, either $\Ht(\abs\lambda e^{b_n-x})\ge h+1-\vartheta(h)$, or $\Ht(n)\ge h-\vartheta(h)$ and $\Ht(\abs\lambda e^{b_n-x})\ge\Ht(a_n)-\vartheta(h)$.
+\item If $t$ has density $q$ and $y$ is uniform modulo $2\pi$, then for $z=t+iy$, outside a set of mass
+$O(\beta^{1/2})$, $\nxt(z)$ is defined and
+\begin{equation}\label{b}
+ \abs{\re\nxt(z)}\ge\abs{\nxt(z)-s(z)}^{1/2}.
+\end{equation}
+\end{enumerate}
+In particular, the values of $F$ at the points where $\nxt$ is not defined do not matter.
+\end{lemma}
+\begin{proof}
+Note that $\Tw(h-1)$, $\Tw(h-2)$, $\Tw(h-3)$ are the first three iterated logarithms of $R$. By admissibility the part $\abs t\le\sqrt R$ has $q$-mass at most $CR^{-1/4}$. On $[\sqrt R,C_1R]$ Lemma~\ref{right} gives the first term, with an error $O(e^{-\sqrt R})$. Claim (a) follows from Lemma~\ref{H1}.
+
+\emph{The exceptional set.} Let $x\in[\sqrt R,C_1R]$ and $n=n(x)$. Suppose first that $n<R^{1/8}$ and $y_n<R^{1/4}$. Not all $y_j$ with $j\le n$ are $<R^{1/4}$, since otherwise $x\le b_n<R^{3/8}$. Let $j$ be the last index $<n$ with $y_j\ge R^{1/4}$. Then
+$b_j<x\le b_n<b_j+R^{3/8}$. There are at most $R^{1/8}$ possible $j$, so these $x$ form a set of length at most $R^{1/2}$.
+
+Now let $n\ge R^{1/8}$ or $y_n\ge R^{1/4}$. In the first case $y_n\ge\log\log n\ge\log\log R-3$. So $\log y_n\ge\frac12\Tw(h-3)$ in both cases, for $h$ large. If $I_n\subset[0,C_1R]$, then
+$\abs{I_n\setminus J_n}\le2y_n/\log y_n\le C\beta y_n$, and the sum over these $n$ is at most $C\beta R$. There is at most one $n$ with $b_{n-1}<C_1R<b_n$. For this $n$ we have
+$y_n\le a_{n-1}+C\le e^{C_1R+C}+C$, so $\log\log y_n\le R^{1/2}$. The other part of $I_n\setminus J_n$ meets $[0,C_1R]$ only if $b_n-y_n/\log y_n<C_1R$. Then $y_n\le2C_1R$, and
+the length of this part is at most $y_n/\log y_n\le C\beta R$.
+
+So the $J_n^*$ cover $[\sqrt R,C_1R]$ up to a set of length at most $C\beta R$, whose $\hat q$-mass is at most $C\beta^{1/2}$.
+
+\emph{Landings.} Let $v_n=\Var_{I_n}\hat q$ and $M_n=\int_{I_n}\hat q$. If $I_n\subset[\sqrt R,C_1R]$ then $\sup_{I_n}\hat q\le M_n/y_n+v_n$. For the at most two other intervals, $\sup\hat q\le CR^{-3/4}$. So $\sum_n(\sup_{J_n^*}\hat q+\Var_{J_n^*}\hat q)\le C$. We apply Lemma~\ref{landing} to each
+$J_n^*$ with $\ell=\log\log y_n$ and $\ell'=y_n/\log y_n$. Then $e^{-\ell}+e^{-\ell'/2}\le C/\log y_n\le C\beta$, and the sum of the errors is at most $C\beta$.
+
+\emph{Claim \textup{(b)}.} Let $u=\log\abs\lambda+b_n-x$. Then $u\ge\frac12y_n/\log y_n$, and by Lemma~\ref{H1}
+$\Ht(u)\ge\Ht(y_n)-C\log\log y_n/\log y_n\ge\Ht(y_n)-\vartheta(h)$. If $y_n\ge R^{1/4}$, then $1+\Ht(y_n)\ge1+h-\vartheta(h)$. Otherwise $n\ge R^{1/8}$, so $\Ht(n)\ge h-\vartheta(h)$, and $1+\Ht(y_n)=\Ht(a_n)$.
+
+\emph{Claim \textup{(c)}.} By the above, $\nxt(z)$ is defined outside a set of mass $O(\beta^{1/2})$. For right turns the direction of $\nxt(z)$ is uniform, and $\abs{\cos\varphi}<\rho^{-1/2}$ has probability
+at most $C\rho^{-1/2}$. For left turns the proof of Lemma~\ref{landing} shows that the law of $\nxt(z)-s_n=e^{u+i\varphi}$ is $(2\pi)^{-1}\hat q(b_n+\log\abs\lambda-u)\dd u\dd\varphi$, up to the errors
+above. With $\rho=e^u$, $\abs{\sigma_n+\rho\cos\varphi}<\rho^{1/2}$ has probability at most $C\rho^{-1/4}$ by \eqref{arcsine}, and $\rho^{-1/4}\le\beta$.
+\end{proof}
+
+As before, if there is only an inequality between $F$ and $F_r\circ\nxt$, $F_l\circ\nxt$, then \eqref{stepLeq} holds with the same inequality.
+
+\begin{lemma}\label{D1D2}
+Suppose that $a_n\ge\log n$ for all large $n$. If $E+2\pi i=E$ and $f^{-1}(E)\subset E$, then \ref{D1} implies \ref{D2}.
+\end{lemma}
+\begin{proof}
+Use \ref{D1} with $r=1$, and pack the rectangle $\{\sigma+\rho/4<\re z<\sigma+\rho/2,\ \abs{\im z}<\rho\}$ with unit discs. As $E+2\pi i=E$, there are $\kappa>0$ and $\rho_2$ with $\int_{\sigma+\rho/4}^{\sigma+\rho/2}\bar E\dd t\ge\kappa\rho$ for $\sigma\ge0$ and $\rho\ge\rho_2$. As $k_\rho\ge1/(\pi\rho)$, $A_E(\sigma,\rho)\ge\kappa/\pi$. Let $D'=D(w,r)$ be as in \ref{D2}. By
+Lemma~\ref{equi}, $\dens(E,D')=\int\bar Eq\dd t+O_c(1/\varrho)$, where $q$ is the density of the real part of a random point of $D'$. It is supported in $[-\frac32\varrho,-\frac12\varrho]$, and it is $\varrho$-admissible with a constant depending on $c$. Since
+$\one_E\ge\one_E\circ\nxt$, Lemma~\ref{stepL} with $F=F_r=F_l=\one_E$ and ``$\ge$'' gives $\int\bar Eq\ge(\kappa/\pi)(1-C\beta^{1/2})-C\beta^{1/2}$, and $\beta\to0$ as $\varrho\to\infty$.
+\end{proof}
+
+\subsection{Above the threshold}
+\begin{proof}[Proof of Theorem~\ref{thmA}\textup{(ii)}]
+Let $b>1$ and $\Ht(a_n)\ge\Gamma_b(\Ht(n))$ for large $n$. Then $\Ht(a_n)\ge\Ht(n)-1=\Ht(\log n)$, so $a_n\ge\log n$. Choose $b'\in(1,b)$ and $\kappa\in(0,b'-1)$.
+
+Let $D$ be a closed disc with $D\cap\Post=\emptyset$. Choose $M_0$ so large that $D\subset\{\abs{\re z}<M_0\}$, and that the bound $C/\log y_n$ in \eqref{shadow2} is less than $\dist(D,\Post)$ for $n=n(x)$, $x>M_0$. There is no circle here, because this $C$ does not depend on $M_0$. The constants below may depend on $M_0$.
+Define $F_0=0$ and, for $k\ge0$, $F_{k+1}(z)=F_k(\nxt(z))$ if $\abs{\re z}>M_0$ and $\nxt(z)$ is defined, and $F_{k+1}(z)=1$ otherwise. Then $F_k\in\PP$ and $F_k\le F_{k+1}$. If $F_k(z)=0$ for all $k$, then the orbit of $z$ consists of points of real part $>M_0$ in
+absolute value and of points as in \eqref{shadow2}; so it never visits $D$.
+
+Let $w_0$ be large. Put $\phi(h)=(\log w_0/\log h)^\kappa$ for $h>w_0$ and $\phi(h)=1$ for $h\le w_0$. We claim that
+\begin{equation}\label{claimtr}
+ A_{F_k}(\sigma,\rho)\le\phi(\Ht(\rho))\qquad\text{for all }k\ge0,\ \rho\ge1,\ \sigma\in\{0\}\cup\{\sigma_n:n\ge n_1\}.
+\end{equation}
+For $k=0$ this is clear, and if $\Ht(\rho)\le w_0$ it is trivial. Suppose that it holds for $k$, and let $h=\Ht(\rho)>w_0$.
+
+\emph{Case $\sigma\le2\rho$.} We use \eqref{cut}, and Lemma~\ref{stepL} for $q=k_\rho^\circ(\cdot-\sigma)$ and $R=\rho$, with $F=F_{k+1}$ and $F_r=F_l=F_k$. By (a) and the induction hypothesis, each $A_{F_k}$ in the first term is at most $\phi(h+1-\vartheta(h))$. By (b), and since $\Gamma_b$ is increasing near infinity,
+the radii in the other terms have height at least $\Gamma_b(h-\vartheta(h))-\vartheta(h)\ge\Gamma_{b'}(h)$. Since $\sigma\ge0$ we have $q_-\le\frac12$, and $\phi$ is decreasing. So
+\[
+ A_{F_{k+1}}(\sigma,\rho)\le\tfrac12\phi\bigl(h+1-\vartheta(h)\bigr)+\tfrac12\phi\bigl(\Gamma_{b'}(h)\bigr)+C\,\Tw(h-3)^{-1/2}.
+\]
+Let $g(h)=(\log h)^{-\kappa}$ and $\epsilon=\Gamma_{b'}(h)-h+1$. By Taylor's formula
+\begin{align*}
+ \tfrac12g(h+1)+\tfrac12g(h-1+\epsilon)-g(h)&=\tfrac12\epsilon g'(h)+\tfrac12g''(h)+O\bigl(h^{-3}(\log h)^{-\kappa-1}\bigr)\\
+ &=-\tfrac12\kappa(b'-1-\kappa)h^{-2}(\log h)^{-\kappa-2}+O\bigl(h^{-3}(\log h)^{-\kappa-1}\bigr).
+\end{align*}
+The terms of order $h^{-2}(\log h)^{-\kappa-1}$ cancel, because $\epsilon=1/h+b'/(h\log h)$. The other errors are smaller than any power of $1/h$. So the right-hand side is at most $\phi(h)$ if $w_0$ is large.
+
+\emph{Case $\sigma>2\rho$.} Now $k_\rho(\cdot-\sigma)$ is supported in $[\rho,\infty)$, and only right turns occur. By \eqref{cut} and Lemma~\ref{right},
+$A_{F_{k+1}}(\sigma,\rho)\le\phi(h+1-\vartheta(h))+C\rho^{-1/4}\le\phi(h)$.
+
+This proves \eqref{claimtr}. The constants $C$, and so $w_0$, depend on $D$, but not on $k$.
+
+Let $0<r\le1$. By Lemmas~\ref{start} and~\ref{stepL}, the mean of $F_{k+1}\circ f$ over $D(w,r)$ is at most $\phi(\Gamma_{b'}(h_w))+C_r\Tw(h_w-3)^{-1/2}$. This does not depend on $k$ and tends to $0$ as $\re w\to\infty$. Let $k\to\infty$. The set $E$ of points whose orbits visit $D$ only
+finitely often satisfies $f^{-1}(E)=E$, and $\dens(E,D(w,r))\to1$ as $\re w\to\infty$. By Lemma~\ref{D1D2} and Proposition~\ref{fullmeasure}, $E$ has full measure.
+
+The interiors of countably many discs $D$ cover $\C\setminus\Post$. So $\omega(z)\subset\Post\cup\{\infty\}$ for almost every $z$. Lemmas~\ref{omega} and~\ref{conclusions}(i) complete the proof.
+\end{proof}
+
+\subsection{One step below the threshold}
+Let $b<1$ and $\Ht(a_n)\le\Gamma_b(\Ht(n))$ for large $n$. We may assume $b\ge0$. Now $a_n$ may tend to infinity arbitrarily slowly, and landings near $s_n$ need not be spread out. We let such landings cost a fixed multiple of $1/y_n$. This is affordable because they lead to
+very small heights.
+
+\begin{lemma}\label{stepU}
+There is $\ell_*$ such that for every $\ell_0\ge\ell_*$ there is a constant $C_3$ with the following property. Let $Z+2\pi i=Z$ and $f(Z)\subset Z$, let $q$ be $R$-admissible, and let $h=\Ht(R)$ be large. For $I_n\subset[\sqrt R,C_1R]$ put $M_n=\int_{I_n}\hat q$, and
+\begin{align*}
+ J_n'&=\{x\in I_n:40\log h+\log^+\sigma_n\le b_n-x\le y_n-20\log h\}&&\text{if }\max(y_n,y_{n+1})\ge h^{20},\\
+ J_n''&=\{x\in I_n:\ell_0\le b_n-x\le y_n-\ell_0\}&&\text{if }\max(y_n,y_{n+1})<h^{20}.
+\end{align*}
+Let $\mathcal K'$ and $\mathcal K''$ be the sets of indices of the two kinds. Then
+\begin{multline*}
+ \int\bar Zq\dd t\le\int_{\sqrt R}^\infty A_Z(0,\abs\lambda e^t)q(t)\dd t+\sum_{n\in\mathcal K'}\int_{J_n'}A_Z\bigl(0,\abs\lambda e^{b_n-x}\bigr)\hat q(x)\dd x\\
+ +\sum_{n\in\mathcal K''}\Bigl(\int_{J_n''}A_Z\bigl(\sigma_n,\abs\lambda e^{b_n-x}\bigr)\hat q(x)\dd x+\frac{C_3M_n}{y_n}\Bigr)+Ch^{-9}.
+\end{multline*}
+All $n$ that occur satisfy $R^{1/3}\le n\le CR$. The constants do not depend on $Z$, and only $C_3$ depends on $\ell_0$.
+\end{lemma}
+\begin{proof}
+For large $n$ we have $\Ht(a_n)\le\Ht(n)$, hence $1\le y_n\le\log n$. So $b_n\le C+n\log n$ and $n(x)\le x+C$, which gives the last claim. The part $\abs t\le\sqrt R$ has mass at most $CR^{-1/4}$, and so have the at most two intervals $I_n$ that meet $[\sqrt R,C_1R]$ but are not contained in it, since their length is at most
+$C\log R$. The first term comes from Lemma~\ref{right}, as $\one_Z\le\one_Z\circ f$. Let $v_n=\Var_{I_n}\hat q$; then $\sup_{I_n}\hat q\le M_n/y_n+v_n$ and $\sum v_n\le CR^{-3/4}$. We also use $\one_Z\le\one_Z\circ f^{n+1}$ and Lemma~\ref{landing}.
+
+\emph{Indices in $\mathcal K'$.} Here $\sigma_n\le y_{n+1}+C$. If $J_n'=\emptyset$, then $\abs{I_n}\le60\log h+\log^+\sigma_n$. So in all cases the length of $I_n\setminus J_n'$ is at most
+$60\log h+\log^+\sigma_n\le Ch^{-19}(y_n+y_{n+1})$, because $\max(y_n,y_{n+1})\ge h^{20}$. The sum over $n$ is at most $Ch^{-19}R$, and the $\hat q$-mass of these sets is at most $Ch^{-9}$. On $J_n'$ we apply Lemma~\ref{landing} with $\ell=20\log h$ and $\ell'=40\log h$. The errors add up to
+$Ch^{-20}\sum(M_n/y_n+2v_n)$. On $J_n'$ the radius $\rho=\abs\lambda e^{b_n-x}$ satisfies $\rho\ge\abs\lambda h^{40}\max(1,\sigma_n)$. By \eqref{arcsine} we may replace $A_Z(\sigma_n,\rho)$ by $A_Z(0,\rho)$, with an error $O(h^{-20})$.
+
+\emph{Indices in $\mathcal K''$.} The mass of $I_n\setminus J_n''$ is at most $2\ell_0(M_n/y_n+v_n)$, also if $J_n''=\emptyset$, and by Lemma~\ref{landing} with $\ell=\ell'=\ell_0$ the error on $J_n''$ is at most $C(M_n/y_n+2v_n)$.
+\end{proof}
+
+\subsection{Below the threshold}
+\begin{proof}[Proof of Theorem~\ref{thmA}\textup{(i)}]
+We fix $M_0=1$. The constants are chosen in the following order: first $b'\in(b,1)$; then $\ell_0\ge\ell_*$, so large that $\rho_1:=\abs\lambda e^{\ell_0}$ satisfies $\Ht(\rho_1)\ge8$, $\abs\lambda e^{\rho_1}\ge\rho_1$ and \eqref{low} below; then $C_3$, which depends on $\ell_0$; then $w_0$, large; then $R_0$, $r_0$, $B$ and $Z$ as follows; and finally $M$. The constants of Lemma~\ref{stepU} do not depend on $Z$, and $w_0$ does not depend on $M$. Put $R_0=\Tw(w_0+2)$. Let
+\[
+ B=\{w\in\C:\abs w\le R_0,\ \dist(w,\Post)\ge r_0\}.
+\]
+There are finitely many $s_n$ with $\abs{s_n}\le R_0+1$. So we can choose $r_0>0$, depending on $w_0$, such that every circle $\abs w=\varrho$ with $1\le\varrho\le R_0$ has at least $95\%$ of its length in $B$. Let
+\[
+ Z=\{z\in\C:f^j(z)\notin B\text{ for all }j\ge1\}.
+\]
+Then $Z+2\pi i=Z$ and $f(Z)\subset Z$. We consider the family $\mathcal S$ of pairs $(\sigma,\rho)$ with $\rho\ge\rho_1$ and $\sigma\in\{0\}\cup\{\sigma_n:n\ge n_1\}$. We shall prove
+\begin{equation}\label{threequarters}
+ A_Z(\sigma,\rho)\le\tfrac34\qquad\text{for all }(\sigma,\rho)\in\mathcal S.
+\end{equation}
+
+\emph{The potential.} For $M>w_0$ let $\phi(h)=\dfrac{\log\log h}{\log\log M}+\dfrac34-\dfrac1h$, and
+\[
+ \Phi(0,\rho)=\phi(\Ht(\rho)),\qquad\Phi(\sigma_n,\rho)=\phi(\Ht(\rho+\sigma_n)+2).
+\]
+For $h\ge e$ the function $\phi$ is increasing and positive. By Taylor's formula, for $h\ge w_0$,
+\begin{equation}\label{drift}
+ \tfrac12\phi(h+1)+\tfrac12\phi\bigl(\Gamma_{b'}(h)\bigr)\le\phi(h)-\tfrac14h^{-3}.
+\end{equation}
+Indeed, let $g(h)=\log\log h$ and $\epsilon=1/h+b'/(h\log h)$. Then $\frac12\epsilon g'(h)+\frac12g''(h)=-\frac12(1-b')h^{-2}(\log h)^{-2}$, and the remainder is $O(h^{-3}/\log h)$. So $g$ contributes a negative amount, whatever $M$ is. The term $-1/h$ contributes $-\frac12h^{-3}(1+O(1/\log h))$.
+
+Let $\mu=\sup_{\mathcal S}(A_Z-\Phi)\le1$. We show that $\mu\le0$. Suppose that $\mu>0$.
+
+\emph{Low pairs: $\Ht(\rho+\sigma)\le w_0$.} The mass of $k_\rho(\cdot-\sigma)$ on $\{t\ge\sqrt\rho\}$ is at least $\frac12-C\rho^{-1/4}$, as $\sigma\ge0$. If $\sqrt\rho\le t\le\rho+\sigma\le\Tw(w_0)$, then $f$ maps $\{t+iy:0\le y<2\pi\}$ onto the circle of radius
+$\abs\lambda e^t\in[1,R_0]$, so $\bar Z(t)\le0.05$. Hence
+\begin{equation}\label{low}
+ A_Z(\sigma,\rho)\le1-0.95\bigl(\tfrac12-C\rho_1^{-1/4}\bigr)\le0.6 .
+\end{equation}
+Since $\Phi\ge\frac34-\frac18$ on $\mathcal S$ by the choice of $\rho_1$, $A_Z-\Phi\le0$ for low pairs.
+
+\emph{High pairs.} If $\Phi(\sigma,\rho)=\phi(h)$ with $h\ge M$, then $\Phi\ge1\ge A_Z$.
+
+\emph{Pairs $(0,\rho)$ with $w_0<h<M$, $h=\Ht(\rho)$.} We apply \eqref{cut}, and Lemma~\ref{stepU} with $q=k_\rho^\circ$ and $R=\rho$. We estimate each $A_Z$ on the right by $\mu+\Phi$. All the pairs that occur belong to $\mathcal S$.
+\begin{itemize}
+\item Right turns: $\Ht(\abs\lambda e^t)\le h+1+C/\log\rho$.
+\item $n\in\mathcal K'$: here $\rho'=\abs\lambda e^{b_n-x}\le\abs\lambda a_n$. If $y_n\ge h^2$, then $\Ht(\rho')\le\Ht(a_n)+Ch^{-2}\le\Gamma_b(\Ht(n))+Ch^{-2}\le\Gamma_{b'}(h)$, since $\Ht(n)\le h+C/\log\rho$. If $y_n<h^2$, then $\Ht(\rho')\le\frac12h$. So $\Phi(0,\rho')\le\phi(\Gamma_{b'}(h))$.
+\item $n\in\mathcal K''$: here $\rho'\le\abs\lambda a_n$ and $\sigma_n\le a_n$. So $\Phi(\sigma_n,\rho')\le\phi(u_n)$ with $u_n=\Ht(y_n)+4$. Since $y_n<h^{20}$, $u_n\le\frac12h$, and so
+$\phi(h-1)-\phi(u_n)\ge\frac1{u_n}-\frac1{h-1}\ge\frac1{3u_n}$. As $n\ge\rho^{1/3}$ is large, $C_3/y_n\le1/(3u_n)$. So the contribution of $n$ is at most $M_n(\mu+\phi(h-1))$.
+\end{itemize}
+Both $q_+$ and $q_-$ are at most $\frac12$, and $\mu>0$, $\phi>0$. With \eqref{drift},
+\[
+ A_Z(0,\rho)\le\mu+\tfrac12\phi\bigl(h+1+C/\log\rho\bigr)+\tfrac12\phi\bigl(\Gamma_{b'}(h)\bigr)+Ch^{-9}\le\mu+\Phi(0,\rho)-\tfrac18h^{-3}.
+\]
+
+\emph{Pairs $(\sigma_n,\rho)$ with $g:=\Ht(\rho+\sigma_n)>w_0$ and $g+2<M$.} We claim that
+\begin{equation}\label{shifted}
+ A_Z(\sigma_n,\rho)\le\mu+\phi\bigl(g+\tfrac32\bigr)+Cg^{-9}.
+\end{equation}
+If $\sigma_n\le2\rho$, then $h':=\Ht(\rho)\ge g-\frac12$. We argue as in the previous case with $q=k_\rho^\circ(\cdot-\sigma_n)$. Every value of $\phi$ that occurs is now at most $\phi(g+\frac32)$, and the total mass is at most $1$. If $\sigma_n>2\rho$, then $k_\rho(\cdot-\sigma_n)$ is supported in
+$[\frac12\sigma_n,\infty)$. We remove from it the set $\{\abs{t-\sigma_n}>\rho-\tau\}$ with $\tau=\rho e^{-\sigma_n/8}$. This costs at most $Ce^{-\sigma_n/16}$, and the remaining function has supremum and variation at most $Ce^{\sigma_n/16}$. By Lemma~\ref{right} with $\frac12\sigma_n$ for $\tau$,
+$A_Z(\sigma_n,\rho)\le\mu+\phi(\Ht(\abs\lambda e^{\sigma_n+\rho}))+Ce^{-\sigma_n/16}$; the new pairs $(0,\abs\lambda e^t)$ belong to $\mathcal S$, because $t\ge\rho_1$. This proves \eqref{shifted}. Since $\phi(g+2)-\phi(g+\frac32)\ge\frac14(g+2)^{-2}$, we get $A_Z(\sigma_n,\rho)\le\mu+\Phi(\sigma_n,\rho)-\frac18(g+2)^{-2}$ if $w_0$ is large.
+
+Altogether, $A_Z-\Phi\le\max(0,\mu-\frac18M^{-3})$ on $\mathcal S$. So $\mu\le\max(0,\mu-\frac18M^{-3})$, a contradiction. Hence $A_Z\le\Phi$ on $\mathcal S$ for every $M>w_0$. Let $M\to\infty$. Then $\phi(h)\to\frac34-\frac1h$, and \eqref{threequarters} follows.
+
+\emph{Conclusion.} Let $E=\C\setminus Z$, the set of points $z$ with $f^j(z)\in B$ for some $j\ge1$. Then $E+2\pi i=E$ and $f^{-1}(E)\subset E$. If $q$ is $R$-admissible with $\int q=1$ and $R$ is large, Lemma~\ref{stepU} and \eqref{threequarters} give $\int\bar Zq\le\frac34+o(1)\le0.8$. With
+Lemma~\ref{start} we get \ref{D1}, and with Lemma~\ref{equi}, as in the proof of Lemma~\ref{D1D2}, we get \ref{D2}. By Proposition~\ref{fullmeasure}, $E$ has full measure. So almost every orbit visits $B$ infinitely often. Now $B$ is compact and disjoint from $\Post$, and Lemma~\ref{conclusions}(ii) completes the proof. The
+last statement of (i) follows by taking for $A$ the discs of a countable base.
+\end{proof}
+
+\subsection{Other heights}
+\begin{proof}[Proof of Corollary~\ref{corper}]
+Let $p^*<1$. Choose a $C^1$ function $p_1>p$ with period $1$ whose harmonic mean $p_1^*$ is still less than $1$, and put $\Theta(x)=p_1^*\int_0^x\dd t/p_1(t)$. Then $\Theta$ is an increasing $C^2$ bijection of $[0,\infty)$
+with $\Theta(x+1)=\Theta(x)+1$, so $\tilde\Ht=\Theta\circ\Ht$ is again a height. By Taylor's formula, with $x=\Ht(n)$ large,
+\[
+ \tilde\Ht(a_n)\le\Theta\Bigl(x-1+\frac{p(x)}x\Bigr)=\Theta(x)-1+\frac{p_1^*\,p(x)}{p_1(x)\,x}+O(x^{-2})
+ \le\tilde\Ht(n)-1+\frac{p_1^*}{\tilde\Ht(n)}+O\bigl(\tilde\Ht(n)^{-2}\bigr),
+\]
+since $\Theta(x)-x$ is bounded. As $p_1^*<1$, the right-hand side is at most $\Gamma_0(\tilde\Ht(n))$ for large $n$. Apply Theorem~\ref{thmA}(i) with the height $\tilde\Ht$. The conclusions do not depend on the height. If $p^*=1$ and $p$ is $C^1$, the same computation with $p_1=p$ gives $\tilde\Ht(a_n)\le X-1+1/X+O(X^{-2})\le\Gamma_{1/2}(X)$ with $X=\tilde\Ht(n)$ large. If $p^*>1$, choose
+$p_1<p$ with $p_1^*>1$; the same computation gives $\tilde\Ht(a_n)\ge\Gamma_2(\tilde\Ht(n))$ for large $n$.
+\end{proof}
+
+\begin{remark}
+The number $\delta$ in Theorem~\ref{thmB} does not depend on the height, because a change of the height conjugates $x\mapsto x-\delta$ to $x\mapsto x-\delta'$, and conjugate maps have the same translation number. But for $\delta\notin\Z$ the set of speeds given by \eqref{G} does. If $\Ht(a_n)=\varphi(\Ht(n))$, where $\varphi$ is an increasing function that commutes with $x\mapsto x+1$, then one can look for a
+$\Theta$ as above with $\Theta\circ\varphi=\Theta-\delta$. This says that the circle map induced by $\varphi$ is conjugate to a rotation, and $-\delta$ is its translation number.
+\end{remark}
+
+\section{One step under \eqref{G}}\label{sec:step}
+
+From here on $-1<\delta<1$. The hypothesis of Theorem~\ref{thmB}(ii) implies \eqref{G} with $\eps'_n=C\abs{\eps_n}/\log m(n)$, by Lemma~\ref{H1}. Assume \eqref{G}. Then $\Ht(a_n)\ge\Gamma_2(\Ht(n))$ for large $n$. So the conclusions of Theorem~\ref{thmA}(ii) hold, and Lemmas~\ref{stepL} and~\ref{D1D2} apply.
+
+Fix $-1<\delta'<\delta<\delta''<1$ with $\delta''-\delta'<1$. For large $n$
+\begin{equation}\label{ybounds}
+ \Tw(\Ht(n)-1-\delta'')\le y_n\le\Tw(\Ht(n)-1-\delta').
+\end{equation}
+With Lemma~\ref{H2} this gives, for large $n$,
+\begin{equation}\label{ygrowth}
+ y_n\le\exp\bigl((\log n)^{1/2}\bigr),\qquad y_{n+1}\le\exp\bigl(\tfrac14y_n^{1/2}\bigr).
+\end{equation}
+For the last bound, compare $\log y_{n+1}\le\Tw(\Ht(n+1)-2-\delta')$ with $y_n\ge\Tw(\Ht(n)-1-\delta'')$; the gap
+$1+\delta'-\delta''$ is positive. We put
+\begin{equation}\label{err}
+ \err(h)=\Tw(h-3)^{-1/2}+\eps'(h-1),
+\end{equation}
+and we add the term $\bar\eps(h-1)$ when the hypothesis of Theorem~\ref{thmB}(ii) is assumed. The function $\err$ is
+non-increasing, it tends to $0$, and $\sum_k\err(k)<\infty$. We write $A_F(\rho)=A_F(0,\rho)$.
+
+\begin{lemma}\label{step}
+Assume \eqref{G}. Let $F,F_r,F_l\in\PP$ be as in Lemma~\ref{stepL}, let $q$ be $R$-admissible, and let $h=\Ht(R)$ be large. Then
+\begin{equation}\label{stepeq}
+ \int\bar Fq\dd t=\int_{\sqrt R}^\infty A_{F_r}(e^t)q(t)\dd t+\int A_{F_l}(e^u)Q(u)\dd u+O(\err(h)),
+\end{equation}
+where $Q\ge0$, $q_--O(\err(h))\le\int Q\le q_-$, and $\abs{1+\Ht(u)-(h-\delta)}\le C\err(h)$ on $\supp Q$. Under the
+hypothesis of Theorem~\ref{thmB}\textup{(ii)}, and if $q\le C_1/R$ on $[-\frac12R,\frac12R]$, one may take instead
+\begin{equation}\label{uniform}
+ Q=q_-\,Y^{-1}\one_{(0,Y)},\qquad Y=m(R)=\Tw(h-1-\delta).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We start from \eqref{stepLeq}. Replacing $\abs\lambda e^t$ by $e^t$ is a shift of $q$, which costs $C\Var q$. Let $x\in J_n^*$. By \eqref{ygrowth}, $b_n\le C+n\exp((\log n)^{1/2})$. So $R^{1/3}\le n\le CR$, and by Lemma~\ref{H1}
+\begin{equation}\label{range}
+ \Ht(n)=h+O(1/\Tw(h-2)),\qquad y_n\le R^{1/8},\qquad\log y_n\ge\tfrac12\Tw(h-3).
+\end{equation}
+
+\emph{Centring.} The radius $\rho=\abs\lambda e^{b_n-x}$ is at least $\abs\lambda\exp(y_n/\log y_n)\ge\abs\lambda\exp(y_n^{1/2})$, and $\sigma_n=y_{n+1}-\log\abs\lambda\le\exp(\frac14y_n^{1/2})+C$. By \eqref{arcsine}, $A_{F_l}(\sigma_n,\rho)=A_{F_l}(\rho)+O(\exp(-\frac14y_n^{1/2}))$. This gives \eqref{stepeq} with $Q=\sum_nq_n$ and
+\[
+ q_n(u)=(\hat q\one_{J_n^*})(b_n+\log\abs\lambda-u).
+\]
+
+\emph{Support.} On $\supp q_n$ we have $\frac12y_n/\log y_n\le u\le y_n+C$. By Lemma~\ref{H1},
+$\Ht(u)=\Ht(y_n)+O(\log\log y_n/\log y_n)$. Also $1+\Ht(y_n)=\Ht(a_n)=\Ht(n)-\delta+O(\eps'_n)=h-\delta+O(\err(h))$.
+
+\emph{The uniform law.} Assume the hypothesis of Theorem~\ref{thmB}(ii), and $q\le C_1/R$ on $[-\frac12R,\frac12R]$. Let $\alpha=\Tw(h-3)^{-1/2}$. The part $0<x<\alpha R$ has $\hat q$-mass at most $C\alpha$, and we remove it. Let $x\in[\alpha R,C_1R]$ and $n=n(x)$. Then $n\le CR$ and
+\[
+ \alpha R\le x\le b_n\le C+n\max_{j\le n}y_j\le C+2n\,m(CR).
+\]
+By Lemma~\ref{H3}, $\log m(CR)\le2(\log R)^{1/16}$, and $\log(1/\alpha)$ is smaller. So $\abs{\log n-\log R}\le(\log R)^{1/4}$, and Lemma~\ref{H3} gives
+$y_n=Y(1+O(\epsilon_R))$ for all these $n$, with $\epsilon_R=(\log R)^{-1/2}+\bar\eps(h-1)$. Let $M_n$ and $v_n$ be the mass and the variation of $\hat q$ on $I_n$. On $I_n$ the function $\hat q$
+differs from its mean by at most $v_n$. So $q_n$ is within $y_nv_n+CM_n(1/\log y_n+\epsilon_R+1/Y)$ of $M_nY^{-1}\one_{(0,Y)}$
+in $L^1$. Here $\sum_ny_nv_n\le CR^{1/8-3/4}$, and the at most two intervals $I_n$ that are cut by the ends of $[\alpha R,C_1R]$ have mass at most $CR^{1/8-3/4}$. Sum over $n$.
+\end{proof}
+
+We apply this to $q=k_R^\circ$. It satisfies the hypotheses, including the last one. By \eqref{cut}, for $h=\Ht(R)$ large,
+\begin{equation}\label{circle}
+ A_F(R)=\int_{\sqrt R}^RA_{F_r}(e^t)k_R(t)\dd t+\int A_{F_l}(e^u)Q_R(u)\dd u+O(\err(h)),\qquad\tfrac12-O(\err(h))\le\int Q_R\le\tfrac12,
+\end{equation}
+and $Q_R=(2Y)^{-1}\one_{(0,Y)}$ is allowed under the hypothesis of Theorem~\ref{thmB}(ii).
+
+\section{Ergodicity for irrational \texorpdfstring{$\delta$}{delta}}\label{sec:ergodic}
+
+In this section we assume the hypothesis of Theorem~\ref{thmB}(ii). Let $f^{-1}(E)=E$. Put $a(h)=A_E(\Tw(h))$ for $h>0$
+and $a(h)=0$ for $h\le0$, so $0\le a\le1$. Let
+\[
+ \psi^r_v(h)=1+\Ht(v\Tw(h)),\qquad\psi^l_v(h)=1+\Ht(v\Tw(h-1-\delta)),
+\]
+and let $\nu$ be the law of $\abs{\cos\theta}$ for uniform $\theta$. Then \eqref{circle} with $F=F_r=F_l=\one_E$ reads
+\begin{equation}\label{rec}
+ a(h)=\tfrac12\int a(\psi^r_v(h))\dd\nu(v)+\tfrac12\int_0^1a(\psi^l_v(h))\dd v+O(\err(h)),\qquad h\text{ large}.
+\end{equation}
+
+\begin{lemma}\label{displacement}
+Let $v_0=1/\Tw(h-2-\delta)$ and $\chi(h)=C\Tw(h-3)^{-1/2}$. For $h$ large, $h'\ge h$ and $v_0\le v<1$, the quantities
+\[
+ \abs{\psi^r_v(h')-h'-1},\quad\abs{\psi^l_v(h')-h'+\delta},\quad\abs{(\psi^r_v)'(h')-1},\quad\abs{(\psi^l_v)'(h')-1}
+\]
+are at most $\chi(h)$. Also $\nu((0,v_0))\le\chi(h)$ and $v_0\le\chi(h)$.
+\end{lemma}
+\begin{proof}
+Let $g=h'$, respectively $g=h'-1-\delta$. By Lemma~\ref{H1} the displacement is at most $C\log(1/v)/\log\Tw(g)$. The
+derivative is $\Lambda_*(\Tw(g))/\Lambda_*(v\Tw(g))$, and by Lemma~\ref{H1} its logarithm is at most $C\log(1/v)/\log\Tw(g)$.
+In both cases $\log\Tw(g)=\Tw(g-1)\ge\Tw(h-2-\delta)=1/v_0$, if $g=h'$ because $\delta>-1$. So everything is at most $C(\log X)/X$ with $X=\Tw(h-2-\delta)\ge\Tw(h-3)$.
+\end{proof}
+
+Write $\tau_sp(x)=p(x-s)$, and $\delta^+=\max(\delta,0)$.
+
+\begin{lemma}\label{dual}
+Let $p\ge0$ have bounded variation and compact support in $[h,\infty)$, with $h$ large, and put $\chi=\chi(h)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There is a function $Pp\ge0$, independent of $E$, with
+$\abs{\int ap-\int a\,Pp}\le C\err(h)\norm p_1$, $\Var(Pp)\le\Var p$, $\supp Pp\subset[h-\delta^+-\chi,\infty)$, and for all $s$
+\[
+ \int_{-\infty}^sPp\le(1+\chi)\Bigl[\tfrac12\int_{-\infty}^{s-1+\chi}p+\tfrac12\int_{-\infty}^{s+\delta+\chi}p\Bigr].
+\]
+\item $\abs{\int ap-\frac12\int a\,\tau_1p-\frac12\int a\,\tau_{-\delta}p}\le C\err(h)\norm p_1+2\chi(h)\Var p$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For an increasing $C^1$ map $\psi$ we have
+\[
+ \int a(\psi(h'))p(h')\dd h'=\int a\cdot(p\circ\psi^{-1})+O\Bigl(\int p\,\abs{1-\psi'}\Bigr),\qquad
+ \Var(p\circ\psi^{-1})=\Var p,
+\]
+where $p\circ\psi^{-1}$ is extended by $0$. Put
+\[
+ Pp=\tfrac12\int_{v\ge v_0}p\circ(\psi^r_v)^{-1}\dd\nu(v)+\tfrac12\int_{v_0}^1p\circ(\psi^l_v)^{-1}\dd v .
+\]
+Integrate \eqref{rec} against $p$. The part $v<v_0$ costs at most $2\chi\norm p_1$, and (i) follows from
+Lemma~\ref{displacement}. For (ii), $\abs{(\psi^r_v)^{-1}(x)-(x-1)}\le\chi$ gives
+$\norm{p\circ(\psi^r_v)^{-1}-\tau_1p}_1\le2\chi\Var p$, and similarly for $\psi^l_v$.
+\end{proof}
+
+The point of (i) is that the Jacobian is paid for in $L^1$ and not in variation.
+
+\begin{lemma}\label{walk}
+Let $X_k=\xi_1+\dots+\xi_k$ with $\xi_i$ independent and $\prob(\xi_i=1)=\prob(\xi_i=-\delta)=\frac12$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\prob(\inf_kX_k<-d)\le e^{-cd}$ for $d\ge0$, with $c>0$ depending on $\delta$.
+\item $\sum_k\prob(X_k\in[i,i+1))\le C$ for all $i\in\R$.
+\item Let $\nu_n=\frac1n\sum_{k<n}\law(X_k)$. If $\delta$ is irrational, then $\norm{\nu_n*g}_1\to0$ for every
+$g\in L^1(\R)$ with $\int g=0$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) and (ii) hold because the drift $(1-\delta)/2$ is positive. For (iii), let $G$ be the set of $s\in\R$ with
+$\norm{\nu_n*(p-\tau_sp)}_1\to0$ for all $p\in L^1$. It is a closed subgroup of $\R$. Let $\mathbf d_s$ be the unit mass at $s$. The total variation of
+$\law(X_k)*(\mathbf d_1-\mathbf d_{-\delta})$ equals that of the difference between the binomial law and its shift by one, which
+is $2\cdot2^{-k}\binom k{\lfloor k/2\rfloor}\to0$. So $\norm{\nu_n*(\tau_1p-\tau_{-\delta}p)}_1\to0$. Moreover
+$\norm{\nu_n*(p-\frac12\tau_1p-\frac12\tau_{-\delta}p)}_1\le2\norm p_1/n$. Hence $1,\delta\in G$, and so $G=\R$. The span
+of all $p-\tau_sp$ is dense in $\{g:\int g=0\}$, because a function in $L^\infty$ that annihilates it is constant almost
+everywhere.
+\end{proof}
+
+\begin{lemma}\label{compare}
+Let $p$ be as in Lemma~\ref{dual} with support in $[h_*,\infty)$. Let $d\ge0$ with $h_*-d$ large. For every $k$,
+\begin{multline*}
+ \abs[\Big]{\int ap-\int a\cdot(\law(X_k)*p)}\\
+ \le\norm p_1\Bigl(e^{-cd}+C\sum_{i\ge0}\err(h_*-d+i)\Bigr)+C\Var p\sum_{i\ge0}\Tw(h_*-d-3+i)^{-1/2}.
+\end{multline*}
+\end{lemma}
+\begin{proof}
+Let $\theta\le\infty$ be the first $k$ with $X_k<-d$, and $B_k=\E\int a\cdot\tau_{X_{k\wedge\theta}}p$. On $\{k<\theta\}$ we apply
+Lemma~\ref{dual}(ii) to $\tau_{X_k}p$, which is supported in $[h_*+X_k,\infty)$ and has the same variation as $p$. So
+\[
+ \abs{B_{k+1}-B_k}\le\E\bigl[\one_{\{k<\theta\}}\bigl(C\err(h_*+X_k)\norm p_1+2\chi(h_*+X_k)\Var p\bigr)\bigr].
+\]
+Sum over $k$ with Lemma~\ref{walk}(ii). Removing the stopping costs at most $\norm p_1\prob(\theta<\infty)$.
+\end{proof}
+
+\begin{proposition}\label{limit}
+Let $\delta$ be irrational and $f^{-1}(E)=E$. Then there is a number $L(E)\in[0,1]$ such that, for every $r\in(0,1]$,
+$\dens(E,D(w,r))\to L(E)$ as $\re w\to+\infty$.
+\end{proposition}
+\begin{proof}
+\emph{Start.} By Lemma~\ref{start} and \eqref{uniform},
+\[
+ \dens(E,D(w,r))=\int_0^\infty A_E(e^t)q(t)\dd t+q_-\int_0^1A_E(e^{uY})\dd u+O_r(\err(h_w)).
+\]
+Drop $t<\sqrt R$ and $u<Y^{-1/2}$, and use the variable $h'=1+\Ht(t)$, respectively $h'=1+\Ht(uY)$. The right-hand side
+becomes $\int a\,p_w+O_r(\err(h_w))$, where $p_w$ is the sum of the densities $q(t)t\Lambda_*(t)$ and $q_-u\Lambda_*(uY)$. So
+$\supp p_w\subset[h_w-2,h_w+2]$ and $\Var p_w\le C_r(\log R)^2$.
+
+\emph{Climb.} Let $\epsilon>0$. Choose $d$ with $e^{-cd}<\epsilon$, and then $K$ with $\prob(X_K<d+7)<\epsilon$. Apply
+Lemma~\ref{dual}(i) $K$ times. This gives $\abs{\int ap_w-\int aP^Kp_w}\le CK\err(h_w-2-2K)$ and
+$\Var P^Kp_w\le\Var p_w$. If $\re w$ is so large that $K\chi<1$, where $\chi=\chi(h_w-2-2K)$, and $(1+\chi)^K\norm{p_w}_1\le2$, the mass of $P^Kp_w$
+below $h_w+d+4$ is at most $2\prob(X_K<d+7)\le2\epsilon$. Let $p_1=P^Kp_w\cdot\one_{[h_w+d+4,\infty)}$. Then
+$\Var p_1\le2\Var p_w$. The same estimates with $E=\C$ show that $\norm{p_1}_1=1+O(\epsilon)$.
+
+\emph{Mix.} Apply Lemma~\ref{compare} to $p_1$ with $h_*=h_w+d+4$. The last term is at most
+$C_r(\log R)^2\,\Tw(h_w+1)^{-1/2}=C_r(\log R)^2e^{-R/2}$. So there is $t(\epsilon,r)$ such that for
+$\re w\ge t(\epsilon,r)$ and \emph{all} $n$
+\[
+ \abs[\Big]{\dens(E,D(w,r))-\int a\cdot(\nu_n*p_1)}\le6\epsilon .
+\]
+
+\emph{Compare.} Take two such discs, possibly with different radii, and let $p_1,p_1'$ be the corresponding functions.
+By Lemma~\ref{walk}(iii), $\norm{\nu_n*(p_1/\norm{p_1}_1-p_1'/\norm{p_1'}_1)}_1\to0$ as $n\to\infty$ with the discs
+fixed. So the two densities differ by at most $C\epsilon$.
+\end{proof}
+
+Since $n$ is free after the discs have been fixed, no rate in Lemma~\ref{walk}(iii) is needed, and no Diophantine
+condition on $\delta$.
+
+\begin{proof}[Proof of Theorem~\ref{thmB}\textup{(ii)}]
+We have $L(E)+L(\C\setminus E)=1$, so one of the two sets, say $E$, has $L(E)\ge\frac12$. Then \ref{D1} holds for $E$, and \ref{D2} holds by Lemma~\ref{D1D2}. By Proposition~\ref{fullmeasure}, $E$ has full measure.
+\end{proof}
+
+\begin{remark}
+In \eqref{rec} the summability of the error cannot be dropped: $a(h)=\frac12(1+\cos\log\log h)$ satisfies the recursion
+with error $O(1/(h\log h))$ for every $\delta$, and it has no limit. We do not know whether summability can be dropped for the maps.
+\end{remark}
+
+\section{Station sequences, and rational \texorpdfstring{$\delta$}{delta}}\label{sec:typical}
+
+\subsection{Station sequences}
+Here we assume only that $a_n\ge\log n$ for large $n$. For $\abs{\re z}>M_0$ put $\eta(z)=\Ht(\abs{\re z})$. A step $z\to\nxt(z)$ is \emph{good} if $\nxt(z)$ is defined and \eqref{b} holds.
+
+\begin{definition}
+A \emph{station sequence} of $z$ is an infinite sequence of good steps $z_0\to z_1\to z_2\to\cdots$ such that
+$z_0=f^m(z)$ for some $m\ge0$, $\eta(z_j)\ge h_1$ for all $j$, and $\eta(z_j)\to\infty$.
+\end{definition}
+Let $-C_0=\inf_n\sigma_n-1$, which is finite. We choose $h_1$ so large that $\Tw(h_1)>\max(C_0,M_0)$ and that the
+bound $C/\log y_n$ in \eqref{shadow2} is less than $1$ for every $n$ that occurs.
+
+\begin{lemma}\label{merge}
+Two station sequences of the same point eventually coincide.
+\end{lemma}
+\begin{proof}
+Iterates between two stations have real part $\ge-C_0$, by \eqref{shadow2}, and stations have $\abs{\re z}>C_0$. So
+a time at which one sequence makes a left turn is a station time of the other sequence too, if it has started. From then on the
+two coincide. If neither sequence makes left turns at late times, then all late times are station times of both.
+\end{proof}
+
+Sets defined by tail properties of station sequences are Borel. They are countable unions, over the starting time $m$, of sets
+given by countably many Borel conditions on the orbit.
+
+\subsection{Typical orbits under \eqref{G}}
+From here to the end of this section we assume \eqref{G}.
+
+\begin{lemma}\label{heights}
+Let $z\to z'$ be a good step with $\eta(z)$ large. For a right turn, $\eta(z')=\eta(z)+1+O(1/\Tw(\eta(z)-2))$. This does not need \eqref{G}. For a left
+turn with $n=n(\abs{\re z})$,
+\[
+ \Ht(n)=\eta(z)+O\bigl(1/\Tw(\eta(z)-2)\bigr),\qquad\eta(z')=\Ht(a_n)+O\bigl(\Tw(\eta(z)-3)^{-1/2}\bigr)
+ =\eta(z)-\delta+O(\err(\eta(z))).
+\]
+\end{lemma}
+\begin{proof}
+For a right turn with $t=\re z$, $\abs{\re z'}\in[(\abs\lambda e^t)^{1/2},\abs\lambda e^t]$, so
+$\eta(z')=1+\Ht(vt)$ with $v\in[\frac13,2]$. For a left turn put $\rho=\abs{z'-s_n}$. Then $\abs{\re z'}\in[\rho^{1/2},2\rho]$ and
+$\log\rho\in[\frac12y_n/\log y_n,y_n+C]$. Use Lemma~\ref{H1} and \eqref{range} with $R=\abs{\re z}$.
+\end{proof}
+
+Put $c_{\delta}=(1-\delta)/4$ and fix $h_0$. For a word $\varpi$ in the letters $r,l$ let $X(\varpi)=\#r-\delta\,\#l$. Let
+$\BB=\BB(h_0)$ be the set of words $\varpi$, of length $j$, that are minimal for one of the properties
+\begin{enumerate}[label=(B\arabic*)]
+\item\label{B1} $h_0+X(\varpi)<\frac12h_0+c_{\delta}j$;
+\item\label{B2} the last $g$ letters of $\varpi$ are $r$, for some $g\ge\frac12(h_0+X(\varpi))$.
+\end{enumerate}
+For a sequence of fair coins, the probability that a prefix lies in $\BB$ tends to $0$ as $h_0\to\infty$. For \ref{B1} this
+holds because $X_j-c_{\delta}j$ has positive drift. As long as \ref{B1} has not occurred, \ref{B2} has probability at most
+$\sum_j2^{-(h_0/2+c_{\delta}j)/2}$.
+
+\begin{proposition}\label{typical}
+Fix $r\in(0,1]$. As $\re w\to+\infty$, the following holds with $h_0=h_w$ for all $z\in D(w,r)$ outside a set of density
+tending to $0$. The point $z_0=f(z)$ satisfies $\abs{\re z_0}\ge\abs{z_0}^{1/2}$, all steps $z_0\to z_1\to z_2\to\cdots$ are
+good, and no prefix of the word of turns lies in $\BB$. For such $z$
+\[
+ \eta(z_0)=h_w+O(1/\Tw(h_w-2)),\qquad\eta(z_j)\ge\tfrac12h_w+c_{\delta}j-2,\qquad
+ \sum_j\err(\eta(z_j)-1)\le\varsigma(h_w),
+\]
+where $\varsigma(h)\to0$ as $h\to\infty$.
+\end{proposition}
+\begin{proof}
+Fix a horizon $k$. For words $\varpi$ define $V_\varpi\in\PP$ as follows. Put $V_\varpi=1$ if $\varpi\in\BB$, and $V_\varpi=0$ if
+$\varpi\notin\BB$ has length $k$. Otherwise let $V_\varpi(z)$ be $V_{\varpi r}(\nxt(z))$ or $V_{\varpi l}(\nxt(z))$, according to
+the turn at $z$, if the step from $z$ is good, and $V_\varpi(z)=1$ if it is not good or $\abs{\re z}\le M_0$. Let
+$D_\varpi=\frac12+C\sum_{j<\abs\varpi}\err(h_0+X_j(\varpi)-1)$. For words without a prefix in $\BB$ and $h_0$ large,
+$D_\varpi\le1$. Put
+\[
+ v(\varpi)=\sup\bigl\{A_{V_\varpi}(R'):\abs{\Ht(R')-h_0-X(\varpi)}\le D_\varpi\bigr\}.
+\]
+Let $\tilde V_\varpi$ be defined like $V_\varpi$, but ignoring \eqref{b}. Then $V_\varpi\le\tilde V_\varpi+\one_{\{\text{\eqref{b} fails}\}}$.
+We apply \eqref{circle} to $\tilde V_\varpi$ and Lemma~\ref{stepL}(c) to the second term. The new radii $e^t$ and
+$e^u$ have heights in the ranges allowed for $\varpi r$ and $\varpi l$, off a set of mass $C\err$. So
+\[
+ v(\varpi)\le\tfrac12v(\varpi r)+\tfrac12v(\varpi l)+C\err(h_0+X(\varpi)-1).
+\]
+Iterate this. Uniformly in $k$, $v(\varpi)$ is at most the conditional probability of $\BB$ given $\varpi$ plus the conditional expectation
+of $\sum_jC\err(h_0+X_j-1)$ over the times before $\BB$ occurs. At those times $h_0+X_j\ge\frac12h_0+c_{\delta}j$. So $v(r)$ and $v(l)$
+tend to $0$ as $h_0\to\infty$. By Lemmas~\ref{start} and~\ref{step} the mean of $V_\emptyset\circ f$ over $D(w,r)$ is at most
+$\max(v(r),v(l))+O_r(\err(h_w))$. Let $k\to\infty$; the functions increase. Since $\abs{z_0}\le e\abs\lambda e^{\re w}$, the bound for $\sup q$ in Lemma~\ref{start} shows that $\abs{\re z_0}<\abs{z_0}^{1/2}$ happens only on a set of density $O_r(e^{-\re w/2})$. The statements on $\eta(z_j)$ follow from
+Lemma~\ref{heights} by adding up the errors.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thmB}\textup{(i)}]
+Let $\delta\in\frac1N\Z$ with $N\in\N$. At a good step the height changes by an element of $\frac1N\Z$ up to $C\err(\eta(z_j))$. For an open arc
+$S\subset\R/\frac1N\Z$ let $E_S$ be the set of $z$ with a station sequence such that $\sum_j\err(\eta(z_j)-1)<\infty$ and
+$\lim_j\eta(z_j)\bmod\frac1N$ lies in $S$. This is a tail property, so $f^{-1}(E_S)=E_S$. By Lemma~\ref{merge},
+$E_S\cap E_{S'}=\emptyset$ if $S\cap S'=\emptyset$. By Proposition~\ref{typical}, for most $z\in D(w,1)$ the limit is within
+$C\varsigma(h_w)+C/\Tw(h_w-2)$ of $h_w$ modulo $\frac1N$. As $\re w\to\infty$, $h_w$ takes all large values. So
+$\abs{E_S}>0$ for every $S$, and two disjoint arcs show that $f$ is not ergodic.
+\end{proof}
+
+\section{Fast escape: proof of Theorem~\ref{thmF}}\label{sec:fast}
+
+In this section we assume \eqref{F}, and write $\omega=\omega_*$. Then $\Ht(a_n)\ge\Ht(n)+1-2\omega(g_n)\ge\Gamma_2(\Ht(n))$ for large $n$. So the conclusions of Theorem~\ref{thmA}(ii) hold, $a_n\ge\log n$, and Lemma~\ref{stepL} applies. Note that $g_n\to\infty$. Put
+\[
+ \err_F(h)=\Tw(h-3)^{-1/2}+\omega(h-1).
+\]
+This function is non-increasing, and $\sum_k\err_F(k)<\infty$.
+
+\begin{lemma}\label{fastn}
+Let $x$ be large, $h=\Ht(x)$ and $n=n(x)$. Then $\abs{\Ht(y_n)-h}\le C\err_F(h)$.
+\end{lemma}
+\begin{proof}
+\emph{Lower bound.} Let $u=g_n-1+\omega(g_n-1)$. We claim that $y_j\le\Tw(u)$ for all $j\le n$. For the $j$ below a fixed index this holds, because $u$ is large. For the other $j$ we have $\omega(g_j)\le1$ and $\Ht(y_j)=\Ht(a_j)-1\le g_j-1+\omega(g_j)$. If
+$g_j\ge g_n-1$, this is at most $u$, since $g_j\le g_n$. If $g_j<g_n-1$, it is at most $g_j<u$. By \eqref{F} also $\Ht(n)\le g_n-1+\omega(g_n)\le u$. So
+\[
+ x\le b_n\le n\,\Tw(u)\le\Tw(u)^2,\qquad h\le\Ht(\Tw(u)^2)\le u+C/\Tw(u-2)
+\]
+by Lemma~\ref{H1}. Hence $g_n\ge h+1-\omega(g_n-1)-C/\Tw(u-2)$. As $x\to\infty$ the last two terms tend to $0$. So $g_n-1\ge h-\frac12$ and $u\ge h-\frac12$. This gives $g_n\ge h+1-C\err_F(h)$ and $\Ht(y_n)\ge g_n-1-\omega(g_n)\ge h-C\err_F(h)$.
+
+\emph{Upper bound.} As $b_{n-1}<x$, $y_{n-1}\le x+C$. So $g_{n-1}\le1+\Ht(y_{n-1})+\omega(g_{n-1})\le1+h+C/x+\omega(g_{n-1})$. By \eqref{F},
+$\Ht(y_n)\le g_n-1+\omega(g_n)\le g_{n-1}-1+2\omega(g_{n-1})\le h+C/x+3\omega(g_{n-1})$. Here $g_{n-1}\ge g_n-\omega(g_{n-1})\ge h-1$.
+\end{proof}
+
+\begin{lemma}\label{fastheights}
+Let $z\to z'$ be a good step with $\eta(z)$ large. Then $\eta(z')=\eta(z)+1+O(\err_F(\eta(z)))$.
+\end{lemma}
+\begin{proof}
+For right turns see Lemma~\ref{heights}. For a left turn let $h=\eta(z)$, $n=n(\abs{\re z})$ and $\rho=\abs{z'-s_n}$. Then $\log\rho\in[\frac12y_n/\log y_n,y_n+C]$. By \eqref{F}, $\Ht(y_{n+1})\le g_{n+1}-1+\omega(g_{n+1})\le\Ht(y_n)+3\omega(g_n)$, while
+$\Ht(\rho)\ge\Ht(y_n)+1-o(1)$. So $0<\sigma_n\le y_{n+1}+C\le\rho$, by Lemma~\ref{H2}, and $\abs{\re z'}\in[\rho^{1/2},2\rho]$. Hence $\eta(z')=1+\Ht(v\log\rho)$ with $v\in[\frac13,2]$. By Lemma~\ref{H1} this is
+$1+\Ht(y_n)+O((\log y_n)^{-1/2})$, and by Lemma~\ref{fastn} $\Ht(y_n)=h+O(\err_F(h))$ and $\log y_n\ge\Tw(h-2)$.
+\end{proof}
+
+\begin{proposition}\label{fasttypical}
+There is a function $\varsigma$ with $\varsigma(h)\to0$ as $h\to\infty$, such that the following holds for all $z\in D(w,1)$ outside a set of density at most $\varsigma(h_w)$. All steps $z_0\to z_1\to\cdots$ from $z_0=f(z)$ are good, $\eta(z_j)\to\infty$, and $\eta(z_j)-j$
+converges to a limit within $\varsigma(h_w)$ of $h_w$.
+\end{proposition}
+\begin{proof}
+Let $W_0=0$. For $k\ge0$ let $W_{k+1}(z)=W_k(\nxt(z))$ if $\abs{\re z}>M_0$ and the step from $z$ is good, and $W_{k+1}(z)=1$ otherwise. Then $W_k\in\PP$ and $W_k\le W_{k+1}$. For $h$ large let
+\[
+ v_k(h)=\sup\{A_{W_k}(\sigma,\rho):\Ht(\rho)\ge h,\ \sigma\in\{0\}\cup\{\sigma_n:n\ge n_1\}\}.
+\]
+Then $v_0=0$, and we claim that
+\[
+ v_{k+1}(h)\le v_k\bigl(h+1-C\err_F(h-1)\bigr)+C\err_F(h-1).
+\]
+As $v_k$ and $\err_F$ are non-increasing, it is enough to consider $\rho$ with $\Ht(\rho)=h$.
+For $\sigma\le2\rho$ we use \eqref{cut} and Lemma~\ref{stepL} with $R=\rho$. Here $W_{k+1}\le\tilde W_{k+1}+\one_{\{\text{step not good}\}}$, where $\tilde W_{k+1}(z)$ is $W_k(\nxt(z))$ where $\nxt(z)$ is defined and $1$ elsewhere. The lemma applies to $\tilde W_{k+1}$, and its claim (c) bounds the mass of the points whose step is not good. The new radii $\abs\lambda e^t$ have height at least $h+1-\vartheta(h)$. For the new radii $\abs\lambda e^{b_n-x}$ with $x\in J_n^*$, the
+height is at least $1+\Ht(y_n)-\vartheta(h)$ by the proof of Lemma~\ref{stepL}, and $\Ht(y_n)\ge\Ht(\sqrt R)-C\err_F(\Ht(\sqrt R))\ge h-C\err_F(h-1)$ by Lemma~\ref{fastn}. For $\sigma>2\rho$ only right turns occur, and we use \eqref{cut} and Lemma~\ref{right}. Here $\re z\ge\sigma-\rho\ge\rho$ and the argument of $f(z)$ is uniform, so \eqref{b} fails with probability at most $Ce^{-\rho/2}$.
+
+If $h$ is large, then iterating the claim increases the height by at least $\frac12$ each time. So $v_k(h)\le C\sum_{i\ge0}\err_F(h-1+\frac i2)$ for all $k$, and this tends to $0$ as $h\to\infty$. By Lemmas~\ref{start} and~\ref{stepL} the mean of $W_{k+1}\circ f$ over $D(w,1)$ is at most $v_k(h_w)+C\err_F(h_w-1)$. Let $k\to\infty$. So all steps are good for all $z\in D(w,1)$
+outside a set of small density. By Lemma~\ref{start}, $\abs{\re z_0}<\abs{z_0}^{1/2}$ also happens only on a set of density $O(R^{-1/2})$, where $R=\abs\lambda e^{\re w}$. For the remaining $z$, $\eta(z_0)=h_w+O(1/\Tw(h_w-2))$ by Lemma~\ref{H1}. By Lemma~\ref{fastheights}, $\eta(z_{j+1})=\eta(z_j)+1+O(\err_F(\eta(z_j)))$, and the errors add up to at most
+$C\sum_i\err_F(h_w-1+\frac i2)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thmF}]
+For an open arc $S\subset\R/\Z$ let $E_S$ be the set of points $z$ with a station sequence $(z_j)$ such that $\eta(z_j)$ modulo $1$ converges to a point of $S$. This is a tail property, so $f^{-1}(E_S)=E_S$. By Lemma~\ref{merge}, $E_S\cap E_{S'}=\emptyset$ if $S\cap S'=\emptyset$. As $\re w\to\infty$, $h_w$ takes all large values, so
+$\abs{E_S}>0$ for every $S$, by Proposition~\ref{fasttypical}. Hence $f$ is not ergodic.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{corpoly}]
+We have $\Ht(\exp^{\circ j}(n^\alpha))=j+\Ht(n^\alpha)$. By Lemma~\ref{H1}, $\abs{\Ht(a_n)-\Ht(n)-j}\le C/\log\log n$ for large $n$, and if $\Ht(n)\ge k$, then $\log\log n\ge\Tw(k-2)$. For $j=0$, \eqref{G} holds with $\delta=0$. For $j\ge1$, \eqref{F} holds with
+$g_n=\Ht(n)+j$ and $\omega_*(x)=C/\Tw(x-j-2)$, where we put $\Tw=1$ on $(-\infty,1]$; note that $\Ht(n+1)-\Ht(n)\le C/n$.
+\end{proof}
+
+\section{Existence}\label{sec:existence}
+
+\begin{lemma}\label{exist}
+Let $k_n\in\N$ for $n\ge1$, with $k_n\to\infty$, $k_n\ge k_1\ge10$ and $\log k_{n+1}\le k_n$ for all $n$. Then there is $\lambda\ne0$ such that
+$\abs{f^n(0)-2\pi ik_n-\log(k_{n+1}/k_1)}\le\frac12$ for all $n\ge1$. In particular $f$ is escaping.
+\end{lemma}
+\begin{proof}
+Let $X$ be the set of complex sequences $v=(v_n)_{n\ge1}$ with $\abs{v_n}\le\frac12$, a complete metric space for the supremum distance. For $v\in X$ put
+\[
+ u_n=\log(k_{n+1}/k_1)+v_n,\qquad x_n=\frac{u_n}{2\pi ik_n},\qquad\Psi(v)_n=\Log(1+x_{n+1})-\Log(1+x_1).
+\]
+Then $\abs{u_n}\le\log k_{n+1}-\log10+\frac12\le k_n$, so $\abs{x_n}\le1/(2\pi)$ and $\abs{\Log(1+x_n)}\le\frac15$. So $\Psi(v)\in X$. As $\abs{(\Log(1+x))'}\le\frac54$ for $\abs x\le1/(2\pi)$, $\Psi$ is a contraction. Let $v$ be its fixed point, $s_n=2\pi ik_n(1+x_n)$ and $\lambda=s_1$. Since
+$\Log s_n=\log(2\pi k_n)+\frac{\pi i}2+\Log(1+x_n)$, we get
+\[
+ s_n=2\pi ik_n+u_n=2\pi ik_n+\Log s_{n+1}-\Log\lambda,
+\]
+that is, $\lambda e^{s_n}=s_{n+1}$. As $f(0)=\lambda=s_1$, we have $f^n(0)=s_n$ for all $n$.
+\end{proof}
+Cui, Huang and Wang \cite[Theorem~3]{CHW} have a similar statement, with a prescribed real part.
+
+If the conditions of the lemma hold only for $n\ge n_2$, we replace $k_n$ by $\max(k_n,K)$, where $K\ge10$ is an integer with $K\ge k_n$ for all $n\le n_2$. This changes finitely many terms, and then the lemma applies.
+
+For the last claim of Theorem~\ref{thmB}, take $k_n=\lfloor e^{m(n)}/2\pi\rfloor$, with finitely many terms changed. By
+Lemma~\ref{H3}, $m(n+1)\le2m(n)$ for large $n$, so $\log k_{n+1}\le k_n^{1/3}$. Hence $a_n=e^{m(n)}(1+O(k_n^{-1/2}))$ and
+$\eps_n=O(e^{-m(n)/2})$.\qed
+
+For speeds near the threshold of Theorem~\ref{thmA}, let $b\in\R$ and take $k_n=\lfloor\Tw(\Gamma_b(\Ht(n)))/2\pi\rfloor$, with finitely many terms changed. Then $k_n\ge c\log n$, since $\Gamma_b(x)\ge x-1$ for large $x$, and $\log k_{n+1}\le k_n^{1/2}$ by Lemma~\ref{H2}. So $\Ht(a_n)=\Gamma_b(\Ht(n))+O((\log n)^{-1/2})$. This error is smaller than any power of $1/\Ht(n)$, and it is absorbed by a small change of $b$.
+
+For Theorem~\ref{thmF}, let $(g_n)$ and $\omega_*$ be as there, with $g_n\ge\Ht(n)+1-\omega_*(g_n)$ and $g_{n+1}-g_n\le\omega_*(g_n)$, and take $k_n=\lfloor\Tw(g_n)/2\pi\rfloor$, with finitely many terms changed. As $\log k_{n+1}\le\Tw(g_{n+1}-1)\le\Tw(g_n-\frac12)\le\Tw(g_n)^{1/2}$ for large $n$,
+the lemma applies, and $\abs{\Ht(a_n)-g_n}\le C\,\Tw(g_n)^{-1/2}$. So \eqref{F} holds if we replace $\omega_*(x)$ by $\omega_*(x)+C\,\Tw(x)^{-1/2}$, with $\Tw(x)$ replaced by $1$ for $x\le1$; the first two inequalities only become weaker. For $g_n=n^\kappa$ with $0<\kappa<\frac12$ we have $g_{n+1}-g_n\le g_n^{1-1/\kappa}$, and $\sum_kk^{1-1/\kappa}<\infty$.
+
+\section{Proof of Theorem~\ref{thmC}}
+
+Let $\delta=(\sqrt5-1)/2$, $\zeta_1=0$ and $\zeta_2=\frac12$. For $L\ge1$ let
+\[
+ S^i(L)=\{\zeta_i+r-l\delta:r,l\in\Z,\ \abs r,\abs l\le L\},\qquad S(L)=S^1(L)\cup S^2(L).
+\]
+We have $\abs{r-l\delta}\ge c/\abs l$ for $l\ne0$, and $\abs{\frac12+r-l\delta}=\frac12\abs{1+2r-2l\delta}$. So
+\begin{equation}\label{spacing}
+ \text{distinct points of }S(L)\text{ are at distance}\ge c/L,\text{ and }S^1(L)\cap S^2(L)=\emptyset .
+\end{equation}
+Since $\delta$ is of bounded type, every $x$ with $\abs x\le L/4$ is within $C/L$ of $S(L)$.
+
+\emph{The map.} Let $L_n=e^{\Ht(n)}$, and let $g_n$ be the point of $S(L_n)$ nearest to $\Ht(n)-\delta$, the smaller one if
+there are two. Then $\abs{g_n-\Ht(n)+\delta}\le Ce^{-\Ht(n)}$. Apply Lemma~\ref{exist} to $k_n=\lfloor\Tw(g_n)/2\pi\rfloor$,
+with finitely many terms changed. As above,
+\begin{equation}\label{rounding}
+ \Ht(a_n)=g_n+O(a_n^{-1/2}).
+\end{equation}
+In particular \eqref{G} holds with $\eps'_n=Ce^{-\Ht(n)}$, and Section~\ref{sec:typical} applies.
+
+\emph{The label does not change.} Let $i\in\{1,2\}$ and $h_w=\zeta_i+r_0$ with a large integer $r_0$. Let $z_0,z_1,\dots$
+be as in Proposition~\ref{typical}, and $P_j=\zeta_i+r_0+X_j$, where $X_j$ is the value of $X$ on the first $j$ turns. By Lemma~\ref{heights} and
+Proposition~\ref{typical}, the errors along the sequence add up to less than $1$, so $\abs{\eta(z_j)-P_j}\le1$ for all $j$. We claim more precisely that
+\begin{equation}\label{claim}
+ \abs{\eta(z_j)-P_j}\le\Tw\bigl(\tfrac12\eta(z_j)-6\bigr)^{-1/3}\qquad\text{for all }j.
+\end{equation}
+This holds for $j=0$. Suppose that it holds up to $j$.
+
+If the turn at $z_j$ is a right turn, let $z_b$ be the first station after the last left turn before $z_j$, or $z_0$ if there is none.
+By \ref{B2} there are fewer than $\frac12P_{j+1}$ right turns between $z_b$ and $z_{j+1}$, so $\eta(z_b)\ge\frac12P_{j+1}-1\ge\frac12\eta(z_{j+1})-2$. The error at $z_b$ is $O(\Tw(\eta(z_b)-3)^{-1/2})$. If $z_b=z_0$, this holds by
+Proposition~\ref{typical}. Otherwise it holds by the left-turn case below, because the station before $z_b$ is higher than $z_b$; here we use $\delta>0$. The right turns since then add at most $C\sum_{i'\ge0}\Tw(\eta(z_b)-3+i')^{-1/2}$. This gives \eqref{claim} for $j+1$.
+
+If it is a left turn, let $n=n(\abs{\re z_j})$. By Lemma~\ref{heights}, $\Ht(n)-\delta$ is within
+$\Tw(\frac12\eta(z_j)-6)^{-1/3}+C/\Tw(\eta(z_j)-2)\le e^{-2\eta(z_j)}$ of
+$P_{j+1}=P_j-\delta=\zeta_i+(r_0+\#r)-(\#l+1)\delta$, where $\#r$ and $\#l$ count the first $j$ turns. The coefficients are at
+most $r_0+j+1\le L_n$, because $\eta(z_j)\ge\frac12h_w+c_{\delta}j-2$. So $P_{j+1}\in S^i(L_n)$, and by \eqref{spacing} it is the
+point of $S(L_n)$ nearest to $\Ht(n)-\delta$. Hence $g_n=P_{j+1}$. By \eqref{rounding} and Lemma~\ref{heights},
+$\eta(z_{j+1})=P_{j+1}+O(\Tw(\eta(z_j)-3)^{-1/2})$. The left turn has erased the earlier error, and \eqref{claim} holds for
+$j+1$.
+
+\emph{Two invariant sets.} Let $A_i$ be the set of $z$ with a station sequence such that for all large $j$, $\eta(z_j)$ is
+within $e^{-2\eta(z_j)}$ of $S^i(e^{\eta(z_j)})$. This is a tail property, so $f^{-1}(A_i)=A_i$. By Lemma~\ref{merge} and
+\eqref{spacing}, $A_1\cap A_2=\emptyset$. By \eqref{claim} and Proposition~\ref{typical}, $A_i$ has density tending to $1$ in
+$D(w,1)$ as $h_w=\zeta_i+r_0\to\infty$. So $\abs{A_1},\abs{A_2}>0$, and $f$ is not ergodic.\qed
+
+\begin{remark}
+There is no conflict with Theorem~\ref{thmB}(ii). In Theorem~\ref{thmC} the ratio $\log a_n/m(n)$ is
+$\exp(O(\Lambda_*(m(n))e^{-\Ht(n)}))$, and the exponent is not small. The law of $\log\rho$ is then uniform on an interval whose length does
+not depend regularly on $R$, and \eqref{rec} fails.
+\end{remark}
+
+
+\section*{How this paper was written}
+This paper was written by Claude (Anthropic), an AI system, in working sessions directed by the author; the author did not
+write the mathematics. Several rounds of checking were done by further Claude instances acting as referees. The first rounds concerned an outline of the results on
+recurrence, and a text with full proofs of Theorem~\ref{thmB} for $0<\delta<1$ and of Theorem~\ref{thmC}. Two of these instances each gave a different proof of ergodicity for irrational $\delta$, one of them found the example in Theorem~\ref{thmC}, and both suggested a
+critical window of order $1/\Ht(n)$ in Theorem~\ref{thmA}. In the third round two instances read a complete draft. They found no false statement and a few gaps that could be filled. One of them noticed that the argument also settles the critical case and gives the second-order term in $\Gamma_b$,
+and sketched the extension to $\delta\le-1$. The other pointed out that the height is a matter of choice, and sketched Corollary~\ref{corper}. After that round the statement of Theorem~\ref{thmA} was sharpened to include $\Gamma_b$, general heights were allowed, and Corollary~\ref{corper}, Theorem~\ref{thmF} with Section~\ref{sec:fast}, and a new proof of Lemma~\ref{exist} were added. In the
+fourth round two further instances checked these parts line by line. They again found no false statement, and filled four small gaps in the proofs. One of them supplied the case $p^*=1$ of Corollary~\ref{corper} and the remark that Lemma~\ref{exist} gives maps near the threshold. These corrections were made afterwards and have not been read by a referee. The referees were not fully blind: they knew that a draft on this subject existed. No human expert has checked the paper.
+
+The statements of Theorems~\ref{thmA}--\ref{thmC} and Corollary~\ref{corpoly}, for the height $\Ht_0$, have been written in Lean~4 and are posted as open problems on Prove2Me \cite{P2M}. The last claim of Theorem~\ref{thmB} is proved in Lean; the other proofs have not been formalised. The files \cite{Repo} contain Lean proofs of that claim and of Lemma~\ref{H2}, Lemma~\ref{conclusions}(i), Lemma~\ref{exist}, and the drift inequalities in the proof of Theorem~\ref{thmA}, again for $\Ht_0$. The other lemmas have not been formalised.
+
+The literature search did not use MathSciNet or zbMATH. We did not have access to \cite{Rees} and \cite{Bock}, and describe them
+through later papers. The paper
+\cite{UZ} was read as a preprint. The works \cite{Baker,BakerRippon,Bergweiler,EL,Lamperti,Pommerenke} are cited for standard facts and were not
+opened for this paper.
+
+\begin{thebibliography}{99}
+\bibitem{AC} M. Aspenberg and W. Cui, \emph{Perturbations of exponential maps: Non-recurrent dynamics}, J. Anal. Math. \textbf{153} (2024), 759--775, arXiv:2206.11093.
+\bibitem{Baker} I. N. Baker, \emph{Repulsive fixpoints of entire functions}, Math. Z. \textbf{104} (1968), 252--256.
+\bibitem{BakerRippon} I. N. Baker and P. J. Rippon, \emph{Iteration of exponential functions}, Ann. Acad. Sci. Fenn. Ser. A I Math. \textbf{9} (1984), 49--77.
+\bibitem{Bergweiler} W. Bergweiler, \emph{Iteration of meromorphic functions}, Bull. Amer. Math. Soc. (N.S.) \textbf{29} (1993), 151--188.
+\bibitem{BR} W. Bergweiler and L. Rempe, \emph{The escaping set in transcendental dynamics}, Jahresber. Dtsch. Math.-Ver. \textbf{127} (2025), 1--141, arXiv:2507.11370.
+\bibitem{Bock} H. Bock, \emph{On the dynamics of entire functions on the Julia set}, Results Math. \textbf{30} (1996), 16--20.
+\bibitem{CHW} W. Cui, J. Huang and J. Wang, \emph{Dynamical (non-)recurrence of escaping exponential maps}, arXiv:2609.03610.
+\bibitem{CW} W. Cui and J. Wang, \emph{Ergodic exponential maps with escaping singular behaviours}, Bull. Lond. Math. Soc. \textbf{57} (2025), 3991--3999, arXiv:2308.10565.
+\bibitem{EL} A. E. Eremenko and M. Yu. Lyubich, \emph{Dynamical properties of some classes of entire functions}, Ann. Inst. Fourier (Grenoble) \textbf{42} (1992), 989--1020.
+\bibitem{Hemke} J.-M. Hemke, \emph{Recurrence of entire transcendental functions with simple post-singular sets}, Fund. Math. \textbf{187} (2005), 255--289.
+\bibitem{HemkeThesis} J.-M. Hemke, \emph{Measurable dynamics of meromorphic maps}, Dissertation, Christian-Albrechts-Universit\"at zu Kiel, 2005.
+\bibitem{Lamperti} J. Lamperti, \emph{Criteria for the recurrence or transience of stochastic process. I}, J. Math. Anal. Appl. \textbf{1} (1960), 314--330.
+\bibitem{Lyubich} M. Yu. Lyubich, \emph{Measurable dynamics of the exponential}, Sib. Math. J. \textbf{28} (1987), 780--793.
+\bibitem{Pommerenke} Ch. Pommerenke, \emph{Boundary behaviour of conformal maps}, Grundlehren der mathematischen Wissenschaften, vol. 299, Springer, 1992.
+\bibitem{Rees} M. Rees, \emph{The exponential map is not recurrent}, Math. Z. \textbf{191} (1986), 593--598.
+\bibitem{UZ} M. Urba\'nski and A. Zdunik, \emph{Geometry and ergodic theory of non-hyperbolic exponential maps}, Trans. Amer. Math. Soc. \textbf{359} (2007), 3973--3997.
+\bibitem{P2M} C. Perassi, \emph{Escape speed and ergodicity of the exponential family}, formal statements in Lean~4 on Prove2Me, 2026. The main existence statement is at \url{https://prove2.me/theorems/9d92d8b5-3e0e-57eb-8a5b-a3a191601ef2}.
+\bibitem{Repo} C. Perassi, \emph{Escape speed of exponential maps}, source of this paper and Lean files, 2026, \url{https://github.com/carlok/exponential-escape-speed}.
+\end{thebibliography}
+
+\end{document}
