@@ -54,27 +54,26 @@ theorem range_eventually (l : ℝ) : ∀ᶠ y : ℝ in atTop, y ^ (1 / 8 : ℝ) 
   refine ⟨h3.trans h1, ?_, (Real.rpow_nonneg (by linarith only [hy]) _).trans h1⟩
   nlinarith only [h2, h0, hy]
 
-/-- Under condition (G) the centre of the annulus after a passage is small compared with the radius. -/
-theorem growth_of_regular {lam : ℂ} {del : ℝ} (h : Escaping lam) {τ : ℝ} (hτ : τ ≤ 1 / 8)
-    (hG : ∀ᶠ n : ℕ in atTop, |height ‖orb lam n‖ - height n + del| ≤ τ) :
+/-- If the height of the singular orbit grows by at most `1/2` in one step, the centre of the annulus
+after a passage is small compared with the radius. -/
+theorem growth_of_step {lam : ℂ} (h : Escaping lam)
+    (hG : ∀ᶠ n : ℕ in atTop, height ‖orb lam (n + 1)‖ ≤ height ‖orb lam n‖ + 1 / 2) :
     ∀ᶠ n : ℕ in atTop, (orb lam n).re ≤ Real.exp (Real.sqrt (Real.log ‖orb lam n‖) + Real.log ‖lam‖) := by
   set l := Real.log ‖lam‖ with hl
   have hy : Tendsto (fun n : ℕ => Real.log ‖orb lam n‖) atTop atTop := Real.tendsto_log_atTop.comp h.2
   have hy' := hy.comp (tendsto_add_atTop_nat 1)
-  have hG' := (tendsto_add_atTop_nat 1).eventually hG
   have near := near_eventually (show (0 : ℝ) < 1 / 8 by norm_num)
-  filter_upwards [hG, hG', hy.eventually near, hy'.eventually near, tendsto_natCast_atTop_atTop.eventually near,
+  filter_upwards [hG, hy.eventually near, hy'.eventually near,
     hy.eventually (range_eventually l), hy'.eventually (range_eventually l), hy.eventually_gt_atTop 1,
-    hy'.eventually_gt_atTop 1, eventually_ge_atTop 2, h.2.eventually_gt_atTop 1,
+    hy'.eventually_gt_atTop 1, h.2.eventually_gt_atTop 1,
     (h.2.comp (tendsto_add_atTop_nat 1)).eventually_gt_atTop 1]
-    with n g1 g2 n1 n2 n3 r1 r2 y1 y2 hn2 o1 o2
+    with n g1 n1 n2 r1 r2 y1 y2 o1 o2
   simp only [Function.comp] at n2 r2 y2 o2
   set y := Real.log ‖orb lam n‖ with hydef
   set y' := Real.log ‖orb lam (n + 1)‖ with hydef'
   have hre : (orb lam n).re = y' - l := orb_re_eq h n
   by_contra hcon
   push Not at hcon
-  have hn2' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
   have e1 : height ‖orb lam n‖ = height y + 1 := height_log o1
   have e2 : height ‖orb lam (n + 1)‖ = height y' + 1 := height_log o2
   have e3 : height (Real.exp (Real.sqrt y + l)) = height (Real.sqrt y + l) + 1 := height_exp r1.2.2
@@ -86,15 +85,25 @@ theorem growth_of_regular {lam : ℂ} {del : ℝ} (h : Escaping lam) {τ : ℝ} 
     refine (Real.rpow_le_rpow_of_exponent_le y2.le (by norm_num : (1 / 8 : ℝ) ≤ 1)).trans ?_
     rw [Real.rpow_one]; nlinarith only [y2]
   have a2 := (abs_le.1 (n2 (y' ^ 2) hy2 le_rfl)).2
+  have a4 : height (Real.exp (Real.sqrt y + l)) ≤ height (y' ^ 2) :=
+    height_mono (Real.exp_nonneg _) (by linarith only [hcon, hre, r2.2.1, neg_abs_le l])
+  linarith only [a1, a2, a4, g1, e1, e2, e3]
+
+/-- Under condition (G) the centre of the annulus after a passage is small compared with the radius. -/
+theorem growth_of_regular {lam : ℂ} {del : ℝ} (h : Escaping lam) {τ : ℝ} (hτ : τ ≤ 1 / 8)
+    (hG : ∀ᶠ n : ℕ in atTop, |height ‖orb lam n‖ - height n + del| ≤ τ) :
+    ∀ᶠ n : ℕ in atTop, (orb lam n).re ≤ Real.exp (Real.sqrt (Real.log ‖orb lam n‖) + Real.log ‖lam‖) := by
+  refine growth_of_step h ?_
+  filter_upwards [hG, (tendsto_add_atTop_nat 1).eventually hG, tendsto_natCast_atTop_atTop.eventually
+    (near_eventually (show (0 : ℝ) < 1 / 8 by norm_num)), eventually_ge_atTop 2] with n g1 g2 n3 hn2
+  have hn2' : (2 : ℝ) ≤ n := by exact_mod_cast hn2
   have a3 := (abs_le.1 (n3 ((n : ℝ) + 1) ((Real.rpow_le_rpow_of_exponent_le (by linarith only [hn2'])
     (by norm_num : (1 / 8 : ℝ) ≤ 1)).trans (by rw [Real.rpow_one]; linarith only))
     (by nlinarith only [hn2']))).2
-  have a4 : height (Real.exp (Real.sqrt y + l)) ≤ height (y' ^ 2) :=
-    height_mono (Real.exp_nonneg _) (by linarith only [hcon, hre, r2.2.1, neg_abs_le l])
   have b1 := (abs_le.1 g1).1
   have b2 := (abs_le.1 g2).2
   push_cast at b2
-  linarith only [a1, a2, a3, a4, b1, b2, e1, e2, e3, hτ]
+  linarith only [a3, b1, b2, hτ]
 
 /-- The error of one step at height `h`. -/
 noncomputable def serr (e : ℕ → ℝ) (k : ℕ) : ℝ := |e k| + 1 / ((k : ℝ) + 1) ^ 2

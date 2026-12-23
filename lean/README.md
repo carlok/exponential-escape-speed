@@ -2,7 +2,7 @@
 
 Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height is always H₀ of the paper.
 
-**Six of the nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. Theorem C, Corollary 1.2 and Theorem D are stated but not proved. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
+**Eight of the nine main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists all nine, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; `not_ergodic_of_fast`, Theorem C; `not_ergodic_of_iterated_exp`, Corollary 1.2; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. Theorem D is stated but not proved. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 
 | File | Content | `sorry` |
 |---|---|---|
@@ -50,8 +50,11 @@ Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace i
 | `Solutions/ExpEscape_Irrational.lean` | Theorem B(ii), by an argument that differs from the paper's: no random walk, no functions of bounded variation, no Proposition 5.2 | none |
 | `Solutions/ExpEscape_Phase.lean` | the phase of a height, and a Green sum that is a supersolution for the walk with steps +1 and −δ | none |
 | `Solutions/ExpEscape_RatHeights.lean` | the heights that occur in one step under condition (G), with a summable error | none |
-| `Solutions/ExpEscape_Rational.lean` | Theorem B(i), by an argument simpler than the paper's: for rational δ the height modulo 1/N changes in a step only by a summable error, N being the denominator of δ, and two disjoint phases give two disjoint invariant sets of positive measure (up to null sets) | none |
+| `Solutions/ExpEscape_PhaseStep.lean` | a map is not ergodic if in one step the height changes by +1 or −δ up to a summable error, with δ rational and −1 ≤ δ < 1: the height modulo 1/N is then almost constant, N being the denominator of δ, and two phases give two invariant sets of positive measure whose intersection is a null set | none |
+| `Solutions/ExpEscape_Rational.lean` | Theorem B(i), by an argument simpler than the paper's: condition (G) gives the assumption of the previous file | none |
+| `Solutions/ExpEscape_Fast.lean` | Theorem C, by the same argument with δ = −1: under fast escape every step raises the height by about 1 | none |
 | `Solutions/ExpEscape_TheoremB.lean` | the rest of Theorem B: the hypothesis of (ii) implies (G), the map is non-recurrent under (G), and it is ergodic if and only if δ is irrational | none |
+| `Solutions/ExpEscape_Polynomial.lean` | Corollary 1.2, polynomial speeds and their iterated exponentials: from Theorem B(i) with δ = 0 and from Theorem C | none |
 | `Solutions/ExpEscape_Goal.lean` | Question 2 of Cui, Huang and Wang: an ergodic, non-recurrent map exists | none |
 
 ## Checking the files

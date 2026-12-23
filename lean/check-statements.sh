@@ -19,6 +19,8 @@ check ExpEscape_Recurrent ExpEscape_Main   theorem_A_i       recurrent_below
 check ExpEscape_Critical  ExpEscape_Main   theorem_A_ii      nonrecurrent_above
 check ExpEscape_Rational   ExpEscape_Main  theorem_B_i       not_ergodic_of_rational
 check ExpEscape_Irrational ExpEscape_Main  theorem_B_ii      ergodic_of_irrational
+check ExpEscape_Fast       ExpEscape_Main   theorem_C         not_ergodic_of_fast
+check ExpEscape_Polynomial ExpEscape_Main  corollary_1_2     not_ergodic_of_iterated_exp
 check ExpEscape_Goal      ExpEscape_Main   question_2        ergodic_nonrecurrent_exists
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_2_2         tower_sub_le_exp_sqrt
 check ExpEscape_Lemmas    ExpEscape_Lemmas lemma_5_4_i       nonrecurrent_of_omegaSet_subset

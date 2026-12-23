@@ -13,7 +13,7 @@ roots = [
     "Solutions.ExpEscape_Slow", "Solutions.ExpEscape_Lemmas", "Solutions.ExpEscape_Dichotomy",
     "Solutions.ExpEscape_Critical", "Solutions.ExpEscape_Recurrent",
     "Solutions.ExpEscape_Irrational", "Solutions.ExpEscape_Goal", "Solutions.ExpEscape_Rational",
-    "Solutions.ExpEscape_TheoremB",
+    "Solutions.ExpEscape_TheoremB", "Solutions.ExpEscape_Polynomial",
 ]
 module_prefixes = ["Definitions", "Solutions"]
 headline_audit_file = "Audit.lean"
