@@ -205,7 +205,7 @@ theorem window_map (l : ℝ) {k : ℝ} (hk1 : -1 < k) : ∀ᶠ x : ℝ in atTop,
     have h1 := continuous_tower
     have h2 := continuous_hder
     have h3 : Continuous fun s : ℝ => (hder (tower (s + k)))⁻¹ :=
-      Continuous.inv₀ (by fun_prop) fun s => (hder_pos _).ne'
+      (h2.comp (h1.comp (continuous_id.add continuous_const))).inv₀ fun s => (hder_pos _).ne'
     exact (h2.comp (((h1.comp (continuous_id.add continuous_const)).mul continuous_const).add
       continuous_const)).mul (h3.mul continuous_const)
   have hcle : x ≤ x + c := le_add_of_nonneg_right hc.le

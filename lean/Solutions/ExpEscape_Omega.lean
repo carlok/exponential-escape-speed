@@ -213,7 +213,7 @@ theorem null_of_right {lam : ℂ} (h : Escaping lam) (X : ℝ) :
         (𝓝 1) := by
     rw [ae_all_iff]
     intro i
-    exact ((expMap_quasiMeasurePreserving h.1).iterate i).ae h2'
+    exact (MeasureTheory.QuasiMeasurePreserving.iterate (expMap_quasiMeasurePreserving h.1) i).ae h2'
   obtain ⟨z, hzY, hz1, hz3⟩ : ∃ z ∈ Y, Tendsto (fun r => volume (Yᶜ ∩ closedBall z r) /
       volume (closedBall z r)) (𝓝[>] 0) (𝓝 (Yᶜ.indicator 1 z)) ∧ ∀ i : ℕ,
       (expMap lam)^[i] z ∈ Y → ∀ (c : ℕ → ℂ) (δ : ℕ → ℝ), Tendsto δ atTop (𝓝[>] 0) →
@@ -221,8 +221,9 @@ theorem null_of_right {lam : ℂ} (h : Escaping lam) (X : ℝ) :
       Tendsto (fun k => volume (Y ∩ closedBall (c k) (δ k)) / volume (closedBall (c k) (δ k))) atTop
         (𝓝 1) := by
     by_contra hcon
-    exact hY0 (measure_mono_null (fun z hz h' => hcon ⟨z, hz, h'⟩)
+    refine hY0 (measure_mono_null ?_
       (ae_iff.1 (h1.and h3)))
+    exact fun z hz h' => hcon ⟨z, hz, h'⟩
   rw [indicator_of_notMem (notMem_compl_iff.2 hzY)] at hz1
   have hcl : ∀ ζ : ℂ, ∀ m : ℕ → ℕ, StrictMono m →
       Tendsto (fun k => (expMap lam)^[m k] z) atTop (𝓝 ζ) → ζ ∈ range (orb lam) := by
@@ -266,7 +267,7 @@ theorem lemma_5_3 (lam : ℂ) (h : Escaping lam) :
     intro X
     rw [ae_all_iff]
     intro m
-    exact ((expMap_quasiMeasurePreserving h.1).iterate m).ae
+    exact (MeasureTheory.QuasiMeasurePreserving.iterate (expMap_quasiMeasurePreserving h.1) m).ae
       (measure_eq_zero_iff_ae_notMem.1 (null_of_right h X))
   filter_upwards [h1] with z hz
   have hfar : ∀ X : ℝ, ∃ᶠ n in atTop, ((expMap lam)^[n] z).re < -X := by

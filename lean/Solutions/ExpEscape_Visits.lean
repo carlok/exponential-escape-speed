@@ -184,7 +184,8 @@ theorem full_of_forward_invariant {lam : ℂ} (h : Escaping lam) {B : Set ℂ} (
       volume (closedBall z r)) (𝓝[>] 0) (𝓝 (Xᶜ.indicator 1 z)) ∧
       ∃ᶠ n : ℕ in atTop, (expMap lam)^[n] z ∈ B := by
     by_contra hcon
-    exact hX0 (measure_mono_null (fun z hz h' => hcon ⟨z, hz, h'⟩) (ae_iff.1 hae))
+    refine hX0 (measure_mono_null ?_ (ae_iff.1 hae))
+    exact fun z hz h' => hcon ⟨z, hz, h'⟩
   rw [indicator_of_notMem (notMem_compl_iff.2 hzX)] at hzd
   -- a subsequence of returns converges to a point `ζ` of `B`
   obtain ⟨m₀, hm₀, hm₀B⟩ := extraction_of_frequently_atTop hzv
@@ -219,7 +220,7 @@ theorem lemma_5_4_ii (lam : ℂ) (h : Escaping lam) (B : Set ℂ) (hB : IsCompac
     have h1 : ∀ᵐ z : ℂ, ∀ k : ℕ, (expMap lam)^[k] z ∉ X := by
       rw [ae_all_iff]
       intro k
-      exact (hqmp.iterate k).ae (measure_eq_zero_iff_ae_notMem.1 hX0)
+      exact (MeasureTheory.QuasiMeasurePreserving.iterate hqmp k).ae (measure_eq_zero_iff_ae_notMem.1 hX0)
     filter_upwards [h1] with z hz
     rw [frequently_atTop]
     intro k

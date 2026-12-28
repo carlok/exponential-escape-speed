@@ -153,7 +153,7 @@ theorem orbit_expansion {lam z : ℂ} (h : Escaping lam) {η : ℝ} (hη : 0 < �
       linarith
   have hprod : ∀ k ≤ L, ∏ i ∈ Finset.range k, (if i < J then e else (2 : ℝ)) ≤
       ∏ t ∈ Finset.range k, ‖(expMap lam)^[l + t] z‖ / 2 := fun k hk =>
-    Finset.prod_le_prod (fun i _ => by split_ifs <;> positivity)
+    Finset.prod_le_prod₀ (fun i _ => by split_ifs <;> positivity)
       fun i hi => hterm i (by have := Finset.mem_range.1 hi; omega)
   have hsmall : ∀ k ≤ J, ∏ i ∈ Finset.range k, (if i < J then e else (2 : ℝ)) = e ^ k := by
     intro k hk

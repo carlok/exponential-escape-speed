@@ -159,7 +159,8 @@ theorem null_of_bound {lam : ℂ} (h : Escaping lam) {Z : Set ℂ} (hZ : Measura
       volume (closedBall z r)) (𝓝[>] 0) (𝓝 (Zᶜ.indicator 1 z)) ∧
       ∀ X : ℝ, ∃ᶠ n in atTop, ((expMap lam)^[n] z).re < -X := by
     by_contra hcon
-    exact hZ0 (measure_mono_null (fun z hz h' => hcon ⟨z, hz, h'⟩) (ae_iff.1 hae))
+    refine hZ0 (measure_mono_null ?_ (ae_iff.1 hae))
+    exact fun z hz h' => hcon ⟨z, hz, h'⟩
   rw [indicator_of_notMem (notMem_compl_iff.2 hzZ)] at hzd
   obtain ⟨R, X, q, hR, hq0, hq1, hbox⟩ := exists_unfilled_box h hZ hfZ hU hθ0 hθ1 hE
   have hchoose : ∀ k : ℕ, ∃ n : ℕ, 1 ≤ n ∧ ((expMap lam)^[n] z).re < -(k : ℝ) := by
@@ -287,7 +288,7 @@ theorem visits_of_below {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) {lam
     have h1 : ∀ᵐ z : ℂ, ∀ k : ℕ, (expMap lam)^[k] z ∉ Z := by
       rw [ae_all_iff]
       intro k
-      exact ((expMap_quasiMeasurePreserving h.1).iterate k).ae (measure_eq_zero_iff_ae_notMem.1 hnull)
+      exact (MeasureTheory.QuasiMeasurePreserving.iterate (expMap_quasiMeasurePreserving h.1) k).ae (measure_eq_zero_iff_ae_notMem.1 hnull)
     filter_upwards [h1] with z hz
     rw [frequently_atTop]
     intro k

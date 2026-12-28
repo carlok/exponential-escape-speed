@@ -90,8 +90,9 @@ theorem dichotomy (lam : ℂ) (h : Escaping lam) :
   obtain ⟨z, hzV, hzd⟩ : ∃ z ∈ V k, Tendsto (fun r => volume ((V k)ᶜ ∩ closedBall z r) /
       volume (closedBall z r)) (𝓝[>] 0) (𝓝 ((V k)ᶜ.indicator 1 z)) := by
     by_contra hcon
-    exact hk (measure_mono_null (fun z hz h' => hcon ⟨z, hz, h'⟩) (ae_iff.1
+    refine hk (measure_mono_null ?_ (ae_iff.1
       (Besicovitch.ae_tendsto_measure_inter_div_of_measurableSet volume (hVm k).compl)))
+    exact fun z hz h' => hcon ⟨z, hz, h'⟩
   rw [indicator_of_notMem (notMem_compl_iff.2 hzV)] at hzd
   obtain ⟨m₀, hm₀, hm₀B⟩ := extraction_of_frequently_atTop hzV
   obtain ⟨ζ, hζB, φ, hφ, hlim⟩ := (hBc k).tendsto_subseq hm₀B

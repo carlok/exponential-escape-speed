@@ -143,7 +143,8 @@ theorem integral_min_le {A : ℝ} (hA : 0 ≤ A) (y : ℝ) :
       ∫ j in (0 : ℝ)..y, φ j ≤ 2 * Real.log (1 + A) := by
   have hpos : ∀ j : ℝ, 0 < 1 + A * Real.exp (-j) := fun j => by positivity
   refine ⟨fun j => 2 * (A * Real.exp (-j) / (1 + A * Real.exp (-j))), ?_, fun j => ?_, ?_⟩
-  · exact continuous_const.mul ((by fun_prop : Continuous fun j => A * Real.exp (-j)).div (by fun_prop)
+  · exact continuous_const.mul ((by fun_prop : Continuous fun j => A * Real.exp (-j)).div
+      (by fun_prop : Continuous fun j => 1 + A * Real.exp (-j))
       fun j => (hpos j).ne')
   · have h1 : 0 ≤ A * Real.exp (-j) := by positivity
     change _ ≤ 2 * (A * Real.exp (-j) / (1 + A * Real.exp (-j)))
@@ -159,7 +160,8 @@ theorem integral_min_le {A : ℝ} (hA : 0 ≤ A) (y : ℝ) :
       refine ((h1.log (hpos j).ne').const_mul 2).neg.congr_deriv ?_
       ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (Continuous.intervalIntegrable
-      (continuous_const.mul ((by fun_prop : Continuous fun j => A * Real.exp (-j)).div (by fun_prop)
+      (continuous_const.mul ((by fun_prop : Continuous fun j => A * Real.exp (-j)).div
+      (by fun_prop : Continuous fun j => 1 + A * Real.exp (-j))
       fun j => (hpos j).ne')) _ _)]
     have h2 : 0 ≤ Real.log (1 + A * Real.exp (-y)) := Real.log_nonneg (by
       have : 0 ≤ A * Real.exp (-y) := mul_nonneg hA (Real.exp_pos _).le

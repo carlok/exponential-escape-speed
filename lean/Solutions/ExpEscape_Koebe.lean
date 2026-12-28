@@ -115,21 +115,21 @@ theorem norm_sq_center_le_circleAverage {f : ℂ → ℂ} {c : ℂ} {r : ℝ}
       ⟨fun z hz => (hf.1 z hz).const_mul _, hf.2.const_mul _⟩
     calc
       _ = (Real.circleAverage (fun z => conj (f c) * f z) c r).re :=
-        Complex.reCLM.circleAverage_comp_comm ((hs.const_mul _).circleIntegrable')
+        by simpa only [Function.comp_def, Complex.reCLM_apply] using
+          Complex.reCLM.circleAverage_comp_comm ((hs.const_mul (conj (f c))).circleIntegrable')
       _ = (conj (f c) * f c).re := by rw [hd.circleAverage]
       _ = ‖f c‖ ^ 2 := by
         simp [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, Complex.mul_re]
-  have hineq := Real.circleAverage_mono
+  have hineq : Real.circleAverage (fun z => 2 * (conj (f c) * f z).re - ‖f c‖ ^ 2) c r ≤
+      Real.circleAverage (fun z => ‖f z‖ ^ 2) c r := Real.circleAverage_mono
     ((hc.const_mul 2).sub (continuousOn_const (c := ‖f c‖ ^ 2))).circleIntegrable'
     (hs.norm.pow 2).circleIntegrable' (fun z _ => ?_)
-  · rw [Real.circleAverage_sub] at hineq
-    change Real.circleAverage ((2 : ℝ) • (fun z => (conj (f c) * f z).re)) c r -
-      Real.circleAverage (fun _ => ‖f c‖ ^ 2) c r ≤ _ at hineq
-    rw [Real.circleAverage_smul, Real.circleAverage_const, hm] at hineq
-    · change 2 * ‖f c‖ ^ 2 - ‖f c‖ ^ 2 ≤ Real.circleAverage (fun z => ‖f z‖ ^ 2) c r at hineq
-      linarith
-    · exact (hc.const_mul 2).circleIntegrable'
-    · exact circleIntegrable_const _ _ _
+  · have h2 : Real.circleAverage (fun z => 2 * (conj (f c) * f z).re) c r = 2 * ‖f c‖ ^ 2 := by
+      simpa only [smul_eq_mul, hm] using Real.circleAverage_fun_smul (a := (2 : ℝ))
+        (f := fun z => (conj (f c) * f z).re) (c := c) (R := r)
+    rw [Real.circleAverage_fun_sub (hc.const_mul 2).circleIntegrable' (circleIntegrable_const _ _ _),
+      Real.circleAverage_const, h2] at hineq
+    linarith
   · have hn := sq_nonneg ‖f z - f c‖
     rw [norm_sq_sub_complex] at hn
     change 2 * (conj (f c) * f z).re - ‖f c‖ ^ 2 ≤ ‖f z‖ ^ 2
@@ -172,7 +172,7 @@ theorem circleAverage_norm_sq_pole {g : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
   have hmean : Real.circleAverage (fun z => (z ^ 2 * g z).re) 0 r = 0 := by
     calc
       _ = (Real.circleAverage (fun z => z ^ 2 * g z) 0 r).re :=
-        Complex.reCLM.circleAverage_comp_comm hpc
+        by simpa only [Function.comp_def, Complex.reCLM_apply] using Complex.reCLM.circleAverage_comp_comm hpc
       _ = 0 := by rw [hp.circleAverage]; simp
   have hc : ContinuousOn (fun z => (z ^ 2 * g z).re) (sphere 0 |r|) :=
     Complex.continuous_re.comp_continuousOn ((continuousOn_id.pow 2).mul hs)
@@ -180,8 +180,9 @@ theorem circleAverage_norm_sq_pole {g : ℂ → ℂ} {r : ℝ} (hr : 0 < r)
     norm_sq_inverse_sq_sub hr (by simpa only [mem_sphere, dist_zero_right, abs_of_pos hr] using hz))]
   rw [Real.circleAverage_fun_sub, Real.circleAverage_fun_add, Real.circleAverage_const]
   · have hm : Real.circleAverage (fun z => 2 * r⁻¹ ^ 4 * (z ^ 2 * g z).re) 0 r = 0 := by
-      change Real.circleAverage ((2 * r⁻¹ ^ 4) • (fun z => (z ^ 2 * g z).re)) 0 r = 0
-      rw [Real.circleAverage_smul, hmean, smul_zero]
+      have h2 : (fun z => 2 * r⁻¹ ^ 4 * (z ^ 2 * g z).re) = fun z => (2 * r⁻¹ ^ 4) • (z ^ 2 * g z).re := by
+        funext z; rw [smul_eq_mul]
+      rw [h2, Real.circleAverage_fun_smul, hmean, smul_zero]
     rw [hm, sub_zero]
   · exact (hs.norm.pow 2).circleIntegrable'
   · exact circleIntegrable_const _ _ _
@@ -342,7 +343,7 @@ theorem annulus_pole_area_lower {g : ℂ → ℂ} {r R : ℝ} (hr : 0 < r) (hR :
   have hintegrable : IntegrableOn (fun ρ : ℝ => 2 * Real.pi * ρ * (ρ⁻¹ ^ 4 + ‖g 0‖ ^ 2)) (Icc r R) := by
     apply ContinuousOn.integrableOn_Icc
     exact (continuousOn_const.mul continuousOn_id).mul
-      (((continuousOn_id.inv₀ (fun ρ hρ => (hr.trans_le hρ.1).ne')).pow 4).add continuousOn_const)
+      (((continuousOn_id.inv₀ (fun ρ (hρ : ρ ∈ Icc r R) => (hr.trans_le hρ.1).ne')).pow 4).add continuousOn_const)
   have hid : (∫⁻ ρ in Icc r R, ENNReal.ofReal
       (2 * Real.pi * ρ * (ρ⁻¹ ^ 4 + ‖g 0‖ ^ 2))) =
       ENNReal.ofReal (Real.pi * (r⁻¹ ^ 2 - R⁻¹ ^ 2) +

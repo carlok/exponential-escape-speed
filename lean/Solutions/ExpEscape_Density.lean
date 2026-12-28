@@ -135,7 +135,8 @@ theorem exists_catching_set {lam : ℂ} (h : Escaping lam) (U : ℝ) {ε : ℝ} 
     ((measure_mono inter_subset_left).trans_lt measure_closedBall_lt_top).ne
   have hnull : volume (⋂ n, W n) = 0 := by
     refine measure_mono_null (t := expMap lam ⁻¹' P) (fun w hw => ?_)
-      ((expMap_quasiMeasurePreserving h.1).preimage_null ((countable_range _).measure_zero volume))
+      (MeasureTheory.QuasiMeasurePreserving.preimage_null (expMap_quasiMeasurePreserving h.1)
+        ((countable_range _).measure_zero volume))
     rw [mem_preimage, ← hPcl.closure_eq, mem_closure_iff_infDist_zero hPne]
     refine le_antisymm (le_of_forall_pos_le_add fun δ hδ => ?_) infDist_nonneg
     obtain ⟨n, hn⟩ := exists_nat_one_div_lt hδ

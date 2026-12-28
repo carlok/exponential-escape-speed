@@ -455,7 +455,8 @@ theorem theorem_A_ii_height {Θ : ℝ → ℝ} {K : ℝ} (hΘ : Rescaling Θ K) 
       ((measure_ball_pos volume w hr0).trans_le (measure_mono ball_subset_closedBall))] with z hz
     obtain ⟨n, hn⟩ := hz.exists
     exact ⟨n + 1, n, Nat.lt_succ_self n, hn⟩
-  have hexp := (expMap_quasiMeasurePreserving (one_ne_zero : (1 : ℂ) ≠ 0)).ae hvis
+  have hexp := MeasureTheory.QuasiMeasurePreserving.ae
+    (expMap_quasiMeasurePreserving (one_ne_zero : (1 : ℂ) ≠ 0)) hvis
   have hle : volume (pbox a) ≤ volume (⋃ k, A k) := by
     refine measure_mono_ae ?_
     filter_upwards [hexp] with ζ hζ hζa
