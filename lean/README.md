@@ -1,6 +1,6 @@
 # Lean files
 
-Lean v4.33.1 with Mathlib `0df444a3`, the version Prove2Me uses. The namespace is `ExpEscape`. The height H is H₀ of the paper. Theorem A is also proved for the other heights of the paper.
+Lean v4.37.1 with Mathlib v4.37.1 (`58f6e1ab`). The proofs on Prove2Me were accepted with Lean v4.33.1 and Mathlib `0df444a3`, the version it uses. The namespace is `ExpEscape`. The height H is H₀ of the paper. Theorem A is also proved for the other heights of the paper.
 
 **All thirteen main statements are proved here.** `Theorems/ExpEscape_Main.lean` lists them, each with `sorry` as its proof. The proofs are in `Solutions/`: `recurrent_below` and `nonrecurrent_above`, the two parts of Theorem A; `recurrent_below_height` and `nonrecurrent_above_height`, the same for the other heights; `recurrent_below_periodic` and `nonrecurrent_above_periodic`, Corollary 1.1; `not_ergodic_of_rational` and `ergodic_of_irrational`, Theorem B(i) and (ii); `exists_logRegular`, the last claim of Theorem B; `not_ergodic_of_fast`, Theorem C; `not_ergodic_of_iterated_exp`, Corollary 1.2; `golden_example`, Theorem D; and `ergodic_nonrecurrent_exists`, the answer to Question 2 of Cui, Huang and Wang. `Solutions/ExpEscape_TheoremB.lean` puts Theorem B together in one statement. `Theorems/ExpEscape_Lemmas.lean` states seven lemmas in the same way, and all but Proposition 5.2 are proved in `Solutions/`.
 

@@ -21,7 +21,7 @@ theorem volume_im_eq (a : ℝ) : volume {z : ℂ | z.im = a} = 0 := by
 theorem expMap_quasiMeasurePreserving {lam : ℂ} (hlam : lam ≠ 0) :
     Measure.QuasiMeasurePreserving (expMap lam) := by
   have hcont : Continuous (expMap lam) := by unfold expMap; fun_prop
-  refine ⟨hcont.measurable, ?_⟩
+  refine ⟨hcont.measurable.aemeasurable, ?_⟩
   refine Measure.AbsolutelyContinuous.mk fun N hN hN0 => ?_
   rw [Measure.map_apply hcont.measurable hN]
   set s : Set ℂ := N ∩ {w | w / lam ∈ Complex.slitPlane} with hs

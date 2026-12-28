@@ -23,7 +23,8 @@ theorem lintegral_exp_image_mul {y : ℝ} {T : Set ℂ} (hT : MeasurableSet T)
   rw [lintegral_image_eq_lintegral_abs_det_fderiv_mul volume hT
     (f' := fun ζ => (ContinuousLinearMap.toSpanSingleton ℂ (Complex.exp ζ)).restrictScalars ℝ)
     (fun ζ _ => (((Complex.hasDerivAt_exp ζ).const_add 0).hasFDerivAt.restrictScalars
-      ℝ).hasFDerivWithinAt) ((injOn_exp_strip y 0).mono hTy)]
+      ℝ).hasFDerivWithinAt) (InjOn.mono (s₂ := {ζ : ℂ | y < ζ.im ∧ ζ.im ≤ y + 2 * Real.pi}) (fun ζ hζ => hTy ζ hζ)
+        (injOn_exp_strip y 0))]
   have h1 : ∀ ζ : ℂ, ENNReal.ofReal |((ContinuousLinearMap.toSpanSingleton ℂ
       (Complex.exp ζ)).restrictScalars ℝ).det| * dens2 0 (0 + Complex.exp ζ) = 1 := by
     intro ζ

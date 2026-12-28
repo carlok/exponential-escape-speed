@@ -417,7 +417,8 @@ theorem volume_onPhase {lam : ℂ} (h : Escaping lam) {del : ℚ} (h1 : (-1 : �
     by_contra hcon
     push Not at hcon
     exact hz (Eventually.of_forall fun n hn => hcon (n + 1) ⟨n, Nat.lt_succ_self n, hn⟩)
-  have hexp := (expMap_quasiMeasurePreserving (one_ne_zero : (1 : ℂ) ≠ 0)).ae hvis
+  have hexp := MeasureTheory.QuasiMeasurePreserving.ae
+    (expMap_quasiMeasurePreserving (one_ne_zero : (1 : ℂ) ≠ 0)) hvis
   have hle : volume (pbox a) ≤ volume (⋃ k, B k) := by
     refine measure_mono_ae ?_
     filter_upwards [hexp] with ζ hζ hζa

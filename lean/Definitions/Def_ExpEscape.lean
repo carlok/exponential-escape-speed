@@ -17,7 +17,7 @@ def Escaping (lam : ℂ) : Prop :=
   lam ≠ 0 ∧ Tendsto (fun n : ℕ => ‖orb lam n‖) atTop atTop
 
 /-- The postsingular set `P(f)`, the closure of `{f^n(0) : n ≥ 0}` in the plane. -/
-def postSing (lam : ℂ) : Set ℂ := closure (range (orb lam))
+noncomputable def postSing (lam : ℂ) : Set ℂ := closure (range (orb lam))
 
 /-! ## Three properties of a self-map of the plane, with respect to Lebesgue measure -/
 

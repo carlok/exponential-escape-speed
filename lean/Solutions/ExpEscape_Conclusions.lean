@@ -8,17 +8,21 @@ namespace ExpEscape
 theorem dynNonrecurrent_of_finitely_often {f : ℂ → ℂ} (hf : Measure.QuasiMeasurePreserving f)
     {D : Set ℂ} (hD : MeasurableSet D) (hD0 : 0 < volume D)
     (hvis : ∀ᵐ z : ℂ, ¬ ∃ᶠ n : ℕ in atTop, f^[n] z ∈ D) : DynNonrecurrent f := by
-  have hfn : ∀ n : ℕ, Measurable (f^[n]) := fun n => hf.measurable.iterate n
+  have hfn : ∀ n : ℕ, MeasureTheory.QuasiMeasurePreserving (f^[n]) := fun n =>
+    MeasureTheory.QuasiMeasurePreserving.iterate hf n
   set A : Set ℂ := D ∩ ⋂ n : ℕ, (f^[n + 1]) ⁻¹' Dᶜ with hA
-  have hAm : MeasurableSet A :=
-    hD.inter (MeasurableSet.iInter fun n => (hfn (n + 1)) hD.compl)
-  refine ⟨A, hAm, ?_, ?_⟩
-  · by_contra h0
+  have hAm : NullMeasurableSet A := hD.nullMeasurableSet.inter
+    (NullMeasurableSet.iInter fun n => (hfn (n + 1)).aemeasurable.nullMeasurableSet_preimage hD.compl)
+  -- `f` is only a.e. measurable, so take a measurable subset of `A` of the same measure
+  obtain ⟨A', hA', hA'm, hA'e⟩ := hAm.exists_measurable_subset_ae_eq
+  refine ⟨A', hA'm, ?_, ?_⟩
+  · rw [measure_congr hA'e]
+    by_contra h0
     have h0' : volume A = 0 := by simpa using h0
     have h1 : volume (⋃ n : ℕ, (f^[n]) ⁻¹' A) = 0 := by
       rw [measure_iUnion_null_iff]
       intro n
-      exact (hf.iterate n).preimage_null h0'
+      exact (hfn n).preimage_null h0'
     have h2 : D ⊆ (⋃ n : ℕ, (f^[n]) ⁻¹' A) ∪ {z | ¬ ¬ ∃ᶠ n : ℕ in atTop, f^[n] z ∈ D} := by
       intro z hz
       by_cases hfreq : ∃ᶠ n : ℕ in atTop, f^[n] z ∈ D
@@ -49,9 +53,9 @@ theorem dynNonrecurrent_of_finitely_often {f : ℂ → ℂ} (hf : Measure.QuasiM
   · intro n hn
     rw [Set.disjoint_left]
     rintro x hx ⟨y, hy, rfl⟩
-    have h1 := mem_iInter.1 hy.2 (n - 1)
+    have h1 := mem_iInter.1 (hA' hy).2 (n - 1)
     rw [Nat.sub_add_cancel hn] at h1
-    exact h1 hx.1
+    exact h1 (hA' hx).1
 
 /-- If almost every orbit visits every set of positive measure infinitely often, then `f` is
 ergodic and recurrent, and almost every orbit accumulates at every point of the sphere. -/
